@@ -1,4 +1,4 @@
-package com.example._TRACK;
+package com.example._TRACK.Backend;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

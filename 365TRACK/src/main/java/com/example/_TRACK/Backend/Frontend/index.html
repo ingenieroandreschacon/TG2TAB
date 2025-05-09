@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfaz de Monitoreo de Vehículos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+
+<!-- Barra de navegación superior -->
+<div class="navbar">
+    <a href="#">Buscar</a>
+    <a href="#">GPS</a>
+    <a href="#">MANTENIMIENTO</a>
+    <a href="#">SERVICIOS</a>
+    <a href="#">CONTROL TRAFICO</a>
+    <a href="#">SERVICIOS</a>
+    <a href="#">INFORMES</a>
+</div>
+
+<!-- Barra lateral con scroll -->
+<div class="sidebar">
+    <h3>Vehículos</h3>
+    <ul id="vehicle-list">
+        <!-- Los vehículos se agregarán dinámicamente con JavaScript -->
+    </ul>
+</div>
+
+<!-- Mapa -->
+<div id="map"></div>
+
+<!-- Botón de acción -->
+<button class="action-button"><i class="fas fa-play"></i></button>
+
+<!-- Google Maps API -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap" async defer></script>
+<script src="app.js"></script>
+
+</body>
+</html>

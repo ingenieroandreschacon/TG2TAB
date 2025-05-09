@@ -1,4 +1,4 @@
-package com.example._TRACK;
+package com.example._TRACK.Backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

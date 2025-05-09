@@ -1,0 +1,90 @@
+/* Estilos generales */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* Barra de navegación superior */
+.navbar {
+    background-color: #9ccc25; /* Mango biche */
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    align-items: center;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+    font-size: 16px;
+}
+
+.navbar a:hover {
+    background-color: #7bbf1f;
+}
+
+/* Barra lateral */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100%;
+    background-color: #f0f0f0;
+    padding-top: 20px;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    overflow-y: scroll;
+}
+
+.sidebar h3 {
+    padding: 15px;
+    font-size: 18px;
+    background-color: #9ccc25;
+    color: white;
+    margin: 0;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 15px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sidebar li:hover {
+    background-color: #ddd;
+}
+
+/* Mapa */
+#map {
+    width: calc(100% - 250px);
+    height: 100vh;
+    margin-left: 250px;
+    position: relative;
+}
+
+/* Botón de acción */
+.action-button {
+    background-color: #9ccc25; /* Mango biche */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    border-radius: 50%;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background-color: #7bbf1f;
+}
