@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,6 +48,8 @@ public class LocationData {
     private Double customerPointDistance;
     private String customerPointName;
     private Double samePlaceMinutes;
+    // Campo adicional para saber cuándo se guardó
+    private Instant registradoEn;
 
 
     public Long getId() { return id; }
@@ -139,5 +142,13 @@ public class LocationData {
 
     public void setGenerationDateEpochGMT(long generationDateEpochGMT) {
     }
+    public Instant getRegistradoEn() {
+        return registradoEn;
+    }
+
+    public void setRegistradoEn(Instant registradoEn) {
+        this.registradoEn = registradoEn;
+    }
+
 }
 
