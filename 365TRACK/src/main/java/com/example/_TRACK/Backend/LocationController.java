@@ -1,7 +1,6 @@
 package com.example._TRACK.Backend;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,30 +11,45 @@ public class LocationController {
     @Autowired
     private LocationService locationService;
 
-    @PostMapping("/fetch")
-    public ResponseEntity<String> fetchLocationData() {
-        try {
-            locationService.fetchAndSaveLocationData();
-            return ResponseEntity.ok("Data fetched and saved successfully.");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error fetching and saving data: " + e.getMessage());
+    @Autowired
+    private TokenService tokenService;
+
+    /**
+     * Endpoint para consultar el token más reciente (si aún es válido)
+     */
+    @GetMapping("/token/latest")
+    public ResponseEntity<String> getUltimoToken() {
+        String token = locationService.getAccessToken(); // método creado en LocationService
+        if (token != null) {
+            return ResponseEntity.ok("🔐 Token actual válido: " + token);
+        } else {
+            return ResponseEntity.status(404).body("⚠️ No hay token válido disponible.");
         }
     }
 
-    @GetMapping("/token")
-    public ResponseEntity<String> getAccessToken() {
+    /**
+     * Endpoint para forzar la obtención de un nuevo token
+     */
+    @PostMapping("/token/refresh")
+    public ResponseEntity<String> renovarToken() {
+        String nuevoToken = tokenService.getAccessToken();
+        if (nuevoToken != null) {
+            return ResponseEntity.ok("🔁 Nuevo token obtenido: " + nuevoToken);
+        } else {
+            return ResponseEntity.status(500).body("❌ Error al obtener nuevo token.");
+        }
+    }
+
+    /**
+     * Endpoint para ejecutar manualmente la consulta de ubicación
+     */
+    @PostMapping("/fetch")
+    public ResponseEntity<String> ejecutarFetch() {
         try {
-            String token = locationService.getAccessToken();
-            if (token != null) {
-                return ResponseEntity.ok(token);
-            } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body("Failed to obtain token.");
-            }
+            locationService.fetchAndSaveLocationData();
+            return ResponseEntity.ok("✅ Consulta de ubicación ejecutada correctamente.");
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error obtaining token: " + e.getMessage());
+            return ResponseEntity.status(500).body("❌ Error al ejecutar consulta: " + e.getMessage());
         }
     }
 }

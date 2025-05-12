@@ -134,10 +134,10 @@ public class LocationData {
     public void setSamePlaceMinutes(Double samePlaceMinutes) { this.samePlaceMinutes = samePlaceMinutes; }
 
 
+    public void setGenerationDateGMT(String generationDateGMT) {
+    }
 
-
-
-
-
+    public void setGenerationDateEpochGMT(long generationDateEpochGMT) {
+    }
 }
 
