@@ -2,54 +2,78 @@ package com.example._TRACK.Backend;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-@Service  // Asegúrate de que esta clase esté anotada con @Service
+
+import java.util.List;
+
+@Service
 public class TokenService {
 
-    // URL para obtener el token
+    @Value("${token.client-id}")
+    private String clientId;
+
+    @Value("${token.client-secret}")
+    private String clientSecret;
+
     private final String tokenUrl = "http://securityprovider.satrack.com:8080/auth/realms/satrack-base/protocol/openid-connect/token";
 
-    // Credenciales proporcionadas
-    private final String clientId = "external-client-transportesalzaybareño01";
-    private final String clientSecret = "dea8b58b-c40d-444a-afa6-e7de7a2dfa05";
+    @Autowired
+    private TokenDataRepository tokenDataRepository;
 
-    // Método para obtener el token de acceso
     public String getAccessToken() {
-        // Crear el cuerpo de la solicitud en formato x-www-form-urlencoded
-        String body = "client_id=" + clientId +
-                "&client_secret=" + clientSecret +
-                "&grant_type=client_credentials";
-
-        // Configurar las cabeceras de la solicitud
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED); // Establecer el tipo de contenido como x-www-form-urlencoded
-
-        // Crear la entidad con los parámetros y cabeceras
-        HttpEntity<String> entity = new HttpEntity<>(body, headers);
-
-        // Crear RestTemplate para enviar la solicitud
         RestTemplate restTemplate = new RestTemplate();
 
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+
+        MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
+        formData.add("client_id", clientId);
+        formData.add("client_secret", clientSecret);
+        formData.add("grant_type", "client_credentials");
+
+        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(formData, headers);
+
         try {
-            // Realizar la solicitud POST para obtener el token
-            ResponseEntity<String> response = restTemplate.exchange(tokenUrl, HttpMethod.POST, entity, String.class);
+            ResponseEntity<String> response = restTemplate.exchange(
+                    tokenUrl, HttpMethod.POST, request, String.class
+            );
 
-            // Obtener el cuerpo de la respuesta
-            String tokenResponse = response.getBody();
-            System.out.println("Token Response: " + tokenResponse); // Depuración para ver la respuesta completa
+            System.out.println("✅ Token obtenido: " + response.getBody());
 
-            // Parsear la respuesta JSON para obtener el token
-            ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode jsonNode = objectMapper.readTree(tokenResponse);
-            return jsonNode.get("access_token").asText(); // Extraer el token de la respuesta JSON
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode json = mapper.readTree(response.getBody());
+
+            // Extraer datos
+            String accessToken = json.get("access_token").asText();
+            int expiresIn = json.get("expires_in").asInt();
+            int refreshExpiresIn = json.get("refresh_expires_in").asInt();
+            String tokenType = json.get("token_type").asText();
+            int notBeforePolicy = json.get("not-before-policy").asInt();
+            String scope = json.get("scope").asText();
+
+            // Guardar en base de datos
+            TokenData token = new TokenData();
+            token.setAccessToken(accessToken);
+            token.setExpiresIn(expiresIn);
+            token.setRefreshExpiresIn(refreshExpiresIn);
+            token.setTokenType(tokenType);
+            token.setNotBeforePolicy(notBeforePolicy);
+            token.setScope(scope);
+            token.setRegistradoEn(java.time.Instant.now());
+
+            tokenDataRepository.save(token);
+
+            return accessToken;
+
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("❌ Error al obtener y guardar token: " + e.getMessage());
             return null;
         }
     }
