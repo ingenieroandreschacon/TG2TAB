@@ -14,11 +14,13 @@ public class TokenData {
     @Column(columnDefinition = "nvarchar(max)")
     private String accessToken;
 
+
+
     private Integer expiresIn;
 
     private Integer refreshExpiresIn;
 
-    @Column(length = 50)
+    @Column(length = 500)
     private String tokenType;
 
     private Integer notBeforePolicy;

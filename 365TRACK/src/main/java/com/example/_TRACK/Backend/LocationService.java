@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -31,24 +32,35 @@ public class LocationService {
     private final String apiUrl = "https://locationintegrationapi.satrack.com/api/location/";
 
 
-
-    // 🔄 Ejecutar cada minuto (60,000 ms)
-    @Scheduled(fixedRate = 60000)
+    @Scheduled(fixedRate = 60000) // Cada minuto
     public void scheduleFetchLocationData() {
         System.out.println("⏱️ Ejecutando fetch de ubicación cada minuto...");
         fetchAndSaveLocationData();
     }
 
-    // 🔁 Ejecutar cada 2 horas (2 * 60 * 60 * 1000 ms = 7,200,000 ms)
-    @Scheduled(fixedRate = 7200000)
+    @Scheduled(fixedRate = 7200000) // Cada 2 horas
     public void scheduleTokenRenewal() {
-        System.out.println("🔐 Renovando token cada 2 horas...");
+        System.out.println("🔐 Verificando necesidad de renovación de token...");
+        renovarTokenSiEsNecesario();
+    }
+
+    private void renovarTokenSiEsNecesario() {
+        // Obtener el último token guardado
+        List<TokenData> tokens = tokenDataRepository.findAll();
+        if (!tokens.isEmpty()) {
+            TokenData ultimo = tokens.get(tokens.size() - 1);
+            Instant expiracion = ultimo.getRegistradoEn().plusSeconds(ultimo.getExpiresIn());
+
+            if (Instant.now().isBefore(expiracion.minusSeconds(60))) {
+                System.out.println("⏳ Token actual aún válido, no se renueva.");
+                return;
+            }
+        }
+
+        // Renovar token si está vencido o no hay uno previo
         String accessToken = tokenService.getAccessToken();
         if (accessToken != null) {
-            TokenData tokenData = new TokenData();
-            tokenData.setAccessToken(accessToken);
-            tokenDataRepository.save(tokenData);
-            System.out.println("✅ Token renovado y guardado.");
+            System.out.println("🔁 Token renovado correctamente.");
         } else {
             System.out.println("❌ Error al renovar token.");
         }
