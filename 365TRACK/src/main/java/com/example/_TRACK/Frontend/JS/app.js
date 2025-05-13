@@ -1,122 +1,138 @@
 let map;
 let markers = [];
 let activeInfoWindow = null;
-let currentFilter = "todos";
 
+// Inicializa el mapa y llama a la función para cargar vehículos
 function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
         center: { lat: 10.5, lng: -74.3 },
-        zoom: 7
+        zoom: 6,
     });
 
-    setupFilterButtons();
-    fetchAndUpdateMarkers();
-    setInterval(fetchAndUpdateMarkers, 60000); // cada minuto
+    loadVehicleData();
+
+    // Recarga cada minuto
+    setInterval(loadVehicleData, 60000);
 }
 
-function setupFilterButtons() {
-    document.getElementById("filter-all").onclick = () => {
-        currentFilter = "todos";
-        fetchAndUpdateMarkers();
-    };
-    document.getElementById("filter-moving").onclick = () => {
-        currentFilter = "movimiento";
-        fetchAndUpdateMarkers();
-    };
-    document.getElementById("filter-idle").onclick = () => {
-        currentFilter = "ralenti";
-        fetchAndUpdateMarkers();
-    };
-    document.getElementById("filter-off").onclick = () => {
-        currentFilter = "apagado";
-        fetchAndUpdateMarkers();
-    };
-    document.getElementById("filter-nosignal").onclick = () => {
-        currentFilter = "sin señal";
-        fetchAndUpdateMarkers();
-    };
-}
-
-function mapStatus(status) {
-    const normalized = status?.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    if (normalized.includes("movimiento")) return "movimiento";
-    if (normalized.includes("ralenti") || normalized.includes("detenido")) return "ralenti";
-    if (normalized.includes("apagado")) return "apagado";
-    return normalized;
-}
-
-function fetchAndUpdateMarkers() {
-    fetch("/api/location/status")
-        .then((response) => response.json())
-        .then((data) => {
-            markers.forEach((m) => m.setMap(null));
-            markers = [];
-
-            const list = document.getElementById("vehicle-list");
-            if (list) list.innerHTML = "";
-
-            data.forEach((vehicle) => {
-                const statusMapped = mapStatus(vehicle.vehicleStatus);
-
-                if (
-                    currentFilter !== "todos" &&
-                    statusMapped !== currentFilter &&
-                    (currentFilter !== "sin señal" || vehicle.locationStatus?.toLowerCase() !== "sin señal")
-                ) {
-                    return;
-                }
-
-                const marker = new google.maps.Marker({
-                    position: { lat: vehicle.lat, lng: vehicle.lng },
-                    map,
-                    title: vehicle.serviceCode,
-                    icon: getIconByStatus(statusMapped, vehicle.locationStatus)
-                });
-
-                const content = `
-          <b>${vehicle.serviceCode}</b><br>
-          <i>Dirección:</i> ${vehicle.address}<br>
-          <i>Estado:</i> ${vehicle.vehicleStatus}<br>
-          <i>Odom:</i> ${vehicle.odometer}<br>
-          <i>Cliente:</i> ${vehicle.customerPoint}<br>
-          <i>Último reporte:</i> ${new Date(vehicle.registradoEn).toLocaleString()}<br>
-          ${statusMapped === 'movimiento' ?
-                    `<i>Velocidad:</i> ${vehicle.speed} km/h<br><i>Dirección:</i> ${vehicle.direction}` :
-                    `<i>Tiempo detenido:</i> ${vehicle.samePlaceMinutes} minutos`
-                }
-        `;
-
-                const infowindow = new google.maps.InfoWindow({ content });
-
-                marker.addListener("click", () => {
-                    if (activeInfoWindow) activeInfoWindow.close();
-                    infowindow.open(map, marker);
-                    map.setCenter(marker.getPosition());
-                    activeInfoWindow = infowindow;
-                });
-
-                markers.push(marker);
-
-                if (list) {
-                    const listItem = document.createElement("li");
-                    listItem.innerHTML = `<i class='fas fa-truck'></i> ${vehicle.serviceCode} - ${vehicle.address}`;
-                    listItem.addEventListener("click", () => {
-                        map.setCenter(marker.getPosition());
-                        infowindow.open(map, marker);
-                    });
-                    list.appendChild(listItem);
-                }
+function loadVehicleData() {
+    fetch("http://localhost:8080/api/location/status")
+        .then((res) => res.json())
+        .then((vehicles) => {
+            clearMarkers();
+            renderVehicleList(vehicles);
+            vehicles.forEach((vehicle) => {
+                addVehicleMarker(vehicle);
             });
         })
-        .catch((err) => console.error("❌ Error cargando ubicaciones:", err));
+        .catch((err) => {
+            console.error("❌ Error al cargar datos del API", err);
+        });
 }
 
-function getIconByStatus(status, locationStatus) {
-    if (locationStatus?.toLowerCase() === 'sin señal') return 'icons/no-signal.png';
-    switch (status) {
-        case 'movimiento': return 'icons/moving.png';
-        case 'ralenti': return 'icons/idle.png';
-        case 'apagado': return 'icons/off.png';
-        default: return 'icons/default.png';
+// Elimina todos los marcadores anteriores del mapa
+function clearMarkers() {
+    markers.forEach((m) => m.setMap(null));
+    markers = [];
+}
+
+// Muestra las placas en la barra lateral
+function renderVehicleList(vehicles) {
+    const list = document.getElementById("vehicle-list");
+    list.innerHTML = ""; // Limpia contenido anterior
+
+    vehicles.forEach((v, index) => {
+        const item = document.createElement("li");
+        item.className = "vehicle-item";
+        item.innerHTML = `
+      <strong>${v.serviceCode}</strong><br>
+      <small>${v.address}</small><br>
+      <small><b>${v.state}</b></small>
+    `;
+
+        item.addEventListener("click", () => {
+            const marker = markers[index];
+            if (marker) {
+                map.setCenter(marker.getPosition());
+                google.maps.event.trigger(marker, "click");
+            }
+        });
+
+        list.appendChild(item);
+    });
+}
+
+// Crea un marcador por cada vehículo
+function addVehicleMarker(v) {
+    const icon = {
+        url: getVehicleIcon(v),
+        scaledSize: new google.maps.Size(35, 35),
+    };
+
+    const marker = new google.maps.Marker({
+        position: { lat: v.lat, lng: v.lng },
+        map,
+        icon,
+        title: v.serviceCode,
+    });
+
+    const infowindow = new google.maps.InfoWindow({
+        content: `
+      <strong>${v.serviceCode}</strong><br>
+      ${v.address}<br>
+      Estado: ${v.vehicleStatus}<br>
+      Velocidad: ${v.speed} km/h<br>
+      Dirección: ${v.direction}<br>
+      Odómetro: ${v.odometer} km<br>
+      ${v.ignition ? "🟢 Encendido" : "🔴 Apagado"}
+    `,
+    });
+
+    marker.addListener("click", () => {
+        if (activeInfoWindow) activeInfoWindow.close();
+        infowindow.open(map, marker);
+        activeInfoWindow = infowindow;
+    });
+
+    markers.push(marker);
+}
+
+// Devuelve la URL del ícono según el estado
+function getVehicleIcon(v) {
+    if (v.locationStatus !== "Report") return "../icons/no-signal.png";
+    if (v.vehicleStatus === "Movimiento") return "../icons/moving.png";
+    if (v.ignition === 1) return "../icons/idle.png";
+    return "../icons/off.png";
+}
+
+
+// 🕒 Reloj en tiempo real
+function updateClock() {
+    const clock = document.getElementById("clock");
+    if (clock) {
+        const now = new Date();
+        clock.textContent = now.toLocaleTimeString();
     }
 }
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// 👤 Dropdown menú usuario
+document.addEventListener("DOMContentLoaded", () => {
+    const userBtn = document.getElementById("user-btn");
+    const dropdownMenu = document.getElementById("dropdown-menu");
+
+    if (userBtn && dropdownMenu) {
+        userBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!dropdownMenu.contains(e.target)) {
+                dropdownMenu.style.display = "none";
+            }
+        });
+    }
+});
