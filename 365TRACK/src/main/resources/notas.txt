@@ -2,6 +2,7 @@
  git commit -m "error solucionado token location data"
 git push -u origin --all
 
+<<<<<<< Updated upstream
 🔁 Resumen de la lógica
 Acción	PC A	PC B
 Commit local	✅	✅
@@ -9,3 +10,9 @@ Push	✅	🔴 Solo después de hacer pull
 Pull antes de trabajar	❌ (si tú fuiste el último)	✅ Obligatorio
 Conflicto si no haces pull	❌	⚠️ Posible
 
+=======
+>>>>>>> Stashed changes
+git stash
+git pull origin dev_aychacon30
+git stash pop
+stash pop recupera tus cambios después del pull.
