@@ -1,4 +1,4 @@
-package com.example._TRACK.Backend;
+package com.example._TRACK.Backend.Entities;
 
 import jakarta.persistence.*;
 import java.time.Instant;

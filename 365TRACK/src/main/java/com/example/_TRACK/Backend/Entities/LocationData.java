@@ -1,12 +1,9 @@
-package com.example._TRACK.Backend;
+package com.example._TRACK.Backend.Entities;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 
 @Setter
 @Getter

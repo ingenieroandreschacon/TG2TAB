@@ -1,5 +1,9 @@
-package com.example._TRACK.Backend;
+package com.example._TRACK.Backend.Controllers;
 
+import com.example._TRACK.Backend.Services.LocationService;
+import com.example._TRACK.Backend.Services.TokenService;
+import com.example._TRACK.Backend.Entities.LocationData;
+import com.example._TRACK.Backend.repositories.LocationDataRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

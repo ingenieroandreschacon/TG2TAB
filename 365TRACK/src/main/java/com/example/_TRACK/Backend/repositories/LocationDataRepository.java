@@ -1,5 +1,6 @@
-package com.example._TRACK.Backend;
+package com.example._TRACK.Backend.repositories;
 
+import com.example._TRACK.Backend.Entities.LocationData;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
