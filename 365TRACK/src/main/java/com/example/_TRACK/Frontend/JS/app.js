@@ -195,4 +195,3 @@ document.getElementById("plate-filter").addEventListener("input", () => {
     clearTimeout(window.plateTimeout);
     window.plateTimeout = setTimeout(loadVehicleData, 300); // retraso para evitar que recargue en cada tecla
 });
-
