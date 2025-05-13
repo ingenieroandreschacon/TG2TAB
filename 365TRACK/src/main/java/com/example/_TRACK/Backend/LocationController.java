@@ -4,6 +4,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/location")
 public class LocationController {
@@ -13,6 +18,60 @@ public class LocationController {
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private LocationDataRepository locationDataRepository;
+
+
+
+    @GetMapping("/status")
+    public ResponseEntity<List<Map<String, Object>>> getVehicleStatus() {
+        List<LocationData> ultimas = locationDataRepository.findLatestOnePerServiceCode();
+        List<Map<String, Object>> resultado = new ArrayList<>();
+
+        for (LocationData d : ultimas) {
+            Map<String, Object> vehiculo = new HashMap<>();
+            vehiculo.put("serviceCode", d.getServiceCode());
+            vehiculo.put("lat", d.getLatitude());
+            vehiculo.put("lng", d.getLongitude());
+            vehiculo.put("address", d.getAddress());
+            vehiculo.put("state", d.getState());
+            vehiculo.put("odometer", d.getOdometer());
+            vehiculo.put("vehicleStatus", d.getVehicleStatus());
+            vehiculo.put("customerPoint", d.getCustomerPoint());
+            vehiculo.put("registradoEn", d.getRegistradoEn());
+            vehiculo.put("ignition", d.getIgnition());
+            vehiculo.put("speed", d.getSpeed());
+            vehiculo.put("direction", d.getDirection());
+            vehiculo.put("samePlaceMinutes", d.getSamePlaceMinutes());
+            vehiculo.put("locationStatus", d.getLocationStatus());
+            resultado.add(vehiculo);
+        }
+
+        return ResponseEntity.ok(resultado);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * Endpoint para consultar el token más reciente (si aún es válido)
