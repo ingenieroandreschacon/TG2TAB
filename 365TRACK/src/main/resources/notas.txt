@@ -2,6 +2,16 @@
  git commit -m "error solucionado token location data"
 git push -u origin --all
 
+
+
+
+
+
+
+
+
+
+
 <<<<<<< Updated upstream
 🔁 Resumen de la lógica
 Acción	PC A	PC B
@@ -16,3 +26,31 @@ git stash
 git pull origin dev_aychacon30
 git stash pop
 stash pop recupera tus cambios después del pull.
+
+
+
+# 1. Ve a tu proyecto
+cd /ruta/a/tu/proyecto
+
+# 2. Cambia a la rama de trabajo
+git checkout dev_aychacon30
+
+# 3. Guarda temporalmente cualquier cambio sin confirmar (opcional)
+git stash
+
+# 4. Trae los últimos cambios del remoto
+git pull origin dev_aychacon30
+
+# 5. Recupera tus cambios si hiciste stash (opcional)
+git stash pop
+
+# 6. Empieza a trabajar normalmente:
+#    Editas archivos, luego guardas y haces commit
+git add .
+git commit -m "Cambios realizados desde este PC"
+
+# 7. Sube los cambios al servidor
+git push origin dev_aychacon30
+
+
+
