@@ -61,11 +61,27 @@
 <!-- Contenido general dividido en barra lateral y mapa -->
 <div class="container">
     <aside class="sidebar">
-        <h3>Vehículos</h3>
-        <ul id="vehicle-list">
-            <!-- Vehículos cargados por JS -->
-        </ul>
+        <div class="sidebar-header">
+
+            <div id="vehicle-count">Mostrando 0 vehículos</div>
+
+            <div class="filters">
+                <select id="state-filter">
+                    <option value="all">Todos</option>
+                    <option value="Movimiento">🟢 Movimiento</option>
+                    <option value="Ralentí">🟡 Ralentí</option>
+                    <option value="Apagado">🔴 Apagado</option>
+                    <option value="Sin señal">⚪ Sin señal</option>
+                </select>
+                <input type="text" id="plate-filter" placeholder="Buscar placa..." />
+            </div>
+        </div>
+
+        <ul id="vehicle-list"></ul>
     </aside>
+
+
+
 
     <main id="map"></main>
 </div>

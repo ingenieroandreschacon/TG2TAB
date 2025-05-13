@@ -196,3 +196,25 @@ html, body {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     transform: translateY(-40px); /* sube la etiqueta por encima del ícono */
 }
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.filters select,
+.filters input {
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.sidebar-header {
+    position: sticky;
+    top: 0;
+    background-color: #fff; /* mismo fondo que la barra lateral */
+    z-index: 10;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ccc;
+}

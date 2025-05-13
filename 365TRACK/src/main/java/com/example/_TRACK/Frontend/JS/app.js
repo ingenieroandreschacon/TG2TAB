@@ -14,14 +14,35 @@ function initMap() {
     // Recarga cada minuto
     setInterval(loadVehicleData, 60000);
 }
-
 function loadVehicleData() {
     fetch("http://localhost:8080/api/location/status")
         .then((res) => res.json())
         .then((vehicles) => {
+            // Obtener filtros
+            const stateFilter = document.getElementById("state-filter").value;
+            const plateFilter = document.getElementById("plate-filter").value.toLowerCase();
+
+            // Aplicar filtros combinados
+            const filteredVehicles = vehicles.filter((v) => {
+                const matchesState =
+                    stateFilter === "all" ||
+                    (stateFilter === "Movimiento" && v.vehicleStatus === "Movimiento") ||
+                    (stateFilter === "Ralentí" && v.ignition === 1 && v.vehicleStatus !== "Movimiento") ||
+                    (stateFilter === "Apagado" && v.ignition === 0) ||
+                    (stateFilter === "Sin señal" && v.locationStatus !== "Report");
+
+                const matchesPlate = v.serviceCode.toLowerCase().includes(plateFilter);
+                return matchesState && matchesPlate;
+            });
+
+            // Actualizar contador
+            document.getElementById("vehicle-count").textContent =
+                `Mostrando ${filteredVehicles.length} vehículo${filteredVehicles.length !== 1 ? 's' : ''}`;
+
+            // Mostrar resultados
             clearMarkers();
-            renderVehicleList(vehicles);
-            vehicles.forEach((vehicle) => {
+            renderVehicleList(filteredVehicles);
+            filteredVehicles.forEach((vehicle) => {
                 addVehicleMarker(vehicle);
             });
 
@@ -167,3 +188,11 @@ function clusterMarkers(map, markers) {
         maxZoom: 15
     });
 }
+
+document.getElementById("state-filter").addEventListener("change", loadVehicleData);
+
+document.getElementById("plate-filter").addEventListener("input", () => {
+    clearTimeout(window.plateTimeout);
+    window.plateTimeout = setTimeout(loadVehicleData, 300); // retraso para evitar que recargue en cada tecla
+});
+
