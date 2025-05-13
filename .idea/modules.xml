@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/365TRACK.iml" filepath="$PROJECT_DIR$/.idea/365TRACK.iml" />
+      <module fileurl="file://$PROJECT_DIR$/365TRACK/365TRACK.iml" filepath="$PROJECT_DIR$/365TRACK/365TRACK.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/365track.iml" filepath="$PROJECT_DIR$/.idea/365track.iml" />
     </modules>
   </component>
 </project>

@@ -173,6 +173,7 @@ public class LocationService {
                 data.setCustomerPointName(node.path("customerPointName").asText());
                 data.setSamePlaceMinutes(node.path("samePlaceMinutes").asDouble());
                 data.setRegistradoEn(Instant.now());
+
                 dataList.add(data);
             }
 
