@@ -184,3 +184,15 @@ html, body {
     font-weight: bold;
     color: white;
 }
+/* Estilo para la placa encima del marcador */
+.marker-label {
+    background-color: white;
+    color: black;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    transform: translateY(-40px); /* sube la etiqueta por encima del ícono */
+}

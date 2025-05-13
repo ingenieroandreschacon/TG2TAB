@@ -24,11 +24,15 @@ function loadVehicleData() {
             vehicles.forEach((vehicle) => {
                 addVehicleMarker(vehicle);
             });
+
+            clusterMarkers(map, markers);
         })
         .catch((err) => {
             console.error("❌ Error al cargar datos del API", err);
         });
 }
+
+
 
 // Elimina todos los marcadores anteriores del mapa
 function clearMarkers() {
@@ -74,6 +78,11 @@ function addVehicleMarker(v) {
         map,
         icon,
         title: v.serviceCode,
+
+        label: {
+            text: v.serviceCode,
+            className: "marker-label" // aplicamos estilo personalizado
+        }
     });
 
     const infowindow = new google.maps.InfoWindow({
@@ -136,3 +145,25 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+let markerCluster;
+
+function clusterMarkers(map, markers) {
+    if (markerCluster) {
+        markerCluster.clearMarkers();
+    }
+
+    markerCluster = new MarkerClusterer(map, markers, {
+        styles: [
+            {
+                url: "/icons/blue-cluster.png",  // Ruta de tu ícono circular azul
+                height: 60,
+                width: 60,
+                textColor: "white",
+                textSize: 16,
+                anchorText: [0, 0]
+            }
+        ],
+        maxZoom: 15
+    });
+}
