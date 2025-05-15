@@ -129,10 +129,10 @@ function addVehicleMarker(v) {
 
 // Devuelve la URL del ícono según el estado
 function getVehicleIcon(v) {
-    if (v.locationStatus !== "Report") return "../icons/no-signal.png";
-    if (v.vehicleStatus === "Movimiento") return "../icons/moving.png";
-    if (v.ignition === 1) return "../icons/idle.png";
-    return "../icons/off.png";
+    if (v.locationStatus !== "Report") return "../../icons/no-signal.png";
+    if (v.vehicleStatus === "Movimiento") return "../../icons/moving.png";
+    if (v.ignition === 1) return "../../icons/idle.png";
+    return "../../icons/off.png";
 }
 
 

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recorrido - 365TrackLog</title>
+    <link rel="stylesheet" href="../../CSS/styles.css" />
+    <script src="../../JS/app.js" defer></script>
+</head>
+<body>
+<!-- Menú cargado dinámicamente -->
+<div id="menu-container"></div>
+
+<main style="padding: 20px; max-width: 900px; margin: 100px auto 50px auto; text-align: center;">
+    <h1>Recorrido del Vehículo</h1>
+    <p>Aquí podrás ver el detalle del recorrido y datos relacionados.</p>
+
+    <!-- Puedes agregar aquí mapas, tablas o gráficos según necesites -->
+
+    <section>
+        <h2>Mapa del Recorrido</h2>
+        <div id="map" style="height: 400px; width: 100%; margin-top: 20px;"></div>
+    </section>
+
+    <section style="margin-top: 30px;">
+        <h2>Detalles adicionales</h2>
+        <p>Información detallada del recorrido aparecerá aquí.</p>
+        <!-- Agrega más contenido dinámico o estático -->
+    </section>
+</main>
+
+<script>
+    // Cargar menú dinámico
+    fetch('../../includes/menu.html')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('menu-container').innerHTML = html;
+        });
+
+    // Inicializar mapa si usas Google Maps aquí o en app.js
+    function initMap() {
+        const map = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: 10.5, lng: -74.3 },
+            zoom: 6,
+        });
+        // Aquí agregar marcadores o polilíneas del recorrido según tus datos
+    }
+</script>
+
+<!-- Google Maps API -->
+<script
+        src="https://maps.googleapis.com/maps/api/js?key=TU_API_KEY&callback=initMap"
+        async
+        defer
+></script>
+</body>
+</html>

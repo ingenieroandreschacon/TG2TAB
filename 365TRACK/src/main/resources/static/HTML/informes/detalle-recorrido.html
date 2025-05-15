@@ -8,16 +8,18 @@
   <script src="../../JS/app.js" defer></script>
 </head>
 <body>
-  <div id="menu-container"></div>
-  <main style="text-align:center; margin-top:100px;">
+<div id="menu-container"></div>
+<main style="text-align:center; margin-top:100px;">
+  <a href="recorrido.html">
     <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png" alt="Icono" style="width:120px; opacity:0.6; margin-bottom:20px;">
-    <h1>Detalle del Recorrido</h1>
-    <p>Estamos trabajando para brindarte un mejor servicio.</p>
-  </main>
-  <script>
-    fetch('../includes/menu.html')
-    .then(res => res.text())
-    .then(html => document.getElementById('menu-container').innerHTML = html);
-  </script>
+  </a>
+  <h1>Detalle del Recorrido</h1>
+  <p>Estamos trabajando para brindarte un mejor servicio.</p>
+</main>
+<script>
+  fetch('../includes/menu.html')
+          .then(res => res.text())
+          .then(html => document.getElementById('menu-container').innerHTML = html);
+</script>
 </body>
 </html>
