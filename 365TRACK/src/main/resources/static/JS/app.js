@@ -195,3 +195,19 @@ document.getElementById("plate-filter").addEventListener("input", () => {
     clearTimeout(window.plateTimeout);
     window.plateTimeout = setTimeout(loadVehicleData, 300); // retraso para evitar que recargue en cada tecla
 });
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('/html/include/menu.html')  // Ajusta la ruta según la ubicación de index.html
+        .then(response => {
+            if (!response.ok) throw new Error('No se pudo cargar el menú');
+            return response.text();
+        })
+        .then(html => {
+            document.getElementById('menu-container').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error al cargar el menú:', error);
+        });
+});
+

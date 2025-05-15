@@ -1,0 +1,91 @@
+<!-- Menú superior de navegación -->
+
+<header class="navbar">
+  <div class="navbar-left">
+    <img src="../../assets/logo.png" alt="Logo" class="logo" />
+    <span class="brand-text">365 TrackLogis</span>
+  </div>
+
+  <nav class="navbar-center">
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-map-marker-alt"></i> GPS
+      </a>
+      <div class="submenu">
+        <a href="../gps/odometro.html">📍 Actualizar Odómetro</a>
+        <a href="../gps/alarmas.html">⏰ Configurar Alarmas</a>
+      </div>
+    </div>
+
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-tools"></i> Mantenimiento
+      </a>
+      <div class="submenu">
+        <a href="../mantenimiento/orden-trabajo.html">📝 Orden de Trabajo</a>
+        <a href="../mantenimiento/trabajos.html">🔧 Trabajos</a>
+        <a href="../mantenimiento/repuestos.html">🧰 Repuestos</a>
+        <a href="../mantenimiento/rutinas.html">📆 Rutinas</a>
+        <a href="../mantenimiento/programacion.html">📋 Programación</a>
+      </div>
+    </div>
+
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-file-alt"></i> Servicios
+      </a>
+      <div class="submenu">
+        <a href="../servicios/camaras.html">📷 Cámaras</a>
+      </div>
+    </div>
+
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-traffic-light"></i> Control Tráfico
+      </a>
+      <div class="submenu">
+        <a href="../control-trafico/rutas.html">🗺️ Rutas</a>
+        <a href="../control-trafico/seguimientos.html">📍 Seguimientos</a>
+      </div>
+    </div>
+
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-shield-alt"></i> Pesv
+      </a>
+      <div class="submenu">
+        <a href="../pesv/checklist.html">📝 Checklist</a>
+        <a href="../pesv/habitos.html">🧠 Hábitos de conducción</a>
+      </div>
+    </div>
+
+    <div class="menu-item-with-submenu">
+      <a href="#">
+        <i class="fas fa-chart-bar"></i> Informes
+      </a>
+      <div class="submenu">
+        <a href="../informes/detalle-recorrido.html">📝 Detalle del Recorrido</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="navbar-right">
+    <span class="clock" id="clock">--:--</span>
+    <button class="icon-button">
+      <i class="fas fa-bell"></i>
+      <span class="badge">15</span>
+    </button>
+
+    <div class="dropdown">
+      <button class="icon-button" id="user-btn">
+        <i class="fas fa-user-circle"></i>
+      </button>
+
+      <div class="dropdown-menu" id="dropdown-menu">
+        <a href="#">👤 Ver perfil</a>
+        <a href="#">⚙️ Configuración</a>
+        <a href="#">🚪 Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+</header>
