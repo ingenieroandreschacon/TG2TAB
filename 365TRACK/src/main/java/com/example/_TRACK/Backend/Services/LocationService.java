@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,23 @@ public class LocationService {
     private TokenService tokenService;
 
     private final String apiUrl = "https://locationintegrationapi.satrack.com/api/location/";
+
+
+
+
+
+
+
+
+    public List<LocationData> getLocationDataByServiceCodeAndDateRange(String serviceCode, Instant start, Instant end) {
+        return locationDataRepository.findByServiceCodeAndRegistradoEnBetween(serviceCode, start, end);
+    }
+
+
+
+
+
+
 
     private final List<String> placas = List.of(
             "FNL821", "FXY475", "GFQ506", "GFQ509", "GKV413", "GKV443", "GKV426",

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -55,7 +57,23 @@ public class LocationController {
         return ResponseEntity.ok(resultado);
     }
 
+    // Nuevo endpoint
+    @GetMapping("/recorrido")
+    public List<LocationData> getRecorridoByServiceCodeAndDateRange(
+            @RequestParam String serviceCode,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+        Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
+
+        return locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+    }
 
 
 

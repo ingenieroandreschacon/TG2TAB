@@ -16,8 +16,8 @@ public class LocationData {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private String serviceCode;
+    @Column(name = "service_code")
+    private String serviceCode; //placa
 
     private Double latitude;
     private Double longitude;
@@ -46,6 +46,7 @@ public class LocationData {
     private String customerPointName;
     private Double samePlaceMinutes;
     // Campo adicional para saber cuándo se guardó
+    @Column(name = "registrado_en")
     private Instant registradoEn;
 
 

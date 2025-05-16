@@ -4,6 +4,8 @@ import com.example._TRACK.Backend.Entities.LocationData;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 public interface LocationDataRepository extends JpaRepository<LocationData, Long> {
 
@@ -14,6 +16,8 @@ public interface LocationDataRepository extends JpaRepository<LocationData, Long
             ") sub WHERE rn = 1", nativeQuery = true)
     List<LocationData> findLatestOnePerServiceCode();
 
+
+    List<LocationData> findByServiceCodeAndRegistradoEnBetween(String serviceCode, Instant start, Instant end);
 
 
 

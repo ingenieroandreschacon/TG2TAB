@@ -9,6 +9,8 @@
 </head>
 <body>
   <div id="menu-container"></div>
+  <div id="breadcrumb-container"></div>
+
   <main style="text-align:center; margin-top:100px;">
     <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png" alt="Icono" style="width:120px; opacity:0.6; margin-bottom:20px;">
     <h1>Actualizar Odómetro</h1>
@@ -19,5 +21,12 @@
     .then(res => res.text())
     .then(html => document.getElementById('menu-container').innerHTML = html);
   </script>
+  <script src="../includes/breadcrumb.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      createBreadcrumb();
+    });
+  </script>
+
 </body>
 </html>

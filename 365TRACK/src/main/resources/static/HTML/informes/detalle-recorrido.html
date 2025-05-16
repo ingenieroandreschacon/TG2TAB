@@ -21,5 +21,11 @@
           .then(res => res.text())
           .then(html => document.getElementById('menu-container').innerHTML = html);
 </script>
+<script src="../includes/breadcrumb.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    createBreadcrumb();
+  });
+</script>
 </body>
 </html>
