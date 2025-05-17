@@ -1,31 +1,178 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Detalle del Recorrido - 365TrackLog</title>
-  <link rel="stylesheet" href="../../CSS/styles.css" />
-  <script src="../../JS/app.js" defer></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detalle del Recorrido - 365TrackLog</title>
+    <link rel="stylesheet" href="../../CSS/styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="../../JS/app.js" defer></script>
 </head>
 <body>
+
 <div id="menu-container"></div>
-<main style="text-align:center; margin-top:100px;">
-  <a href="recorrido.html">
-    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png" alt="Icono" style="width:120px; opacity:0.6; margin-bottom:20px;">
-  </a>
-  <h1>Detalle del Recorrido</h1>
-  <p>Estamos trabajando para brindarte un mejor servicio.</p>
-</main>
+<div class="recorrido-header">
+    <span class="titulo-lateral">Recorrido por Vehículo</span>
+
+    <form class="recorrido-form" onsubmit="fetchRecorrido(); return false;">
+        <div class="form-group">
+            <label for="serviceCode">Vehículo</label>
+            <select id="serviceCode" required>
+                <option value="">Elige un vehículo</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="startDate">Fecha desde</label>
+            <input type="date" id="startDate" required />
+        </div>
+
+        <div class="form-group">
+            <label for="endDate">Hasta</label>
+            <input type="date" id="endDate" required />
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button type="submit">GENERAR INFORME</button>
+        </div>
+    </form>
+</div>
+
+
+
 <script>
-  fetch('../includes/menu.html')
-          .then(res => res.text())
-          .then(html => document.getElementById('menu-container').innerHTML = html);
+    function fetchRecorrido() {
+        // Asegurar que las placas ya se han cargado (evitar múltiples fetch)
+        if (!window.placasCargadas) {
+            fetch('http://localhost:8080/api/location/placas')
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById('serviceCode');
+                    select.innerHTML = '<option value="">-- Seleccionar placa --</option>';
+                    data.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p;
+                        opt.textContent = p;
+                        select.appendChild(opt);
+                    });
+                    window.placasCargadas = true;
+                })
+                .catch(err => console.error('Error al cargar placas:', err));
+        }
+        const serviceCode = document.getElementById('serviceCode').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const stateFilter = document.getElementById('stateFilter').value;
+
+        const start = startDate.split("-").reverse().join("/"); // 'yyyy-MM-dd' => 'dd/MM/yyyy'
+        const end = endDate.split("-").reverse().join("/");
+
+        fetch(`http://localhost:8080/api/location/recorrido?serviceCode=${serviceCode}&startDate=${start}&endDate=${end}`)
+            .then(response => response.json())
+            .then(data => {
+                const table = $('#recorridoTable').DataTable();
+
+
+                // Obtener lista de placas
+                fetch('http://localhost:8080/api/location/placas')
+                    .then(res => res.json())
+                    .then(data => {
+                        const select = document.getElementById('serviceCode');
+                        data.forEach(p => {
+                            const opt = document.createElement('option');
+                            opt.value = p;
+                            opt.textContent = p;
+                            select.appendChild(opt);
+                        });
+                    })
+                    .catch(err => console.error('Error al cargar placas:', err));
+                table.clear();
+
+                data.forEach(item => {
+                    if (!stateFilter || item.vehicleStatus === stateFilter) {
+                        table.row.add([
+                            item.serviceCode || '',
+                            item.vehicleStatus || '',
+                            item.generationDate || '',
+                            item.address || '',
+                            item.speed || '',
+                            item.odometer || '',
+                            item.latitude || '',
+                            item.longitude || ''
+                        ]);
+                    }
+                });
+                table.draw();
+                alert("Informe generado correctamente y tabla actualizada.");
+            })
+            .catch(error => {
+                console.error("Error al consultar recorrido:", error);
+                alert("No se pudo obtener el recorrido. Verifique los datos e intente nuevamente.");
+            });
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById('recorridoTable');
+        const wb = XLSX.utils.table_to_book(table, {sheet: "Recorrido"});
+        XLSX.writeFile(wb, "recorrido.xlsx");
+    }
+
+    function verEnMapa() {
+        const serviceCode = document.getElementById('serviceCode').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        window.open(`recorrido-mapa.html?serviceCode=${serviceCode}&startDate=${startDate}&endDate=${endDate}`, '_blank');
+    }
+
+    function generarInforme() {
+        const serviceCode = document.getElementById('serviceCode').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const stateFilter = document.getElementById('stateFilter').value;
+
+        const start = startDate.split("-").reverse().join("/");
+        const end = endDate.split("-").reverse().join("/");
+
+        fetch(`http://localhost:8080/api/location/recorrido?serviceCode=${serviceCode}&startDate=${start}&endDate=${end}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data || data.length === 0) {
+                    alert("No hay datos disponibles para este informe.");
+                    return;
+                }
+
+                const table = $('#recorridoTable').DataTable();
+                table.clear();
+
+
+            })
+            .catch(err => {
+                console.error("Error al generar informe:", err);
+                alert("Hubo un problema al generar el informe.");
+            });
+    }
+
+    $(document).ready(function() {
+        $('#recorridoTable').DataTable();
+    });
+</script>
+
+<script>
+    fetch('../includes/menu.html')
+        .then(res => res.text())
+        .then(html => document.getElementById('menu-container').innerHTML = html);
 </script>
 <script src="../includes/breadcrumb.js"></script>
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    createBreadcrumb();
-  });
+    document.addEventListener('DOMContentLoaded', () => {
+        createBreadcrumb();
+    });
 </script>
 </body>
 </html>

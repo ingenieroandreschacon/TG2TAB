@@ -271,3 +271,104 @@ html, body {
 #breadcrumb-container span {
     color: #555;
 }
+
+.recorrido-container {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; /* Alineado a la izquierda */
+    gap: 10px;
+}
+
+.recorrido-titulo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.recorrido-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 8px;
+    min-width: 160px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.recorrido-form button {
+    padding: 9px 16px;
+    font-weight: bold;
+    background-color: #4285f4;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.recorrido-form button:hover {
+    background-color: #3367d6;
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+    .recorrido-form {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .form-group {
+        width: 100%;
+    }
+}
+.subtitulo {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 100px;
+    color: #333;
+}
+
+
+
+
+
+
+.recorrido-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 20px;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.titulo-lateral {
+    font-weight: bold;
+    font-size: 20px;
+    white-space: nowrap;
+    margin-left: 100px; /* 👈 Mueve hacia la derecha */
+}
+
+.recorrido-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}

@@ -19,8 +19,8 @@ public interface LocationDataRepository extends JpaRepository<LocationData, Long
 
     List<LocationData> findByServiceCodeAndRegistradoEnBetween(String serviceCode, Instant start, Instant end);
 
-
-
+    @Query("SELECT DISTINCT l.serviceCode FROM LocationData l WHERE l.serviceCode IS NOT NULL ORDER BY l.serviceCode ASC")
+    List<String> findDistinctServiceCodes();
 
 
 

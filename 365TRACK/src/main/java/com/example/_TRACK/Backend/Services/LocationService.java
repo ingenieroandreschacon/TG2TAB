@@ -206,4 +206,17 @@ public class LocationService {
             System.err.println("❌ Error al procesar datos: " + e.getMessage());
         }
     }
+
+    public List<String> obtenerPlacasUnicas() {
+        return locationDataRepository.findDistinctServiceCodes();
+    }
+
+
+
+
+
+
+
+
+
 }

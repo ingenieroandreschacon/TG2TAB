@@ -57,6 +57,17 @@ public class LocationController {
         return ResponseEntity.ok(resultado);
     }
 
+
+    @GetMapping("/placas")
+    public List<String> getPlacasUnicas() {
+        return locationService.obtenerPlacasUnicas();
+    }
+
+
+
+
+
+
     // Nuevo endpoint
     @GetMapping("/recorrido")
     public List<LocationData> getRecorridoByServiceCodeAndDateRange(
