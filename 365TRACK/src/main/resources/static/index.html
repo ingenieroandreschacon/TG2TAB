@@ -23,6 +23,8 @@
 <!-- Contenido general dividido en barra lateral y mapa -->
 <div class="container">
     <aside class="sidebar">
+
+
         <div class="sidebar-header">
             <div id="vehicle-count">Mostrando 0 vehículos</div>
             <div class="filters">
@@ -35,14 +37,18 @@
                 </select>
                 <input type="text" id="plate-filter" placeholder="Buscar placa..." />
             </div>
+            <button id="load-mobile-btn" style="display: none; margin: 10px;">📍 Cargar vehículos</button>
+
         </div>
 
         <!-- SOLO ESTA PARTE DEBE HACER SCROLL -->
         <div class="vehicle-list-wrapper">
             <ul id="vehicle-list"></ul>
+
         </div>
     </aside>
-
+    <!-- Orejita para colapsar o expandir -->
+    <div id="sidebar-toggle" class="sidebar-toggle">☰</div>
     <main id="map"></main>
 </div>
 
@@ -80,6 +86,8 @@
         async
         defer
 ></script>
+
+
 <!-- ✅ JS principal con ruta absoluta -->
 <script src="/JS/app.js"></script>
 

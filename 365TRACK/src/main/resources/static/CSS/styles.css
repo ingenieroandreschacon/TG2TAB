@@ -1,13 +1,4 @@
-
-
-.container {
-    display: flex;
-    height: 100vh;
-}
-
-
-
-
+/* RESET GENERAL */
 * {
     margin: 0;
     padding: 0;
@@ -18,11 +9,17 @@ html, body {
     height: 100%;
     font-family: Arial, sans-serif;
     margin: 0;
-    overflow: hidden; /* ❌ evita scroll general */
-
+    overflow: hidden; /* evita scroll general */
 }
 
-/* Barra lateral */
+/* CONTENEDOR FLEX PRINCIPAL */
+.container {
+    display: flex;
+    height: 100vh;
+    position: relative;
+}
+
+/* SIDEBAR NORMAL */
 .sidebar {
     width: 300px;
     display: flex;
@@ -30,8 +27,47 @@ html, body {
     background-color: #fff;
     height: 100vh;
     border-right: 1px solid #ccc;
+    transition: transform 0.3s ease;
+    transform: translateX(0);
+    z-index: 10;
+    position: relative;
 }
 
+/* SIDEBAR OCULTA */
+.sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+/* OREJITA PEGADA A LA DERECHA */
+#sidebar-toggle {
+    position: absolute;
+    top: 50%;
+    left: 300px;
+    transform: translateY(-50%);
+    background-color: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 0 6px 6px 0;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 20;
+    transition: left 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* OREJITA AL BORDE IZQUIERDO SI SIDEBAR ESTÁ OCULTA */
+.sidebar.collapsed ~ #sidebar-toggle {
+    left: 0;
+}
+
+/* MAPA */
+#map {
+    flex-grow: 1;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+/* HEADER SIDEBAR */
 .sidebar-header {
     padding: 12px;
     background-color: #fff;
@@ -41,6 +77,7 @@ html, body {
     top: 0;
 }
 
+/* FILTROS */
 .filters {
     display: flex;
     flex-direction: column;
@@ -56,6 +93,7 @@ html, body {
     border-radius: 4px;
 }
 
+/* LISTA DE VEHÍCULOS */
 .vehicle-list-wrapper {
     flex-grow: 1;
     overflow-y: auto;
@@ -79,20 +117,7 @@ html, body {
     background-color: #e2e8f0;
 }
 
-
-
-
-
-
-
-
-/* Mapa */
-#map {
-    flex: 1;
-    height: 100%;
-}
-
-/* Estilo para la placa encima del marcador */
+/* ETIQUETAS EN MARCADORES */
 .marker-label {
     background-color: white;
     color: black;
@@ -102,8 +127,10 @@ html, body {
     font-size: 12px;
     white-space: nowrap;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    transform: translateY(-40px); /* sube la etiqueta por encima del ícono */
+    transform: translateY(-40px);
 }
+
+/* BREADCRUMB (si lo usas) */
 #breadcrumb-container {
     font-size: 0.9rem;
     margin: 15px 0;
@@ -127,65 +154,82 @@ html, body {
 
 
 
+/* ========== RESPONSIVE MOVIL ========== */
 
-
-
-
-
-
-
-
-
-
-
-
-
-/* Añade esto al FINAL de tu archivo /CSS/styles.css */
-
-/* ========== ESTILOS PARA MÓVILES ========== */
 @media (max-width: 768px) {
+    /* Contenedor principal en columna para móvil */
     .container {
         flex-direction: column;
-        height: calc(100vh - 110px); /* Ajusta según altura de tu navbar */
+        height: 100vh;
     }
 
+    /* Sidebar ocupa toda la pantalla y se posiciona encima */
     .sidebar {
-        width: 100% !important;
-        height: auto;
-        order: 2; /* Mueve la barra lateral al final */
-        border-top: 1px solid #ddd;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
         border-right: none;
+        border-top: 1px solid #ddd;
     }
 
+    /* Sidebar oculto: se desliza fuera de la pantalla */
+    .sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    /* Orejita posicionada en el borde derecho del sidebar visible */
+    #sidebar-toggle {
+        top: 10px;
+        left: 100%;
+        transform: translateX(-100%);
+        border-radius: 0 6px 6px 0;
+    }
+
+    /* Orejita al borde izquierdo cuando sidebar está oculto */
+    .sidebar.collapsed ~ #sidebar-toggle {
+        top: 50%;                         /* Mitad de la pantalla en alto */
+        left: 0;                          /* Pegado al borde izquierdo */
+        transform: translateY(-50%);      /* Ajuste exacto al centro vertical */
+    }
+
+    /* Cabecera del sidebar con elementos en columna */
     .sidebar-header {
-        display: flex;
         flex-direction: column;
         padding: 10px;
     }
 
+    /* Contenedor de filtros con espaciado horizontal */
     .filters {
         display: flex;
         gap: 10px;
         margin-top: 10px;
     }
 
+    /* Inputs de filtro responsivos */
     #state-filter, #plate-filter {
         flex: 1;
         padding: 8px;
         font-size: 14px;
     }
 
+    /* Contenedor de lista de vehículos con scroll si excede altura */
     .vehicle-list-wrapper {
-        max-height: 150px; /* Altura reducida para lista */
-        overflow-y: auto; /* Scroll vertical */
+        flex-grow: 1;
+        height: 100%;
+        overflow-y: auto; /* ✅ Scroll para toda la pantalla */
+        padding: 10px;
     }
 
+    /* Mapa ocupa parte inferior, 60% de alto */
     #map {
-        height: 60vh !important; /* Mayor espacio para el mapa */
-        order: 1; /* Mapa primero */
+        height: 60vh !important;
+        order: 1;
+        width: 100%;
     }
 
-    /* Ajusta el navbar si es necesario */
+    /* Navbar fija en la parte superior en móviles */
     .navbar {
         position: fixed;
         top: 0;
@@ -193,7 +237,32 @@ html, body {
         z-index: 1000;
     }
 
+    /* Elimina cualquier espacio superior en body */
     body {
-        padding-top: 0px; /* Compensa el navbar fijo */
+        padding-top: 0px;
     }
+}
+
+
+
+
+
+
+
+/* Colapsar completamente en escritorio: la sacamos del flujo */
+.sidebar.collapsed {
+    transform: translateX(-100%);
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    z-index: 10;
+}
+
+
+/* El mapa ocupa todo el espacio automáticamente */
+#map {
+    flex-grow: 1;
+    height: 100%;
+    transition: all 0.3s ease;
 }

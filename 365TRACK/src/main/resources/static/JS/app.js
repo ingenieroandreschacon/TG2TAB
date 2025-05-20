@@ -1,28 +1,46 @@
 let map;
 let markers = [];
 let activeInfoWindow = null;
+let markerCluster;
 
-// Inicializa el mapa y llama a la función para cargar vehículos
+// Detectar si es móvil
+function isMobile() {
+    return window.matchMedia("(max-width: 768px)").matches;
+}
+
+// Base URL dinámica
+const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+    ? "http://localhost:8080"
+    : "http://186.147.35.72:8080";
+
+// Inicializar mapa
 function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
         center: { lat: 10.5, lng: -74.3 },
         zoom: 6,
     });
 
-    loadVehicleData();
-
-    // Recarga cada minuto
-    setInterval(loadVehicleData, 60000);
+    if (!isMobile()) {
+        loadVehicleData();
+        setInterval(loadVehicleData, 60000);
+    } else {
+        console.log("📱 Móvil detectado: carga manual habilitada");
+        document.getElementById("load-mobile-btn").style.display = "block";
+        document.getElementById("load-mobile-btn").addEventListener("click", () => {
+            loadVehicleData();
+        });
+    }
 }
+
+// Cargar datos de vehículos
 function loadVehicleData() {
-    fetch("http://localhost:8080/api/location/status")
+    console.log("🔄 Cargando desde:", baseUrl);
+    fetch(`${baseUrl}/api/location/status`)
         .then((res) => res.json())
         .then((vehicles) => {
-            // Obtener filtros
             const stateFilter = document.getElementById("state-filter").value;
             const plateFilter = document.getElementById("plate-filter").value.toLowerCase();
 
-            // Aplicar filtros combinados
             const filteredVehicles = vehicles.filter((v) => {
                 const matchesState =
                     stateFilter === "all" ||
@@ -35,17 +53,12 @@ function loadVehicleData() {
                 return matchesState && matchesPlate;
             });
 
-            // Actualizar contador
             document.getElementById("vehicle-count").textContent =
                 `Mostrando ${filteredVehicles.length} vehículo${filteredVehicles.length !== 1 ? 's' : ''}`;
 
-            // Mostrar resultados
             clearMarkers();
             renderVehicleList(filteredVehicles);
-            filteredVehicles.forEach((vehicle) => {
-                addVehicleMarker(vehicle);
-            });
-
+            filteredVehicles.forEach(addVehicleMarker);
             clusterMarkers(map, markers);
         })
         .catch((err) => {
@@ -53,33 +66,37 @@ function loadVehicleData() {
         });
 }
 
-
-
-// Elimina todos los marcadores anteriores del mapa
+// Limpiar marcadores
 function clearMarkers() {
     markers.forEach((m) => m.setMap(null));
     markers = [];
 }
 
-// Muestra las placas en la barra lateral
+// Mostrar lista
 function renderVehicleList(vehicles) {
     const list = document.getElementById("vehicle-list");
-    list.innerHTML = ""; // Limpia contenido anterior
+    list.innerHTML = "";
 
     vehicles.forEach((v, index) => {
         const item = document.createElement("li");
         item.className = "vehicle-item";
         item.innerHTML = `
-      <strong>${v.serviceCode}</strong><br>
-      <small>${v.address}</small><br>
-      <small><b>${v.state}</b></small>
-    `;
+            <strong>${v.serviceCode}</strong><br>
+            <small>${v.address}</small><br>
+            <small><b>${v.state}</b></small>
+        `;
 
         item.addEventListener("click", () => {
             const marker = markers[index];
             if (marker) {
-                map.setCenter(marker.getPosition());
-                google.maps.event.trigger(marker, "click");
+                map.setZoom(18); // ✅ hace zoom al vehículo
+                map.setCenter(marker.getPosition()); // ✅ centra el mapa
+                google.maps.event.trigger(marker, "click"); // ✅ muestra InfoWindow
+            }
+
+            // ✅ Oculta sidebar automáticamente si está en móvil
+            if (window.innerWidth <= 768) {
+                document.querySelector(".sidebar").classList.add("collapsed");
             }
         });
 
@@ -87,7 +104,8 @@ function renderVehicleList(vehicles) {
     });
 }
 
-// Crea un marcador por cada vehículo
+
+// Crear marcador individual
 function addVehicleMarker(v) {
     const icon = {
         url: getVehicleIcon(v),
@@ -99,10 +117,9 @@ function addVehicleMarker(v) {
         map,
         icon,
         title: v.serviceCode,
-
         label: {
             text: v.serviceCode,
-            className: "marker-label" // aplicamos estilo personalizado
+            className: "marker-label"
         }
     });
 
@@ -127,7 +144,7 @@ function addVehicleMarker(v) {
     markers.push(marker);
 }
 
-// Devuelve la URL del ícono según el estado
+// Elegir ícono según estado
 function getVehicleIcon(v) {
     if (v.locationStatus !== "Report") return "icons/no-signal.png";
     if (v.vehicleStatus === "Movimiento") return "icons/moving.png";
@@ -135,18 +152,14 @@ function getVehicleIcon(v) {
     return "icons/off.png";
 }
 
-
-let markerCluster;
-
+// Agrupar marcadores
 function clusterMarkers(map, markers) {
-    if (markerCluster) {
-        markerCluster.clearMarkers();
-    }
+    if (markerCluster) markerCluster.clearMarkers();
 
     markerCluster = new MarkerClusterer(map, markers, {
         styles: [
             {
-                url: "icons/blue-cluster.png",  // Ruta de tu ícono circular azul
+                url: "icons/blue-cluster.png",
                 height: 60,
                 width: 60,
                 textColor: "white",
@@ -158,86 +171,34 @@ function clusterMarkers(map, markers) {
     });
 }
 
+// Filtros
 document.getElementById("state-filter").addEventListener("change", loadVehicleData);
-
 document.getElementById("plate-filter").addEventListener("input", () => {
     clearTimeout(window.plateTimeout);
-    window.plateTimeout = setTimeout(loadVehicleData, 300); // retraso para evitar que recargue en cada tecla
+    window.plateTimeout = setTimeout(loadVehicleData, 300);
 });
 
-
-
-window.initMap = initMap;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// ========== RESPONSIVE HANDLING ==========
-// Añade esto al final de tu /JS/app.js
-
+// Manejador responsive
 function handleMobileLayout() {
     const isMobile = window.innerWidth <= 768;
     const mapElement = document.getElementById('map');
 
-    if (isMobile) {
-        // Asegurar que el mapa ocupe espacio adecuado
-        if (mapElement) {
-            mapElement.style.height = '60vh';
-        }
-
-        // Opcional: Ajustar el mapa cuando cambia la orientación
+    if (isMobile && mapElement) {
+        mapElement.style.height = '60vh';
         setTimeout(() => {
-            if (typeof map !== 'undefined') {
-                google.maps.event.trigger(map, 'resize');
-                // Centrar el mapa nuevamente
-                if (map && lastCenter) {
-                    map.setCenter(lastCenter);
-                }
-            }
+            google.maps.event.trigger(map, 'resize');
+            if (map && lastCenter) map.setCenter(lastCenter);
         }, 300);
     }
 }
 
-// Ejecutar al cargar y al redimensionar
-window.addEventListener('load', function() {
-    handleMobileLayout();
-    // Inicializar mapa aquí si es necesario
-});
+// Eventos de carga y redimensión
+window.addEventListener('load', handleMobileLayout);
+window.addEventListener('resize', handleMobileLayout);
 
-window.addEventListener('resize', function() {
-    handleMobileLayout();
-});
-
-// Guardar última posición del mapa para re-centrar
+// Último centro
 let lastCenter;
+window.initMap = initMap;
 if (typeof map !== 'undefined') {
     map.addListener('center_changed', () => {
         lastCenter = map.getCenter();
@@ -246,6 +207,18 @@ if (typeof map !== 'undefined') {
 
 
 
+//orejita
+const sidebar = document.querySelector('.sidebar');
+const toggleBtn = document.getElementById('sidebar-toggle');
 
+toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+    toggleBtn.textContent = sidebar.classList.contains('collapsed') ? '☰' : '➡';
 
-
+    // Redibujar mapa después del cambio
+    setTimeout(() => {
+        if (typeof google !== 'undefined' && map) {
+            google.maps.event.trigger(map, 'resize');
+        }
+    }, 300);
+});
