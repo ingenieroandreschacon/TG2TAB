@@ -26,14 +26,14 @@
 }
 
 .navbar-left .logo {
-    height: 40px;
+    height: 100px;
     width: auto;
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
     transition: transform 0.2s ease;
 }
 
 .navbar-left .logoempresa {
-    height: 50px;
+    height: 100px;
     width: auto;
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.4));
     transition: transform 0.2s ease;
@@ -285,11 +285,11 @@
 
     /* Ajustes para los logos */
     .navbar-left .logo {
-        height: 30px;
+        height: 60px;
     }
 
     .navbar-left .logoempresa {
-        height: 40px;
+        height: 60px;
     }
 
     .logo-divider {
