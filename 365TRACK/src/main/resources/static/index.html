@@ -47,17 +47,27 @@
 </div>
 
 
-
-<!-- Menú dinámico desde includes -->
 <script>
-    fetch('/includes/menu.html')
-        .then(res => res.text())
-        .then(html => {
-            document.getElementById('menu-container').innerHTML = html;
-            const script = document.createElement('script');
-            script.src = '/includes/menu.js';
-            document.body.appendChild(script);
-        });
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/includes/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+
+                // Cargar el script del menú
+                const script = document.createElement('script');
+                script.src = '/includes/menu.js';
+                script.onload = function() {
+                    // Inicializar el menú después de cargar
+                    if (typeof setupHamburgerMenu === 'function') {
+                        setupHamburgerMenu();
+                    }
+                    updateClock(); // Iniciar el reloj
+                };
+                document.body.appendChild(script);
+            })
+            .catch(error => console.error('Error loading menu:', error));
+    });
 </script>
 
 
