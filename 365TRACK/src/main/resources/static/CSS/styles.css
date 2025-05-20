@@ -194,6 +194,6 @@ html, body {
     }
 
     body {
-        padding-top: 60px; /* Compensa el navbar fijo */
+        padding-top: 0px; /* Compensa el navbar fijo */
     }
 }
