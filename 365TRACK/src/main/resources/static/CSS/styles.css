@@ -122,3 +122,78 @@ html, body {
     color: #555;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Añade esto al FINAL de tu archivo /CSS/styles.css */
+
+/* ========== ESTILOS PARA MÓVILES ========== */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        height: calc(100vh - 110px); /* Ajusta según altura de tu navbar */
+    }
+
+    .sidebar {
+        width: 100% !important;
+        height: auto;
+        order: 2; /* Mueve la barra lateral al final */
+        border-top: 1px solid #ddd;
+        border-right: none;
+    }
+
+    .sidebar-header {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    #state-filter, #plate-filter {
+        flex: 1;
+        padding: 8px;
+        font-size: 14px;
+    }
+
+    .vehicle-list-wrapper {
+        max-height: 150px; /* Altura reducida para lista */
+        overflow-y: auto; /* Scroll vertical */
+    }
+
+    #map {
+        height: 60vh !important; /* Mayor espacio para el mapa */
+        order: 1; /* Mapa primero */
+    }
+
+    /* Ajusta el navbar si es necesario */
+    .navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+    }
+
+    body {
+        padding-top: 60px; /* Compensa el navbar fijo */
+    }
+}

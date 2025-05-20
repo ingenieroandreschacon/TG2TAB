@@ -168,3 +168,84 @@ document.getElementById("plate-filter").addEventListener("input", () => {
 
 
 window.initMap = initMap;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ========== RESPONSIVE HANDLING ==========
+// Añade esto al final de tu /JS/app.js
+
+function handleMobileLayout() {
+    const isMobile = window.innerWidth <= 768;
+    const mapElement = document.getElementById('map');
+
+    if (isMobile) {
+        // Asegurar que el mapa ocupe espacio adecuado
+        if (mapElement) {
+            mapElement.style.height = '60vh';
+        }
+
+        // Opcional: Ajustar el mapa cuando cambia la orientación
+        setTimeout(() => {
+            if (typeof map !== 'undefined') {
+                google.maps.event.trigger(map, 'resize');
+                // Centrar el mapa nuevamente
+                if (map && lastCenter) {
+                    map.setCenter(lastCenter);
+                }
+            }
+        }, 300);
+    }
+}
+
+// Ejecutar al cargar y al redimensionar
+window.addEventListener('load', function() {
+    handleMobileLayout();
+    // Inicializar mapa aquí si es necesario
+});
+
+window.addEventListener('resize', function() {
+    handleMobileLayout();
+});
+
+// Guardar última posición del mapa para re-centrar
+let lastCenter;
+if (typeof map !== 'undefined') {
+    map.addListener('center_changed', () => {
+        lastCenter = map.getCenter();
+    });
+}
+
+
+
+
+
+
