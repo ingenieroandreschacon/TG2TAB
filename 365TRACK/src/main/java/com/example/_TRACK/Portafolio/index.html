@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portafolio de Andrés</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://kit.fontawesome.com/a2e0f2a2b3.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header>
+    <h1>¡Hola! Soy Andrés</h1>
+    <p>Desarrollador Web Frontend</p>
+  </header>
+
+  <nav>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+
+  <main>
+    <section id="sobre-mi">
+      <h2>Sobre mí</h2>
+      <p>Soy un apasionado por la tecnología, con conocimientos en HTML, CSS, JavaScript y herramientas modernas para crear sitios web responsivos y dinámicos.</p>
+    </section>
+
+    <section id="proyectos">
+      <h2>Mis Proyectos</h2>
+      <div class="grid-container">
+        <div class="card">
+          <h3>Proyecto GPS</h3>
+          <p>Visualización de vehículos con mapa dinámico.</p>
+        </div>
+        <div class="card">
+          <h3>LMS Fundabs</h3>
+          <p>App educativa para gestión de cursos, citas y videollamadas.</p>
+        </div>
+        <div class="card">
+          <h3>Landing de Barbería</h3>
+          <p>Sitio con reservas y galería de estilos.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto">
+      <h2>Contacto</h2>
+      <form onsubmit="return validarFormulario()">
+        <input type="text" id="nombre" placeholder="Tu nombre" required>
+        <input type="email" id="correo" placeholder="Tu correo" required>
+        <textarea id="mensaje" placeholder="Tu mensaje" required></textarea>
+        <button type="submit"><i class="fas fa-paper-plane"></i> Enviar</button>
+        <p id="error" class="error-text"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Andrés Chacón</p>
+  </footer>
+
+  <div class="animado"></div>
+  <script src="script.js"></script>
+</body>
+</html>

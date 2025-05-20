@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>365TrackLog</title>
+  <link rel="stylesheet" href="/CSS/styles.css" />
+  <link rel="stylesheet" href="/includes/menu.css" />
+
+
+
+</head>
+
+<body>
+<div id="menu-container"></div>
+
+<main style="text-align:center; margin-top:100px;">
+  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png" alt="Icono" style="width:120px; opacity:0.6; margin-bottom:20px;">
+  <h1>Rutas</h1>
+  <p>Estamos trabajando para brindarte un mejor servicio.</p>
+</main>
+<!-- Menú dinámico desde includes -->
+<script>
+  fetch('/includes/menu.html')
+          .then(res => res.text())
+          .then(html => {
+            document.getElementById('menu-container').innerHTML = html;
+            const script = document.createElement('script');
+            script.src = '/includes/menu.js';
+            document.body.appendChild(script);
+          });
+</script>
+
+<!-- ✅ JS principal con ruta absoluta -->
+<script src="/JS/app.js"></script>
+
+
+
+</body>
+</html>

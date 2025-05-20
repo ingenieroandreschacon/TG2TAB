@@ -129,43 +129,12 @@ function addVehicleMarker(v) {
 
 // Devuelve la URL del ícono según el estado
 function getVehicleIcon(v) {
-    if (v.locationStatus !== "Report") return "../../icons/no-signal.png";
-    if (v.vehicleStatus === "Movimiento") return "../../icons/moving.png";
-    if (v.ignition === 1) return "../../icons/idle.png";
-    return "../../icons/off.png";
+    if (v.locationStatus !== "Report") return "icons/no-signal.png";
+    if (v.vehicleStatus === "Movimiento") return "icons/moving.png";
+    if (v.ignition === 1) return "icons/idle.png";
+    return "icons/off.png";
 }
 
-
-// 🕒 Reloj en tiempo real
-function updateClock() {
-    const clock = document.getElementById("clock");
-    if (clock) {
-        const now = new Date();
-        clock.textContent = now.toLocaleTimeString();
-    }
-}
-
-setInterval(updateClock, 1000);
-updateClock();
-
-// 👤 Dropdown menú usuario
-document.addEventListener("DOMContentLoaded", () => {
-    const userBtn = document.getElementById("user-btn");
-    const dropdownMenu = document.getElementById("dropdown-menu");
-
-    if (userBtn && dropdownMenu) {
-        userBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!dropdownMenu.contains(e.target)) {
-                dropdownMenu.style.display = "none";
-            }
-        });
-    }
-});
 
 let markerCluster;
 
@@ -177,7 +146,7 @@ function clusterMarkers(map, markers) {
     markerCluster = new MarkerClusterer(map, markers, {
         styles: [
             {
-                url: "/icons/blue-cluster.png",  // Ruta de tu ícono circular azul
+                url: "icons/blue-cluster.png",  // Ruta de tu ícono circular azul
                 height: 60,
                 width: 60,
                 textColor: "white",
@@ -197,17 +166,5 @@ document.getElementById("plate-filter").addEventListener("input", () => {
 });
 
 
-document.addEventListener('DOMContentLoaded', () => {
-    fetch('/html/include/menu.html')  // Ajusta la ruta según la ubicación de index.html
-        .then(response => {
-            if (!response.ok) throw new Error('No se pudo cargar el menú');
-            return response.text();
-        })
-        .then(html => {
-            document.getElementById('menu-container').innerHTML = html;
-        })
-        .catch(error => {
-            console.error('Error al cargar el menú:', error);
-        });
-});
 
+window.initMap = initMap;

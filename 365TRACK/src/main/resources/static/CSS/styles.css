@@ -1,3 +1,13 @@
+
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+
+
+
 * {
     margin: 0;
     padding: 0;
@@ -7,176 +17,6 @@
 html, body {
     height: 100%;
     font-family: Arial, sans-serif;
-}
-
-/* Menú superior */
-.navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #699fcf; /* Cambia aquí el color de fondo */
-    padding: 0 20px;
-    height: 60px;
-    color: white;
-    font-family: Arial, sans-serif;
-}
-
-/* Parte izquierda (logo + texto) */
-.navbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.navbar-left .logo {
-    height: 40px;
-    width: auto;
-}
-
-/* Texto de la marca */
-.brand-text {
-    font-weight: bold;
-    font-size: 1.3rem;
-}
-
-/* Menú central */
-.navbar-center {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-}
-
-/* Cada ítem con posible submenú */
-.menu-item-with-submenu {
-    position: relative;
-}
-
-/* Links principales del menú */
-.menu-item-with-submenu > a {
-    color: white;
-    text-decoration: none;
-    font-weight: 600;
-    padding: 10px 8px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-}
-
-/* Submenú oculto por defecto */
-.submenu {
-    position: absolute;
-    top: 100%; /* Debajo del ítem principal */
-    left: 0;
-    background-color: #34495e;
-    min-width: 180px;
-    display: none;
-    flex-direction: column;
-    border-radius: 0 0 4px 4px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    z-index: 999;
-}
-
-/* Links dentro del submenú */
-.submenu a {
-    color: white;
-    padding: 10px 15px;
-    text-decoration: none;
-    display: block;
-    transition: background-color 0.3s ease;
-}
-
-.submenu a:hover {
-    background-color: #3d5a73;
-}
-
-/* Mostrar submenú al hacer hover sobre el ítem */
-.menu-item-with-submenu:hover .submenu {
-    display: flex;
-}
-
-/* Parte derecha: reloj, campana y usuario */
-.navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    position: relative;
-}
-
-/* Reloj */
-#clock {
-    font-size: 1rem;
-    font-weight: 600;
-    color: white;
-}
-
-/* Botones íconos */
-.icon-button {
-    background: transparent;
-    border: none;
-    color: white;
-    cursor: pointer;
-    position: relative;
-    font-size: 1.3rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    border-radius: 6px;
-    transition: background 0.2s ease-in-out;
-}
-
-.icon-button:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-/* Badge para notificaciones */
-.badge {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    background-color: #e74c3c;
-    color: white;
-    font-size: 0.7rem;
-    padding: 2px 6px;
-    border-radius: 50%;
-    font-weight: bold;
-}
-
-/* Dropdown contenedor */
-.dropdown {
-    position: relative;
-}
-
-/* Menú desplegable usuario */
-.dropdown-menu {
-    position: absolute;
-    top: 120%; /* justo debajo del botón */
-    right: 0;
-    background-color: #34495e;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    display: none;
-    flex-direction: column;
-    min-width: 150px;
-    z-index: 999;
-}
-
-.dropdown-menu a {
-    padding: 10px 15px;
-    color: white;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-}
-
-.dropdown-menu a:hover {
-    background-color: #3d5a73;
-}
-
-/* Contenedor principal */
-.container {
-    display: flex;
-    height: calc(100vh - 60px);
 }
 
 /* Barra lateral */
@@ -236,6 +76,13 @@ html, body {
     background-color: #e2e8f0;
 }
 
+
+
+
+
+
+
+
 /* Mapa */
 #map {
     flex: 1;
@@ -272,103 +119,3 @@ html, body {
     color: #555;
 }
 
-.recorrido-container {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end; /* Alineado a la izquierda */
-    gap: 10px;
-}
-
-.recorrido-titulo {
-    font-size: 24px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.recorrido-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1rem;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-}
-
-.form-group label {
-    margin-bottom: 4px;
-    font-weight: bold;
-    font-size: 13px;
-}
-
-.form-group input,
-.form-group select {
-    padding: 8px;
-    min-width: 160px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-.recorrido-form button {
-    padding: 9px 16px;
-    font-weight: bold;
-    background-color: #4285f4;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.recorrido-form button:hover {
-    background-color: #3367d6;
-}
-
-/* Responsive para móviles */
-@media (max-width: 768px) {
-    .recorrido-form {
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .form-group {
-        width: 100%;
-    }
-}
-.subtitulo {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 100px;
-    color: #333;
-}
-
-
-
-
-
-
-.recorrido-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: 10px 20px;
-    gap: 1rem;
-    flex-wrap: wrap;
-}
-
-.titulo-lateral {
-    font-weight: bold;
-    font-size: 20px;
-    white-space: nowrap;
-    margin-left: 100px; /* 👈 Mueve hacia la derecha */
-}
-
-.recorrido-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1rem;
-}
