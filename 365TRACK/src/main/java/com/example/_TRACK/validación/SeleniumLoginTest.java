@@ -1,4 +1,4 @@
-package com.example._TRACK.Backend;
+package com.example._TRACK.validación;
 
 import org.junit.jupiter.api.*;
 import org.openqa.selenium.*;
