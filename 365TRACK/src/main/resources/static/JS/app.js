@@ -20,7 +20,9 @@ function initMap() {
         zoom: 6,
     });
 
+  /*
     if (!isMobile()) {
+
         loadVehicleData();
         setInterval(loadVehicleData, 60000);
     } else {
@@ -29,7 +31,15 @@ function initMap() {
         document.getElementById("load-mobile-btn").addEventListener("click", () => {
             loadVehicleData();
         });
-    }
+    }*/
+
+
+    loadVehicleData();
+    setInterval(loadVehicleData, 60000);
+
+
+
+
 }
 
 // Cargar datos de vehículos
