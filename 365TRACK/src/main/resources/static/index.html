@@ -35,9 +35,19 @@
                     <option value="Apagado">🔴 Apagado</option>
                     <option value="Sin señal">⚪ Sin señal</option>
                 </select>
-                <input type="text" id="plate-filter" placeholder="Buscar placa..." />
+                <input type="text" id="plate-filter" placeholder="Buscar placa..." maxlength="6" />
+                <small id="plate-error" style="color: red; display: none;">
+                    Formato inválido. Use:<br>
+                    - Solo letras (ABC)<br>
+                    - Solo números (123)<br>
+                    - Letras seguidas de números (ABC123)<br>
+                    ❌ No mezcle letras después de números ni use más de 3 caracteres de cada tipo.
+                </small>
+
+
+
             </div>
-            <button id="load-mobile-btn" style="display: none; margin: 10px;">📍 Cargar vehículos</button>
+
 
         </div>
 
@@ -78,6 +88,12 @@
     });
 </script>
 
+<!-- ✅ Cargar MarkerClusterer moderno como módulo -->
+<script type="module">
+    import { MarkerClusterer } from 'https://unpkg.com/@googlemaps/markerclusterer@2.0.15/dist/index.min.js';
+    window.MarkerClusterer = MarkerClusterer; // ✅ Lo hace accesible desde app.js
+</script>
+
 
 <!-- ✅ JS principal con ruta absoluta -->
 <script src="/JS/app.js"></script>
@@ -89,7 +105,8 @@
         defer
 ></script>
 
-
+<!-- ✅ MarkerClusterer -->
+<script src="https://developers.google.com/maps/documentation/javascript/examples/markerclusterer/markerclusterer.js"></script>
 
 </body>
 </html>

@@ -183,10 +183,64 @@ function clusterMarkers(map, markers) {
 
 // Filtros
 document.getElementById("state-filter").addEventListener("change", loadVehicleData);
-document.getElementById("plate-filter").addEventListener("input", () => {
+/* document.getElementById("plate-filter").addEventListener("input", () => {
     clearTimeout(window.plateTimeout);
     window.plateTimeout = setTimeout(loadVehicleData, 300);
+});*/
+
+const input = document.getElementById("plate-filter");
+const errorMsg = document.getElementById("plate-error");
+
+input.addEventListener("input", () => {
+    const value = input.value.toUpperCase();
+    input.value = value;
+
+    const letras = value.replace(/[^A-Z]/g, '');
+    const numeros = value.replace(/[^0-9]/g, '');
+
+    const empiezaConNumero = /^[0-9]/.test(value) && /[A-Z]/.test(value); // si comienza con número Y luego tiene letra
+    const letraDespuesNumero = /[0-9][A-Z]/.test(value); // si hay letra después de número
+
+    const longitudValida = value.length <= 6;
+    const letrasValidas = letras.length <= 3;
+    const numerosValidos = numeros.length <= 3;
+
+    const esSoloLetras = /^[A-Z]{1,3}$/.test(value);
+    const esSoloNumeros = /^[0-9]{1,3}$/.test(value);
+    const esLetrasSeguidasDeNumeros = /^[A-Z]{1,3}[0-9]{1,3}$/.test(value);
+
+    const esValido =
+        longitudValida &&
+        letrasValidas &&
+        numerosValidos &&
+        (esSoloLetras || esSoloNumeros || esLetrasSeguidasDeNumeros) &&
+        !empiezaConNumero &&
+        !letraDespuesNumero;
+
+    // 🔄 Mostrar u ocultar mensaje en tiempo real
+    if (esValido || value === "") {
+        input.style.border = "";
+        errorMsg.style.display = "none";
+    } else {
+        input.style.border = "2px solid red";
+        errorMsg.style.display = "block";
+    }
+
+    // 🔁 Ejecutar búsqueda solo si hay letras o números válidos
+    if (esValido && value.length > 0) {
+        clearTimeout(window.plateTimeout);
+        window.plateTimeout = setTimeout(loadVehicleData, 300);
+    }
 });
+
+
+
+
+
+
+
+
+
 
 // Manejador responsive
 function handleMobileLayout() {
