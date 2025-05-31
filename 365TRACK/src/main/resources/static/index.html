@@ -1,41 +1,28 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>365TrackLog</title>
-    <!-- ✅ RUTAS ABSOLUTAS -->
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/menu.css" />
-
-
-
-
-
 </head>
-
 <body>
-
-<!-- Aquí insertaremos el menú dinámicamente -->
 <div id="menu-container"></div>
 
-<!-- Contenido general dividido en barra lateral y mapa -->
 <div class="container">
     <aside class="sidebar">
-
-
         <div class="sidebar-header">
             <div id="vehicle-count">Mostrando 0 vehículos</div>
             <div class="filters">
-                <select id="state-filter">
+                <label for="state-filter"></label><select id="state-filter">
                     <option value="all">Todos</option>
                     <option value="Movimiento">🟢 Movimiento</option>
                     <option value="Ralentí">🟡 Ralentí</option>
                     <option value="Apagado">🔴 Apagado</option>
                     <option value="Sin señal">⚪ Sin señal</option>
                 </select>
-                <input type="text" id="plate-filter" placeholder="Buscar placa..." maxlength="6" />
+                <label for="plate-filter"></label><input type="text" id="plate-filter" placeholder="Buscar placa..." maxlength="6" />
                 <small id="plate-error" style="color: red; display: none;">
                     Formato inválido. Use:<br>
                     - Solo letras (ABC)<br>
@@ -43,70 +30,50 @@
                     - Letras seguidas de números (ABC123)<br>
                     ❌ No mezcle letras después de números ni use más de 3 caracteres de cada tipo.
                 </small>
-
-
-
             </div>
-
-
         </div>
-
-        <!-- SOLO ESTA PARTE DEBE HACER SCROLL -->
         <div class="vehicle-list-wrapper">
             <ul id="vehicle-list"></ul>
-
         </div>
     </aside>
-    <!-- Orejita para colapsar o expandir -->
     <div id="sidebar-toggle" class="sidebar-toggle">☰</div>
     <main id="map"></main>
 </div>
 
-
-
-<!-- Menú dinámico desde includes -->
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         fetch('/includes/menu.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
-
-                // Cargar el script del menú
                 const script = document.createElement('script');
                 script.src = '/includes/menu.js';
-                script.onload = function() {
-                    // Inicializar el menú después de cargar
-                    if (typeof setupHamburgerMenu === 'function') {
-                        setupHamburgerMenu();
-                    }
-                    updateClock(); // Iniciar el reloj
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
                 };
                 document.body.appendChild(script);
-            })
-            .catch(error => console.error('Error loading menu:', error));
+            });
     });
-</script>
 
-<!-- ✅ Cargar MarkerClusterer moderno como módulo -->
-<script type="module">
-    import { MarkerClusterer } from 'https://unpkg.com/@googlemaps/markerclusterer@2.0.15/dist/index.min.js';
-    window.MarkerClusterer = MarkerClusterer; // ✅ Lo hace accesible desde app.js
 </script>
 
 
-<!-- ✅ JS principal con ruta absoluta -->
-<script src="/JS/app.js"></script>
+<script type="module" src="/JS/app.js"></script>
 
-<!-- Google Maps API -->
+
+
 <script
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap"
         async
         defer
 ></script>
 
-<!-- ✅ MarkerClusterer -->
-<script src="https://developers.google.com/maps/documentation/javascript/examples/markerclusterer/markerclusterer.js"></script>
+<!-- ✅ Asignar initMap a window -->
+<script type="module">
+    import { initMap } from "/JS/app.js";
+    window.initMap = initMap;
+</script>
 
 </body>
 </html>
