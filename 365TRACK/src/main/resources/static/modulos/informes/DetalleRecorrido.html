@@ -11,12 +11,9 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="../../../../java/com/example/_TRACK/Backend/Controllers/app.js" defer></script>
 
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/menu.css" />
-
-
 </head>
 <body>
 
@@ -47,9 +44,135 @@
             <label style="opacity: 0;">Botón</label>
             <button type="submit">GENERAR INFORME</button>
         </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Exportar</label>
+            <button type="button" onclick="exportarExcel()" title="Exportar a Excel" style="padding: 8px">
+                <i class="fas fa-file-excel"></i>
+            </button>
+        </div>
     </form>
 </div>
 
+<div class="tabla-recorrido" style="padding: 20px">
+    <table id="tabla-recorrido" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Estado</th>
+            <th>Fecha GPS</th>
+            <th>Hora GPS</th>
+            <th>Ubicación</th>
+            <th>Velocidad</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "http://186.147.35.72:8080";
+
+    let dataTable = null;
+
+    async function cargarPlacas() {
+        const res = await fetch(`${baseUrl}/api/location/placas`);
+        const placas = await res.json();
+        const select = document.getElementById("serviceCode");
+
+        placas.forEach(placa => {
+            const option = document.createElement("option");
+            option.value = placa;
+            option.textContent = placa;
+            select.appendChild(option);
+        });
+
+        // Limpiar tabla si se cambia la placa
+        select.addEventListener("change", () => {
+            document.querySelector("#tabla-recorrido tbody").innerHTML = "";
+            if (dataTable) {
+                dataTable.clear().destroy();
+                dataTable = null;
+            }
+        });
+    }
+
+    async function fetchRecorrido() {
+        const serviceCode = document.getElementById("serviceCode").value;
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        if (!serviceCode || !startDate || !endDate) {
+            alert("Todos los campos son obligatorios.");
+            return;
+        }
+
+        const response = await fetch(`${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${formatearFecha(startDate)}&endDate=${formatearFecha(endDate)}`);
+        const data = await response.json();
+
+        const tbody = document.querySelector("#tabla-recorrido tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(item => {
+            const fecha = new Date(item.registradoEn);
+            const row = `
+                <tr>
+                    <td>${item.serviceCode}</td>
+                    <td>${item.vehicleStatus || ''}</td>
+                    <td>${fecha.toLocaleDateString()}</td>
+                    <td>${fecha.toLocaleTimeString()}</td>
+                    <td>${item.address || ''}</td>
+                    <td>${item.speed || 0} km/h</td>
+                    <td>${item.latitude}</td>
+                    <td>${item.longitude}</td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+
+        if (dataTable) dataTable.destroy();
+        dataTable = new DataTable('#tabla-recorrido');
+    }
+
+    function formatearFecha(fechaInput) {
+        const fecha = new Date(fechaInput);
+        const dia = String(fecha.getDate()).padStart(2, '0');
+        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+        const año = fecha.getFullYear();
+        return `${dia}/${mes}/${año}`;
+    }
+
+    function exportarExcel() {
+        const table = document.getElementById("tabla-recorrido");
+        const wb = XLSX.utils.table_to_book(table, { sheet: "Recorrido" });
+        const wbout = XLSX.write(wb, { bookType: "xlsx", type: "binary" });
+
+        function s2ab(s) {
+            const buf = new ArrayBuffer(s.length);
+            const view = new Uint8Array(buf);
+            for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xff;
+            return buf;
+        }
+
+        const blob = new Blob([s2ab(wbout)], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "recorrido.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 100);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        cargarPlacas();
+        createBreadcrumb();
+    });
+</script>
 
 <!-- Menú dinámico desde includes -->
 <script>
@@ -59,27 +182,15 @@
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
 
-                // Cargar el script del menú
                 const script = document.createElement('script');
                 script.src = '/includes/menu.js';
                 script.onload = function() {
-                    // Inicializar el menú después de cargar
-                    if (typeof setupHamburgerMenu === 'function') {
-                        setupHamburgerMenu();
-                    }
-                    updateClock(); // Iniciar el reloj
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    updateClock();
                 };
                 document.body.appendChild(script);
             })
             .catch(error => console.error('Error loading menu:', error));
-    });
-</script>
-<!-- ✅ JS principal con ruta absoluta -->
-<script src="/com/example/_TRACK/Backend/Controllers/app.js"></script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        createBreadcrumb();
     });
 </script>
 </body>

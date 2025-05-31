@@ -11,8 +11,6 @@ setInterval(updateClock, 1000);
 updateClock();
 
 
-
-
 // Menú hamburguesa
 function setupHamburgerMenu() {
     const hamburger = document.getElementById("hamburger");
@@ -21,7 +19,7 @@ function setupHamburgerMenu() {
 
     if (hamburger && navbarCenter) {
         // Toggle del menú principal
-        hamburger.addEventListener("click", function(e) {
+        hamburger.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
             this.classList.toggle("active");
@@ -29,7 +27,7 @@ function setupHamburgerMenu() {
         });
 
         // Cerrar menú al hacer clic fuera
-        document.addEventListener("click", function(e) {
+        document.addEventListener("click", function (e) {
             if (!navbarCenter.contains(e.target) && !hamburger.contains(e.target)) {
                 hamburger.classList.remove("active");
                 navbarCenter.classList.remove("active");
@@ -40,7 +38,7 @@ function setupHamburgerMenu() {
         menuItems.forEach(item => {
             const link = item.querySelector("a");
             if (link) {
-                link.addEventListener("click", function(e) {
+                link.addEventListener("click", function (e) {
                     if (window.innerWidth <= 1024) {
                         e.preventDefault();
                         item.classList.toggle("active");
@@ -57,7 +55,7 @@ function setupHamburgerMenu() {
         });
 
         // Cerrar todos los menús al redimensionar a desktop
-        window.addEventListener("resize", function() {
+        window.addEventListener("resize", function () {
             if (window.innerWidth > 1024) {
                 hamburger.classList.remove("active");
                 navbarCenter.classList.remove("active");
@@ -76,3 +74,15 @@ setInterval(updateClock, 1000);
 // Exportar funciones para acceso global
 window.setupHamburgerMenu = setupHamburgerMenu;
 window.updateClock = updateClock;
+
+
+    // ... otras funciones
+
+    function mostrarSpinner() {
+    document.getElementById('spinner').style.display = 'flex';
+}
+
+    function ocultarSpinner() {
+    document.getElementById('spinner').style.display = 'none';
+}
+

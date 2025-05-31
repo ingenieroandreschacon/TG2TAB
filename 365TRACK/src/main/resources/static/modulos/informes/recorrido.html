@@ -18,7 +18,7 @@
 <body>
 
 <div id="menu-container"></div>
-
+<div id="spinner-container"></div>
 <div class="recorrido-header">
     <span class="titulo-lateral">Recorrido por Vehículo</span>
 
@@ -27,6 +27,7 @@
             <label for="serviceCode">Vehículo</label>
             <select id="serviceCode" required>
                 <option value="">Elige un vehículo</option>
+                <option value="todos">Todos</option>
             </select>
         </div>
 
@@ -43,6 +44,13 @@
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
             <button type="submit">GENERAR INFORME</button>
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Exportar</label>
+            <button type="button" onclick="exportarExcel()" title="Exportar a Excel" style="padding: 8px">
+                <i class="fas fa-file-excel"></i>
+            </button>
         </div>
     </form>
 </div>
@@ -70,6 +78,10 @@
         ? "http://localhost:8080"
         : "http://186.147.35.72:8080";
 
+    let dataTable = null;
+    let rawData = [];
+    let currentParams = {};
+
     async function cargarPlacas() {
         const res = await fetch(`${baseUrl}/api/location/placas`);
         const placas = await res.json();
@@ -81,6 +93,19 @@
             option.textContent = placa;
             select.appendChild(option);
         });
+
+        select.addEventListener("change", () => {
+            limpiarTabla();
+        });
+    }
+
+    function limpiarTabla() {
+        document.querySelector("#tabla-recorrido tbody").innerHTML = "";
+        if (dataTable) {
+            dataTable.clear().destroy();
+            dataTable = null;
+        }
+        rawData = [];
     }
 
     async function fetchRecorrido() {
@@ -88,16 +113,28 @@
         const startDate = document.getElementById("startDate").value;
         const endDate = document.getElementById("endDate").value;
 
-        if (!serviceCode || !startDate || !endDate) {
-            alert("Todos los campos son obligatorios.");
+        if (!startDate || !endDate) {
+            alert("Debe seleccionar un rango de fechas.");
             return;
         }
 
-        const response = await fetch(`${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${formatearFecha(startDate)}&endDate=${formatearFecha(endDate)}`);
+        limpiarTabla();
+
+        currentParams = {
+            serviceCode,
+            start: formatearFecha(startDate),
+            end: formatearFecha(endDate)
+        };
+
+        const url = serviceCode === "todos"
+            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
+            : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+
+        const response = await fetch(url);
         const data = await response.json();
+        rawData = data;
 
         const tbody = document.querySelector("#tabla-recorrido tbody");
-        tbody.innerHTML = "";
 
         data.forEach(item => {
             const fecha = new Date(item.registradoEn);
@@ -116,7 +153,8 @@
             tbody.insertAdjacentHTML("beforeend", row);
         });
 
-        new DataTable('#tabla-recorrido');
+        if (dataTable) dataTable.destroy();
+        dataTable = new DataTable('#tabla-recorrido');
     }
 
     function formatearFecha(fechaInput) {
@@ -127,30 +165,66 @@
         return `${dia}/${mes}/${año}`;
     }
 
+    function exportarExcel() {
+        const data = rawData.map(item => {
+            const fecha = new Date(item.registradoEn);
+            return {
+                Vehículo: item.serviceCode,
+                Estado: item.vehicleStatus || '',
+                "Fecha GPS": fecha.toLocaleDateString(),
+                "Hora GPS": fecha.toLocaleTimeString(),
+                Ubicación: item.address || '',
+                Velocidad: `${item.speed || 0} km/h`,
+                Latitud: item.latitude,
+                Longitud: item.longitude
+            };
+        });
+
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Recorrido");
+
+        const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+        const nombreArchivo = `recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+        XLSX.writeFile(wb, nombreArchivo);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         cargarPlacas();
         createBreadcrumb();
     });
 </script>
 
-<!-- Menú dinámico desde includes -->
+
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
+        // Cargar el menú
         fetch('/includes/menu.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
-
                 const script = document.createElement('script');
                 script.src = '/includes/menu.js';
-                script.onload = function() {
+                script.onload = () => {
                     if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
                     updateClock();
                 };
                 document.body.appendChild(script);
-            })
-            .catch(error => console.error('Error loading menu:', error));
+            });
+
+        // Cargar el spinner
+        fetch('/includes/spinner.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('spinner-container').innerHTML = html;
+            });
     });
 </script>
+
+
+
+
+
+
 </body>
 </html>

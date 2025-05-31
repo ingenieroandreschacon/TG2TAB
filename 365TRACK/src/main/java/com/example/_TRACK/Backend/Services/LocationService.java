@@ -212,6 +212,9 @@ public class LocationService {
     }
 
 
+    public List<LocationData> getLocationDataByDateRange(Instant start, Instant end) {
+        return locationDataRepository.findByRegistradoEnBetween(start, end);
+    }
 
 
 

@@ -23,6 +23,7 @@ public interface LocationDataRepository extends JpaRepository<LocationData, Long
     List<String> findDistinctServiceCodes();
 
 
+    List<LocationData> findByRegistradoEnBetween(Instant start, Instant end);
 
 
 }

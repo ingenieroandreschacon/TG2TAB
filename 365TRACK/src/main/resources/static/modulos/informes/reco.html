@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detalle del Recorrido - 365TrackLog</title>
+    <link rel="stylesheet" href="DetalleRecorrido.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/menu.css" />
+</head>
+<body>
+
+<div id="menu-container"></div>
+
+<div class="recorrido-header">
+    <span class="titulo-lateral">Recorrido por Vehículo</span>
+
+    <form class="recorrido-form" onsubmit="fetchRecorrido(); return false;">
+        <div class="form-group">
+            <label for="serviceCode">Vehículo</label>
+            <select id="serviceCode" required>
+                <option value="">Elige un vehículo</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="startDate">Fecha desde</label>
+            <input type="date" id="startDate" required />
+        </div>
+
+        <div class="form-group">
+            <label for="endDate">Hasta</label>
+            <input type="date" id="endDate" required />
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button type="submit">GENERAR INFORME</button>
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Exportar</label>
+            <button type="button" onclick="exportarExcel()" title="Exportar a Excel" style="padding: 8px">
+                <i class="fas fa-file-excel"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="tabla-recorrido" style="padding: 20px">
+    <table id="tabla-recorrido" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Estado</th>
+            <th>Fecha GPS</th>
+            <th>Hora GPS</th>
+            <th>Ubicación</th>
+            <th>Velocidad</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "http://186.147.35.72:8080";
+
+    let dataTable = null;
+    let rawData = [];
+    let currentParams = {};
+
+    async function cargarPlacas() {
+        const res = await fetch(`${baseUrl}/api/location/placas`);
+        const placas = await res.json();
+        const select = document.getElementById("serviceCode");
+
+        placas.forEach(placa => {
+            const option = document.createElement("option");
+            option.value = placa;
+            option.textContent = placa;
+            select.appendChild(option);
+        });
+
+        select.addEventListener("change", () => {
+            document.querySelector("#tabla-recorrido tbody").innerHTML = "";
+            if (dataTable) {
+                dataTable.clear().destroy();
+                dataTable = null;
+            }
+        });
+    }
+
+    async function fetchRecorrido() {
+        const serviceCode = document.getElementById("serviceCode").value;
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        if (!serviceCode || !startDate || !endDate) {
+            alert("Todos los campos son obligatorios.");
+            return;
+        }
+
+        currentParams = {
+            serviceCode,
+            start: formatearFecha(startDate),
+            end: formatearFecha(endDate)
+        };
+
+        const response = await fetch(`${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`);
+        const data = await response.json();
+        rawData = data;
+
+        const tbody = document.querySelector("#tabla-recorrido tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(item => {
+            const fecha = new Date(item.registradoEn);
+            const row = `
+                <tr>
+                    <td>${item.serviceCode}</td>
+                    <td>${item.vehicleStatus || ''}</td>
+                    <td>${fecha.toLocaleDateString()}</td>
+                    <td>${fecha.toLocaleTimeString()}</td>
+                    <td>${item.address || ''}</td>
+                    <td>${item.speed || 0} km/h</td>
+                    <td>${item.latitude}</td>
+                    <td>${item.longitude}</td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+
+        if (dataTable) dataTable.destroy();
+        dataTable = new DataTable('#tabla-recorrido');
+    }
+
+    function formatearFecha(fechaInput) {
+        const fecha = new Date(fechaInput);
+        const dia = String(fecha.getDate()).padStart(2, '0');
+        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+        const año = fecha.getFullYear();
+        return `${dia}/${mes}/${año}`;
+    }
+
+    function exportarExcel() {
+        const data = rawData.map(item => {
+            const fecha = new Date(item.registradoEn);
+            return {
+                Vehículo: item.serviceCode,
+                Estado: item.vehicleStatus || '',
+                "Fecha GPS": fecha.toLocaleDateString(),
+                "Hora GPS": fecha.toLocaleTimeString(),
+                Ubicación: item.address || '',
+                Velocidad: `${item.speed || 0} km/h`,
+                Latitud: item.latitude,
+                Longitud: item.longitude
+            };
+        });
+
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Recorrido");
+
+        const nombreArchivo = `recorrido_${currentParams.serviceCode}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+        XLSX.writeFile(wb, nombreArchivo);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        cargarPlacas();
+        createBreadcrumb();
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/includes/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+
+                const script = document.createElement('script');
+                script.src = '/includes/menu.js';
+                script.onload = function() {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    updateClock();
+                };
+                document.body.appendChild(script);
+            })
+            .catch(error => console.error('Error loading menu:', error));
+    });
+</script>
+</body>
+</html>

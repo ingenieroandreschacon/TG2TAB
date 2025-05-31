@@ -71,19 +71,22 @@ public class LocationController {
     // Nuevo endpoint
     @GetMapping("/recorrido")
     public List<LocationData> getRecorridoByServiceCodeAndDateRange(
-            @RequestParam String serviceCode,
+            @RequestParam(required = false) String serviceCode,
             @RequestParam String startDate,
             @RequestParam String endDate) {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
         LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
         LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
 
         Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
 
-        return locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+        if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
+            return locationService.getLocationDataByDateRange(startInstant, endInstant);
+        } else {
+            return locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+        }
     }
 
 
