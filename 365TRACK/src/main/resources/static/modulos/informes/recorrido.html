@@ -3,34 +3,135 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Recorrido - 365TrackLog</title>
-    <link rel="stylesheet" href="../../CSS/styles.css" />
+    <title>Detalle del Recorrido - 365TrackLog</title>
+    <link rel="stylesheet" href="DetalleRecorrido.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
 
-    <script src="../../../../java/com/example/_TRACK/Backend/Controllers/app.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/menu.css" />
 </head>
 <body>
-<!-- Menú cargado dinámicamente -->
+
 <div id="menu-container"></div>
-<div id="breadcrumb-container"></div>
 
-<main style="padding: 20px; max-width: 900px; margin: 100px auto 50px auto; text-align: center;">
-    <h1>Recorrido del Vehículo</h1>
-    <p>Aquí podrás ver el detalle del recorrido y datos relacionados.</p>
+<div class="recorrido-header">
+    <span class="titulo-lateral">Recorrido por Vehículo</span>
 
-    <!-- Puedes agregar aquí mapas, tablas o gráficos según necesites -->
+    <form class="recorrido-form" onsubmit="fetchRecorrido(); return false;">
+        <div class="form-group">
+            <label for="serviceCode">Vehículo</label>
+            <select id="serviceCode" required>
+                <option value="">Elige un vehículo</option>
+            </select>
+        </div>
 
-    <section>
-        <h2>Mapa del Recorrido</h2>
-        <div id="map" style="height: 400px; width: 100%; margin-top: 20px;"></div>
-    </section>
+        <div class="form-group">
+            <label for="startDate">Fecha desde</label>
+            <input type="date" id="startDate" required />
+        </div>
 
-    <section style="margin-top: 30px;">
-        <h2>Detalles adicionales</h2>
-        <p>Información detallada del recorrido aparecerá aquí.</p>
-        <!-- Agrega más contenido dinámico o estático -->
-    </section>
-</main>
+        <div class="form-group">
+            <label for="endDate">Hasta</label>
+            <input type="date" id="endDate" required />
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button type="submit">GENERAR INFORME</button>
+        </div>
+    </form>
+</div>
+
+<div class="tabla-recorrido" style="padding: 20px">
+    <table id="tabla-recorrido" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Estado</th>
+            <th>Fecha GPS</th>
+            <th>Hora GPS</th>
+            <th>Ubicación</th>
+            <th>Velocidad</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "http://186.147.35.72:8080";
+
+    async function cargarPlacas() {
+        const res = await fetch(`${baseUrl}/api/location/placas`);
+        const placas = await res.json();
+        const select = document.getElementById("serviceCode");
+
+        placas.forEach(placa => {
+            const option = document.createElement("option");
+            option.value = placa;
+            option.textContent = placa;
+            select.appendChild(option);
+        });
+    }
+
+    async function fetchRecorrido() {
+        const serviceCode = document.getElementById("serviceCode").value;
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        if (!serviceCode || !startDate || !endDate) {
+            alert("Todos los campos son obligatorios.");
+            return;
+        }
+
+        const response = await fetch(`${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${formatearFecha(startDate)}&endDate=${formatearFecha(endDate)}`);
+        const data = await response.json();
+
+        const tbody = document.querySelector("#tabla-recorrido tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(item => {
+            const fecha = new Date(item.registradoEn);
+            const row = `
+                <tr>
+                    <td>${item.serviceCode}</td>
+                    <td>${item.vehicleStatus || ''}</td>
+                    <td>${fecha.toLocaleDateString()}</td>
+                    <td>${fecha.toLocaleTimeString()}</td>
+                    <td>${item.address || ''}</td>
+                    <td>${item.speed || 0} km/h</td>
+                    <td>${item.latitude}</td>
+                    <td>${item.longitude}</td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+
+        new DataTable('#tabla-recorrido');
+    }
+
+    function formatearFecha(fechaInput) {
+        const fecha = new Date(fechaInput);
+        const dia = String(fecha.getDate()).padStart(2, '0');
+        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+        const año = fecha.getFullYear();
+        return `${dia}/${mes}/${año}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        cargarPlacas();
+        createBreadcrumb();
+    });
+</script>
 
 <!-- Menú dinámico desde includes -->
 <script>
@@ -40,43 +141,16 @@
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
 
-                // Cargar el script del menú
                 const script = document.createElement('script');
                 script.src = '/includes/menu.js';
                 script.onload = function() {
-                    // Inicializar el menú después de cargar
-                    if (typeof setupHamburgerMenu === 'function') {
-                        setupHamburgerMenu();
-                    }
-                    updateClock(); // Iniciar el reloj
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    updateClock();
                 };
                 document.body.appendChild(script);
             })
             .catch(error => console.error('Error loading menu:', error));
     });
 </script>
-    // Inicializar mapa si usas Google Maps aquí o en app.js
-    function initMap() {
-        const map = new google.maps.Map(document.getElementById("map"), {
-            center: { lat: 10.5, lng: -74.3 },
-            zoom: 6,
-        });
-        // Aquí agregar marcadores o polilíneas del recorrido según tus datos
-    }
-</script>
-
-<!-- Google Maps API -->
-<script
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback"
-        async
-        defer
-></script>
-<script src="../../includes/breadcrumb.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        createBreadcrumb(); // Opcionalmente, pasar id si cambias el contenedor
-    });
-</script>
-
 </body>
 </html>
