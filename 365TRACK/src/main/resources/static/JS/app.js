@@ -5,21 +5,23 @@ let markers = [];
 let activeInfoWindow = null;
 let markerCluster;
 
+// Base URL del backend, se adapta según si estás en localhost o en producción
 const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
     ? "http://localhost:8080"
     : "http://186.147.35.72:8080";
 
+// Función principal para inicializar el mapa
 export function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
-        center: { lat: 10.5, lng: -74.3 },
+        center: { lat: 5, lng: -74 }, // Centro de Colombia
         zoom: 6,
     });
 
     loadVehicleData();
-    setInterval(loadVehicleData, 60000);
+    setInterval(loadVehicleData, 60000); // Recarga cada 60s
 }
 
-
+// Cargar datos desde el backend y renderizarlos en el mapa y la lista
 function loadVehicleData() {
     fetch(`${baseUrl}/api/location/status`)
         .then(res => res.json())
@@ -27,6 +29,7 @@ function loadVehicleData() {
             const stateFilter = document.getElementById("state-filter").value;
             const plateFilter = document.getElementById("plate-filter").value.toLowerCase();
 
+            // Filtrado por estado y por texto de placa
             const filteredVehicles = vehicles.filter(v => {
                 const matchesState =
                     stateFilter === "all" ||
@@ -45,16 +48,18 @@ function loadVehicleData() {
             clearMarkers();
             renderVehicleList(filteredVehicles);
             filteredVehicles.forEach(addVehicleMarker);
-            clusterMarkers(map, markers);
+            clusterMarkers(map, markers); // Agrupa con MarkerClusterer
         })
         .catch(err => console.error("❌ Error al cargar datos del API", err));
 }
 
+// Elimina todos los marcadores del mapa
 function clearMarkers() {
     markers.forEach(m => m.setMap(null));
     markers = [];
 }
 
+// Muestra la lista de vehículos a la izquierda
 function renderVehicleList(vehicles) {
     const list = document.getElementById("vehicle-list");
     list.innerHTML = "";
@@ -68,6 +73,7 @@ function renderVehicleList(vehicles) {
       <small><b>${v.state}</b></small>
     `;
 
+        // Hace zoom y abre InfoWindow al hacer click
         item.addEventListener("click", () => {
             const marker = markers[index];
             if (marker) {
@@ -76,6 +82,7 @@ function renderVehicleList(vehicles) {
                 google.maps.event.trigger(marker, "click");
             }
 
+            // Colapsar sidebar en móviles
             if (window.innerWidth <= 768) {
                 document.querySelector(".sidebar").classList.add("collapsed");
             }
@@ -85,10 +92,11 @@ function renderVehicleList(vehicles) {
     });
 }
 
+// Crea un marcador individual por vehículo
 function addVehicleMarker(v) {
     const icon = {
         url: getVehicleIcon(v),
-        scaledSize: new google.maps.Size(35, 35),
+        scaledSize: new google.maps.Size(24, 24), // Tamaño del ícono personalizado
     };
 
     const marker = new google.maps.Marker({
@@ -102,6 +110,7 @@ function addVehicleMarker(v) {
         }
     });
 
+    // Ventana de información del vehículo
     const infowindow = new google.maps.InfoWindow({
         content: `
       <strong>${v.serviceCode}</strong><br>
@@ -122,6 +131,7 @@ function addVehicleMarker(v) {
     markers.push(marker);
 }
 
+// Determina el ícono según estado del vehículo
 function getVehicleIcon(v) {
     if (v.locationStatus !== "Report") return "icons/no-signal.png";
     if (v.vehicleStatus === "Movimiento") return "icons/moving.png";
@@ -129,6 +139,7 @@ function getVehicleIcon(v) {
     return "icons/off.png";
 }
 
+// Agrupa los marcadores usando MarkerClusterer
 function clusterMarkers(map, markers) {
     if (markerCluster) markerCluster.setMap(null);
 
@@ -141,7 +152,7 @@ function clusterMarkers(map, markers) {
                     position,
                     icon: {
                         url: "icons/blue-cluster.png",
-                        scaledSize: new google.maps.Size(32, 32),
+                        scaledSize: new google.maps.Size(24, 24),
                     },
                     label: {
                         text: String(count),
@@ -154,8 +165,10 @@ function clusterMarkers(map, markers) {
     });
 }
 
+// Filtro por estado del vehículo
 document.getElementById("state-filter").addEventListener("change", loadVehicleData);
 
+// Filtro por placa
 const input = document.getElementById("plate-filter");
 const errorMsg = document.getElementById("plate-error");
 
@@ -199,6 +212,7 @@ input.addEventListener("input", () => {
     }
 });
 
+// Layout adaptativo para móviles
 function handleMobileLayout() {
     const isMobile = window.innerWidth <= 768;
     const mapElement = document.getElementById('map');
@@ -223,6 +237,7 @@ if (typeof map !== 'undefined') {
     });
 }
 
+// Botón hamburguesa para colapsar el panel lateral
 const sidebar = document.querySelector('.sidebar');
 const toggleBtn = document.getElementById('sidebar-toggle');
 
@@ -236,7 +251,4 @@ toggleBtn.addEventListener('click', () => {
         }
     }, 300);
 });
-
-
-
 

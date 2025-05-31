@@ -36,7 +36,12 @@
             <ul id="vehicle-list"></ul>
         </div>
     </aside>
-    <div id="sidebar-toggle" class="sidebar-toggle">☰</div>
+    <div id="sidebar-toggle" class="sidebar-toggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+            <path d="M8 5v14l-5-7 5-7zm8 0v14l-5-7 5-7z"/>
+        </svg>
+    </div>
+
     <main id="map"></main>
 </div>
 
@@ -59,21 +64,25 @@
 </script>
 
 
-<script type="module" src="/JS/app.js"></script>
-
-
-
-<script
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap"
-        async
-        defer
-></script>
-
-<!-- ✅ Asignar initMap a window -->
+<!-- Tu script principal primero -->
 <script type="module">
-    import { initMap } from "/JS/app.js";
+    import { initMap } from './JS/app.js';
     window.initMap = initMap;
+
+    // Cargar Google Maps después que initMap ya está en window
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k';
+    script.onload = () => {
+        // ✅ Ejecutar manualmente initMap
+        window.initMap();
+    };
+    document.head.appendChild(script);
 </script>
+
+
+
+
+
 
 </body>
 </html>
