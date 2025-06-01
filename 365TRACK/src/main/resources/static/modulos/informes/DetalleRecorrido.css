@@ -2,8 +2,9 @@
     padding: 20px;
     display: flex;
     flex-direction: column;
-    align-items: flex-end; /* Alineado a la izquierda */
+    align-items: flex-end;
     gap: 10px;
+    min-height: 120vh; /* aumento del alto mínimo del contenedor */
 }
 
 .recorrido-titulo {
@@ -53,7 +54,6 @@
     background-color: #3367d6;
 }
 
-/* Responsive para móviles */
 @media (max-width: 768px) {
     .recorrido-form {
         flex-direction: column;
@@ -64,17 +64,13 @@
         width: 100%;
     }
 }
+
 .subtitulo {
     font-size: 20px;
     font-weight: 600;
     margin-bottom: 100px;
     color: #333;
 }
-
-
-
-
-
 
 .recorrido-header {
     display: flex;
@@ -89,7 +85,7 @@
     font-weight: bold;
     font-size: 20px;
     white-space: nowrap;
-    margin-left: 100px; /* 👈 Mueve hacia la derecha */
+    margin-left: 100px;
 }
 
 .recorrido-form {
@@ -104,12 +100,6 @@
     width: auto;
 }
 
-
-
-
-
-
-/* Tabla responsiva y estilizada */
 #tabla-recorrido {
     font-family: 'Segoe UI', sans-serif;
     font-size: 14px;
@@ -137,14 +127,14 @@
     cursor: pointer;
 }
 
-/* Contenedor scroll horizontal para pantallas pequeñas */
+
 .tabla-recorrido {
+    padding: 0 20px;
+    max-height: none;
     overflow-x: auto;
+    overflow-y: visible;
+    min-height: 83vh; /* altura mínima ampliada para evitar espacio en blanco */
 }
-
-
-
-
 
 .dataTables_wrapper .dataTables_paginate .paginate_button {
     background-color: #007bff;
@@ -159,33 +149,17 @@
     background-color: #0056b3;
 }
 
-
-
-
 #tabla-recorrido thead th {
     background-color: #007bff !important;
     color: white !important;
 }
 
-/* Desactiva cualquier efecto hover heredado en encabezados */
 #tabla-recorrido thead th:hover {
     background-color: #007bff !important;
     color: white !important;
     cursor: default;
 }
 
-
-
-
-
-.tabla-recorrido {
-    max-height: calc(120vh - 280px); /* adapta según encabezado/formulario */
-    overflow-y: auto;
-}
-
-
-
-/* ===== MEDIA QUERY PROFESIONAL Y SUTIL ===== */
 @media (max-width: 1024px) {
     .recorrido-header {
         flex-wrap: wrap;
@@ -211,7 +185,7 @@
     }
 
     .form-group {
-        flex: 1 1 calc(50% - 12px); /* dos columnas */
+        flex: 1 1 calc(50% - 12px);
         min-width: 160px;
     }
 
@@ -247,7 +221,7 @@
     }
 
     .tabla-recorrido {
-        padding: 20px;
+        padding: 0 20px;
         overflow-x: auto;
         overflow-y: visible;
     }
@@ -259,13 +233,8 @@
     }
 }
 
-
-
-
 button:disabled {
     background-color: #ccc;
     cursor: not-allowed;
     opacity: 0.6;
 }
-
-

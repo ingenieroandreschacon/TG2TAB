@@ -13,11 +13,14 @@
 
     <!-- Toastify JS -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/menu.css" />
@@ -49,6 +52,35 @@
         .spinner-content .spinner {
             margin-bottom: 15px;
         }
+
+
+
+        .date-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .date-wrapper input[type="date"] {
+            border: none;
+            padding: 6px;
+            flex: 1;
+        }
+        .date-wrapper button {
+            background: #f2f2f2;
+            border: none;
+            cursor: pointer;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid #ccc;
+        }
+        .date-wrapper button i {
+            font-size: 14px;
+            color: #555;
+        }
     </style>
 </head>
 <body>
@@ -78,13 +110,32 @@
 
         <div class="form-group">
             <label for="startDate">Fecha desde</label>
-            <input type="date" id="startDate" required />
+            <div class="date-wrapper">
+                <input type="date" id="startDate" required />
+                <button type="button" onclick="setFechaHoy('startDate')" title="Insertar hoy">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
         </div>
 
         <div class="form-group">
             <label for="endDate">Hasta</label>
-            <input type="date" id="endDate" required />
+            <div class="date-wrapper">
+                <input type="date" id="endDate" required />
+                <button type="button" onclick="setFechaHoy('endDate')" title="Insertar hoy">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
         </div>
+
+
+
+
+
+
+
+
+
 
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
@@ -228,7 +279,8 @@
                 <td>${item.vehicleStatus || ''}</td>
                 <td>${fecha.toLocaleDateString()}</td>
                 <td>${fecha.toLocaleTimeString()}</td>
-                <td>${item.address || ''}</td>
+                <td><a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" style="color:blue; text-decoration:underline;">${item.address || ''}</a></td>
+
                 <td>${item.speed || 0} km/h</td>
                 <td>${item.latitude}</td>
                 <td>${item.longitude}</td>`;
@@ -270,42 +322,68 @@
 
 
 
+    async function exportarExcel() {
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Recorrido');
 
+        // Define las columnas
+        sheet.columns = [
+            { header: 'Vehículo', key: 'vehiculo', width: 20 },
+            { header: 'Estado', key: 'estado', width: 15 },
+            { header: 'Fecha GPS', key: 'fecha', width: 15 },
+            { header: 'Hora GPS', key: 'hora', width: 15 },
+            { header: 'Ubicación', key: 'ubicacion', width: 40 },
+            { header: 'Velocidad', key: 'velocidad', width: 15 },
+            { header: 'Latitud', key: 'latitud', width: 15 },
+            { header: 'Longitud', key: 'longitud', width: 15 }
+        ];
 
-
-
-
-
-
-
-
-    function exportarExcel() {
-        const data = rawData.map(item => {
+        // Agrega los datos
+        rawData.forEach(item => {
             const fecha = new Date(item.registradoEn);
             const lat = item.latitude;
             const lon = item.longitude;
             const linkGoogleMaps = `https://www.google.com/maps?q=${lat},${lon}`;
+            const direccion = item.address || `Ubicación ${lat}, ${lon}`;
 
-            return {
-                Vehículo: item.serviceCode,
-                Estado: item.vehicleStatus || '',
-                "Fecha GPS": fecha.toLocaleDateString(),
-                "Hora GPS": fecha.toLocaleTimeString(),
-                Ubicación: { f: `HYPERLINK("${linkGoogleMaps}", "📍 Ver en mapa")` },
-                Velocidad: `${item.speed || 0} km/h`,
-                Latitud: lat,
-                Longitud: lon
-            };
+            const row = sheet.addRow({
+                vehiculo: item.serviceCode,
+                estado: item.vehicleStatus || '',
+                fecha: fecha.toLocaleDateString(),
+                hora: fecha.toLocaleTimeString(),
+                ubicacion: { text: direccion, hyperlink: linkGoogleMaps },
+                velocidad: `${item.speed || 0} km/h`,
+                latitud: lat,
+                longitud: lon
+            });
+
+            // Aplica estilo de hipervínculo (azul + subrayado)
+            const cell = row.getCell('ubicacion');
+            cell.font = { color: { argb: 'FF0000FF' }, underline: true };
         });
 
-        const ws = XLSX.utils.json_to_sheet(data, { cellFormula: true });
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Recorrido");
-
+        // Genera el archivo
         const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-        const nombreArchivo = `recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
-        XLSX.writeFile(wb, nombreArchivo);
+        const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        saveAs(new Blob([buffer]), nombreArchivo);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -411,6 +489,19 @@
         }
     }
 
+    function setFechaHoy(idInput) {
+        const hoy = new Date();
+        const yyyy = hoy.getFullYear();
+        const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoy.getDate()).padStart(2, '0');
+        document.getElementById(idInput).value = `${yyyy}-${mm}-${dd}`;
+        validarFechasYControlarBoton();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
+        document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
+    });
 
 
 
