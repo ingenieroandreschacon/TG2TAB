@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>365TrackLog - Mapa Recorrido</title>
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/menu.css" />
+</head>
+<body>
+<div id="menu-container"></div>
+<div class="container">
+    <main id="map" style="height: 90vh; width: 100%;"></main>
+</div>
+
+<script type="module">
+    import { MarkerClusterer } from "https://cdn.jsdelivr.net/npm/@googlemaps/markerclusterer@2.0.15/+esm";
+
+    let map;
+    let markers = [];
+    let markerCluster;
+    let polyline;
+
+    function getVehicleIcon(v) {
+        if (v.locationStatus !== "Report") return "icons/no-signal.png";
+        if (v.vehicleStatus === "Movimiento") return "icons/moving.png";
+        if (v.ignition === 1) return "icons/idle.png";
+        return "icons/off.png";
+    }
+
+    function clusterMarkers(map, markers) {
+        if (markerCluster) markerCluster.setMap(null);
+
+        markerCluster = new MarkerClusterer({
+            map,
+            markers,
+            renderer: {
+                render({ count, position }) {
+                    return new google.maps.Marker({
+                        position,
+                        icon: {
+                            url: "icons/blue-cluster.png",
+                            scaledSize: new google.maps.Size(30, 30),
+                        },
+                        label: {
+                            text: String(count),
+                            color: "white",
+                            fontSize: "14px",
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    window.initMap = function () {
+        map = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: 5, lng: -74 },
+            zoom: 6,
+        });
+
+        const puntos = JSON.parse(sessionStorage.getItem("recorridoPuntos")) || [];
+
+        const pathCoords = [];
+
+        puntos.forEach(p => {
+            const lat = p.latitude || p.lat;
+            const lng = p.longitude || p.lng;
+
+            if (!lat || !lng) return;
+
+            const marker = new google.maps.Marker({
+                position: { lat, lng },
+                map,
+                icon: {
+                    url: getVehicleIcon(p),
+                    scaledSize: new google.maps.Size(24, 24),
+                },
+                title: p.serviceCode || "Vehículo"
+            });
+
+            const infowindow = new google.maps.InfoWindow({
+                content: `
+          <strong>${p.serviceCode || ''}</strong><br>
+          ${p.address || ''}<br>
+          Estado: ${p.vehicleStatus || ''}<br>
+          Velocidad: ${p.speed || 0} km/h`
+            });
+
+            marker.addListener("click", () => {
+                infowindow.open(map, marker);
+            });
+
+            markers.push(marker);
+            pathCoords.push({ lat, lng });
+        });
+
+        // Dibujar la línea del recorrido
+        if (pathCoords.length > 1) {
+            polyline = new google.maps.Polyline({
+                path: pathCoords,
+                geodesic: true,
+                strokeColor: "#007bff",
+                strokeOpacity: 0.9,
+                strokeWeight: 4,
+                map
+            });
+        }
+
+        clusterMarkers(map, markers);
+
+        // Ajustar el zoom al recorrido
+        if (pathCoords.length > 0) {
+            const bounds = new google.maps.LatLngBounds();
+            pathCoords.forEach(coord => bounds.extend(coord));
+            map.fitBounds(bounds);
+        }
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap';
+    script.async = true;
+    document.head.appendChild(script);
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('/includes/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/menu.js';
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
+                };
+                document.body.appendChild(script);
+            });
+    });
+</script>
+</body>
+</html>

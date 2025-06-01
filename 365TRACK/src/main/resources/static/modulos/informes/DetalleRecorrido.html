@@ -1,91 +1,41 @@
+<!-- archivo: detallerecorrido.html -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Detalle del Recorrido - 365TrackLog</title>
-    <link rel="stylesheet" href="DetalleRecorrido.css" />
-    <link rel="stylesheet" href="/includes/spinner.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+    <!-- Estilos y librerías externas -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
-    <!-- Toastify CSS -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/spinner.css" />
+    <link rel="stylesheet" href="/includes/menu.css" />
+    <link rel="stylesheet" href="DetalleRecorrido.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
 
-    <!-- Toastify JS -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
+    <!-- Scripts externos -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-
-    <link rel="stylesheet" href="/CSS/styles.css" />
-    <link rel="stylesheet" href="/includes/menu.css" />
-    <style>
-        body.no-scroll {
-            overflow: hidden;
-        }
-        #spinner-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, -4);//trasparencia
-        z-index: 10000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-        }
-        .spinner-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
-            color: #333;
-        }
-        .spinner-content .spinner {
-            margin-bottom: 15px;
-        }
-
-
-
-        .date-wrapper {
-            display: flex;
-            align-items: center;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-        .date-wrapper input[type="date"] {
-            border: none;
-            padding: 6px;
-            flex: 1;
-        }
-        .date-wrapper button {
-            background: #f2f2f2;
-            border: none;
-            cursor: pointer;
-            padding: 6px 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-left: 1px solid #ccc;
-        }
-        .date-wrapper button i {
-            font-size: 14px;
-            color: #555;
-        }
-    </style>
 </head>
-<body>
 
+<body>
+<!-- Menú superior -->
 <div id="menu-container"></div>
+
+<!-- Spinner de carga -->
 <div id="spinner-container">
     <div id="spinner-overlay">
         <div class="spinner-content">
@@ -96,9 +46,10 @@
         </div>
     </div>
 </div>
+
+<!-- Formulario de filtros -->
 <div class="recorrido-header">
     <span class="titulo-lateral">Recorrido por Vehículo</span>
-
     <form class="recorrido-form" onsubmit="fetchRecorrido(); return false;">
         <div class="form-group">
             <label for="serviceCode">Vehículo</label>
@@ -107,42 +58,24 @@
                 <option value="todos">Todos</option>
             </select>
         </div>
-
         <div class="form-group">
             <label for="startDate">Fecha desde</label>
             <div class="date-wrapper">
                 <input type="date" id="startDate" required />
-                <button type="button" onclick="setFechaHoy('startDate')" title="Insertar hoy">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
+                <button type="button" onclick="setFechaHoy('startDate')"><i class="fas fa-sync-alt"></i></button>
             </div>
         </div>
-
         <div class="form-group">
             <label for="endDate">Hasta</label>
             <div class="date-wrapper">
                 <input type="date" id="endDate" required />
-                <button type="button" onclick="setFechaHoy('endDate')" title="Insertar hoy">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
+                <button type="button" onclick="setFechaHoy('endDate')"><i class="fas fa-sync-alt"></i></button>
             </div>
         </div>
-
-
-
-
-
-
-
-
-
-
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
             <button id="btnGenerarInforme" type="submit">GENERAR INFORME</button>
-
         </div>
-
         <div class="form-group">
             <label style="opacity: 0;">Exportar</label>
             <button type="button" onclick="exportarExcel()" title="Exportar a Excel" style="padding: 8px">
@@ -152,6 +85,7 @@
     </form>
 </div>
 
+<!-- Tabla de resultados -->
 <div class="tabla-recorrido" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
     <table id="tabla-recorrido" class="display" style="width:100%">
         <thead>
@@ -170,343 +104,7 @@
     </table>
 </div>
 
-<script>
-    const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
-        ? "http://localhost:8080"
-        : "http://186.147.35.72:8080";
-
-    let dataTable = null;
-    let rawData = [];
-    let currentParams = {};
-
-
-
-
-    async function cargarPlacas() {
-        const res = await fetch(`${baseUrl}/api/location/placas`);
-        const placas = await res.json();
-        const select = document.getElementById("serviceCode");
-
-        placas.forEach(placa => {
-            const option = document.createElement("option");
-            option.value = placa;
-            option.textContent = placa;
-            select.appendChild(option);
-        });
-
-        select.addEventListener("change", () => {
-            limpiarTabla();
-        });
-    }
-
-
-
-    function limpiarTabla() {
-        document.querySelector("#tabla-recorrido tbody").innerHTML = "";
-        if (dataTable) {
-            dataTable.clear().destroy();
-            dataTable = null;
-        }
-        rawData = [];
-    }
-
-
-
-
-
-
-    async function fetchRecorrido() {
-        const serviceCode = document.getElementById("serviceCode").value;
-        const startDate = document.getElementById("startDate").value;
-        const endDate = document.getElementById("endDate").value;
-
-        if (!startDate || !endDate) {
-            mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
-            return;
-        }
-
-
-        const hoy = new Date();
-        const fechaInicio = new Date(startDate);
-        const fechaFin = new Date(endDate);
-
-        // ✅ Validación contra fechas futuras
-        if (fechaInicio > hoy || fechaFin > hoy) {
-            mostrarToast("❌ No se permiten fechas futuras.", "error");
-            return; // 🔒 BLOQUEA la ejecución del informe
-        }
-
-        limpiarTabla();
-        document.getElementById("spinner-overlay").style.display = "flex";
-        document.body.classList.add("no-scroll");
-
-        currentParams = {
-            serviceCode,
-            start: formatearFecha(startDate),
-            end: formatearFecha(endDate)
-        };
-
-        const url = serviceCode === "todos"
-            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
-            : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
-
-        console.log("Enviando al backend:");
-        console.log("Service Code:", serviceCode);
-        console.log("Fecha Inicio:", currentParams.start);
-        console.log("Fecha Fin:", currentParams.end);
-        console.log("URL generada:", url);
-
-        try {
-            const response = await fetch(url);
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                mostrarToast("❌ " + (errorData.error || "Error desconocido del servidor."), "error");
-                return;
-            }
-
-            const data = await response.json();
-            rawData = data;
-
-            const tbody = document.querySelector("#tabla-recorrido tbody");
-            const fragment = document.createDocumentFragment();
-
-            data.forEach(item => {
-                const fecha = new Date(item.registradoEn);
-                const tr = document.createElement("tr");
-                tr.innerHTML = `
-                <td>${item.serviceCode}</td>
-                <td>${item.vehicleStatus || ''}</td>
-                <td>${fecha.toLocaleDateString()}</td>
-                <td>${fecha.toLocaleTimeString()}</td>
-                <td><a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" style="color:blue; text-decoration:underline;">${item.address || ''}</a></td>
-
-                <td>${item.speed || 0} km/h</td>
-                <td>${item.latitude}</td>
-                <td>${item.longitude}</td>`;
-                fragment.appendChild(tr);
-            });
-
-            tbody.appendChild(fragment);
-
-            dataTable = new DataTable('#tabla-recorrido', {
-                responsive: true,
-                pageLength: 10,
-                language: {
-                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
-                }
-            });
-
-            mostrarToast("✅ Informe generado correctamente.", "success");
-
-        } catch (err) {
-            mostrarToast("❌ Error al conectar con el servidor", "error");
-            console.error(err);
-        } finally {
-            document.getElementById("spinner-overlay").style.display = "none";
-            document.body.classList.remove("no-scroll");
-        }
-    }
-
-
-
-
-
-    //FUNCION OK NO MANEJA DATE NO TIENE EN CUENTA HORA NAVEGADOR
-    function formatearFecha(fechaInput) {
-        // El input es tipo yyyy-mm-dd
-        console.log("Valor crudo del input:", fechaInput); // debe ser yyyy-MM-dd
-        const [yyyy, mm, dd] = fechaInput.split("-");
-        return `${dd}/${mm}/${yyyy}`; // formato dd/MM/yyyy que espera el backend
-    }
-
-
-
-    async function exportarExcel() {
-        const workbook = new ExcelJS.Workbook();
-        const sheet = workbook.addWorksheet('Recorrido');
-
-        // Define las columnas
-        sheet.columns = [
-            { header: 'Vehículo', key: 'vehiculo', width: 20 },
-            { header: 'Estado', key: 'estado', width: 15 },
-            { header: 'Fecha GPS', key: 'fecha', width: 15 },
-            { header: 'Hora GPS', key: 'hora', width: 15 },
-            { header: 'Ubicación', key: 'ubicacion', width: 40 },
-            { header: 'Velocidad', key: 'velocidad', width: 15 },
-            { header: 'Latitud', key: 'latitud', width: 15 },
-            { header: 'Longitud', key: 'longitud', width: 15 }
-        ];
-
-        // Agrega los datos
-        rawData.forEach(item => {
-            const fecha = new Date(item.registradoEn);
-            const lat = item.latitude;
-            const lon = item.longitude;
-            const linkGoogleMaps = `https://www.google.com/maps?q=${lat},${lon}`;
-            const direccion = item.address || `Ubicación ${lat}, ${lon}`;
-
-            const row = sheet.addRow({
-                vehiculo: item.serviceCode,
-                estado: item.vehicleStatus || '',
-                fecha: fecha.toLocaleDateString(),
-                hora: fecha.toLocaleTimeString(),
-                ubicacion: { text: direccion, hyperlink: linkGoogleMaps },
-                velocidad: `${item.speed || 0} km/h`,
-                latitud: lat,
-                longitud: lon
-            });
-
-            // Aplica estilo de hipervínculo (azul + subrayado)
-            const cell = row.getCell('ubicacion');
-            cell.font = { color: { argb: 'FF0000FF' }, underline: true };
-        });
-
-        // Genera el archivo
-        const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-        const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
-
-        const buffer = await workbook.xlsx.writeBuffer();
-        saveAs(new Blob([buffer]), nombreArchivo);
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    document.addEventListener("DOMContentLoaded", () => {
-        cargarPlacas();
-        createBreadcrumb();
-
-        // 🔽 Agrega esto aquí
-        const hoy = new Date().toISOString().split("T")[0];
-        document.getElementById("startDate").setAttribute("max", hoy);
-        document.getElementById("endDate").setAttribute("max", hoy);
-
-        document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
-        document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
-    });
-
-
-
-
-
-</script>
-
-
-
-
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        fetch('/includes/menu.html')
-            .then(res => res.text())
-            .then(html => {
-                document.getElementById('menu-container').innerHTML = html;
-                const script = document.createElement('script');
-                script.src = '/includes/menu.js';
-                script.onload = () => {
-                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
-                    updateClock();
-                };
-                document.body.appendChild(script);
-            });
-
-        fetch('/includes/spinner.html')
-            .then(res => res.text())
-            .then(html => {
-                document.getElementById('spinner-container').innerHTML = html;
-            });
-    });
-
-
-
-
-
-
-    function mostrarToast(mensaje, tipo = "error") {
-        const config = {
-            text: mensaje,
-            duration: 3000, // ⏱️ 3 segundos
-            close: true, // ❌ Botón de cerrar
-            gravity: "top",
-            position: "right",
-            stopOnFocus: true,
-            style: {
-                background: tipo === "error"
-                    ? "linear-gradient(to right, #e74c3c, #c0392b)"  // rojo degradado
-                    : "linear-gradient(to right, #2ecc71, #27ae60)", // verde degradado
-                color: "#fff",
-                fontSize: "14px",
-                borderRadius: "8px",
-                padding: "12px 16px",
-                boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
-            },
-            avatar: tipo === "error"
-                ? "https://cdn-icons-png.flaticon.com/512/463/463612.png"  // ícono error
-                : "https://cdn-icons-png.flaticon.com/512/190/190411.png"  // ícono éxito
-        };
-
-        Toastify(config).showToast();
-    }
-
-
-
-
-
-
-    function validarFechasYControlarBoton() {
-        const startDate = document.getElementById("startDate").value;
-        const endDate = document.getElementById("endDate").value;
-        const boton = document.getElementById("btnGenerarInforme");
-
-        if (!startDate || !endDate) {
-            boton.disabled = true;
-            return;
-        }
-
-        const hoy = new Date().setHours(0, 0, 0, 0); // solo fecha
-        const inicio = new Date(startDate).setHours(0, 0, 0, 0);
-        const fin = new Date(endDate).setHours(0, 0, 0, 0);
-
-        if (inicio > hoy || fin > hoy) {
-            mostrarToast("❌ No se permiten fechas futuras.", "error");
-            boton.disabled = true;
-        } else {
-            boton.disabled = false;
-        }
-    }
-
-    function setFechaHoy(idInput) {
-        const hoy = new Date();
-        const yyyy = hoy.getFullYear();
-        const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-        const dd = String(hoy.getDate()).padStart(2, '0');
-        document.getElementById(idInput).value = `${yyyy}-${mm}-${dd}`;
-        validarFechasYControlarBoton();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
-        document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
-    });
-
-
-
-
-</script>
-
+<!-- Script separado -->
+<script src="DetalleRecorrido.js"></script>
 </body>
 </html>
