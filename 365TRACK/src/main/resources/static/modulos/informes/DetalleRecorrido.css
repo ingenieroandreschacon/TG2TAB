@@ -247,9 +247,9 @@
     }
 
     .tabla-recorrido {
-        max-height: none;
+        padding: 20px;
         overflow-x: auto;
-        padding: 0 10px;
+        overflow-y: visible;
     }
 
     #tabla-recorrido th,
