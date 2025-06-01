@@ -68,82 +68,49 @@ public class LocationController {
 
 
 
-    // Nuevo endpoint
     @GetMapping("/recorrido")
-    public List<LocationData> getRecorridoByServiceCodeAndDateRange(
+    public ResponseEntity<?> getRecorridoByServiceCodeAndDateRange(
             @RequestParam(required = false) String serviceCode,
             @RequestParam String startDate,
             @RequestParam String endDate) {
 
-        /*DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            ZoneId zonaColombia = ZoneId.of("America/Bogota");
 
-LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
-LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+            LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+            LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
 
-Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
-Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
+            Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
+            Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia).toInstant();
 
-      */
+            Instant ahora = Instant.now();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        ZoneId zonaColombia = ZoneId.of("America/Bogota"); // ⚠️ zona horaria real
-
-        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
-        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
-
-        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
-        Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia).toInstant();
-
-
-
-
-/*
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        ZoneId zonaColombia = ZoneId.of("America/Bogota");
-
-        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
-        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
-
-// INICIO DEL DÍA (28/05/2025T00:00:00 COL -> 2025-05-28T05:00:00Z)
-        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
-
-// FIN DEL DÍA (30/05/2025T23:59:59.999 COL -> 2025-05-31T04:59:59.999Z)
-        Instant endInstant = endLocalDate
-                .plusDays(1)
-                .atStartOfDay(zonaColombia)
-                .toInstant()
-                .minusMillis(1);
-
-*/
-
-        if (startInstant.isAfter(endInstant)) {
-            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
-        }
+            // ✅ Validaciones
+            if (startInstant.isAfter(endInstant)) {
+                throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+            }
+            LocalDate hoy = LocalDate.now(zonaColombia);
+            if (startLocalDate.isAfter(hoy) || endLocalDate.isAfter(hoy)) {
+                throw new IllegalArgumentException("No se permiten fechas futuras.");
+            }
 
 
+            List<LocationData> data;
+            if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
+                data = locationService.getLocationDataByDateRange(startInstant, endInstant);
+            } else {
+                data = locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+            }
 
+            return ResponseEntity.ok(data);
 
-
-        if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
-            return locationService.getLocationDataByDateRange(startInstant, endInstant);
-        } else {
-            return locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body(Map.of("error", "Error inesperado en el servidor."));
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

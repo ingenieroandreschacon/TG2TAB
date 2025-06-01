@@ -8,6 +8,11 @@
     <link rel="stylesheet" href="/includes/spinner.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+    <!-- Toastify JS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
@@ -83,7 +88,8 @@
 
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
-            <button type="submit">GENERAR INFORME</button>
+            <button id="btnGenerarInforme" type="submit">GENERAR INFORME</button>
+
         </div>
 
         <div class="form-group">
@@ -122,6 +128,9 @@
     let rawData = [];
     let currentParams = {};
 
+
+
+
     async function cargarPlacas() {
         const res = await fetch(`${baseUrl}/api/location/placas`);
         const placas = await res.json();
@@ -139,6 +148,8 @@
         });
     }
 
+
+
     function limpiarTabla() {
         document.querySelector("#tabla-recorrido tbody").innerHTML = "";
         if (dataTable) {
@@ -148,14 +159,30 @@
         rawData = [];
     }
 
+
+
+
+
+
     async function fetchRecorrido() {
         const serviceCode = document.getElementById("serviceCode").value;
         const startDate = document.getElementById("startDate").value;
         const endDate = document.getElementById("endDate").value;
 
         if (!startDate || !endDate) {
-            alert("Debe seleccionar un rango de fechas.");
+            mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
             return;
+        }
+
+
+        const hoy = new Date();
+        const fechaInicio = new Date(startDate);
+        const fechaFin = new Date(endDate);
+
+        // ✅ Validación contra fechas futuras
+        if (fechaInicio > hoy || fechaFin > hoy) {
+            mostrarToast("❌ No se permiten fechas futuras.", "error");
+            return; // 🔒 BLOQUEA la ejecución del informe
         }
 
         limpiarTabla();
@@ -171,19 +198,22 @@
         const url = serviceCode === "todos"
             ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
             : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+
         console.log("Enviando al backend:");
         console.log("Service Code:", serviceCode);
         console.log("Fecha Inicio:", currentParams.start);
         console.log("Fecha Fin:", currentParams.end);
         console.log("URL generada:", url);
 
-
-
-
-
-
         try {
             const response = await fetch(url);
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                mostrarToast("❌ " + (errorData.error || "Error desconocido del servidor."), "error");
+                return;
+            }
+
             const data = await response.json();
             rawData = data;
 
@@ -192,27 +222,16 @@
 
             data.forEach(item => {
                 const fecha = new Date(item.registradoEn);
-
-                const mm = String(fecha.getMonth() + 1).padStart(2, '0');
-                const dd = String(fecha.getDate()).padStart(2, '0');
-                const hh = String(fecha.getHours()).padStart(2, '0');
-                const min = String(fecha.getMinutes()).padStart(2, '0');
-                const ss = String(fecha.getSeconds()).padStart(2, '0');
-
-
-
-
-
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
-                    <td>${item.serviceCode}</td>
-                    <td>${item.vehicleStatus || ''}</td>
-                    <td>${fecha.toLocaleDateString()}</td>
-                    <td>${fecha.toLocaleTimeString()}</td>
-                    <td>${item.address || ''}</td>
-                    <td>${item.speed || 0} km/h</td>
-                    <td>${item.latitude}</td>
-                    <td>${item.longitude}</td>`;
+                <td>${item.serviceCode}</td>
+                <td>${item.vehicleStatus || ''}</td>
+                <td>${fecha.toLocaleDateString()}</td>
+                <td>${fecha.toLocaleTimeString()}</td>
+                <td>${item.address || ''}</td>
+                <td>${item.speed || 0} km/h</td>
+                <td>${item.latitude}</td>
+                <td>${item.longitude}</td>`;
                 fragment.appendChild(tr);
             });
 
@@ -226,14 +245,20 @@
                 }
             });
 
+            mostrarToast("✅ Informe generado correctamente.", "success");
+
         } catch (err) {
-            alert("❌ Error al cargar los datos");
+            mostrarToast("❌ Error al conectar con el servidor", "error");
             console.error(err);
         } finally {
             document.getElementById("spinner-overlay").style.display = "none";
             document.body.classList.remove("no-scroll");
         }
     }
+
+
+
+
 
     //FUNCION OK NO MANEJA DATE NO TIENE EN CUENTA HORA NAVEGADOR
     function formatearFecha(fechaInput) {
@@ -254,23 +279,26 @@
 
 
 
-
     function exportarExcel() {
         const data = rawData.map(item => {
             const fecha = new Date(item.registradoEn);
+            const lat = item.latitude;
+            const lon = item.longitude;
+            const linkGoogleMaps = `https://www.google.com/maps?q=${lat},${lon}`;
+
             return {
                 Vehículo: item.serviceCode,
                 Estado: item.vehicleStatus || '',
                 "Fecha GPS": fecha.toLocaleDateString(),
                 "Hora GPS": fecha.toLocaleTimeString(),
-                Ubicación: item.address || '',
+                Ubicación: { f: `HYPERLINK("${linkGoogleMaps}", "📍 Ver en mapa")` },
                 Velocidad: `${item.speed || 0} km/h`,
-                Latitud: item.latitude,
-                Longitud: item.longitude
+                Latitud: lat,
+                Longitud: lon
             };
         });
 
-        const ws = XLSX.utils.json_to_sheet(data);
+        const ws = XLSX.utils.json_to_sheet(data, { cellFormula: true });
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Recorrido");
 
@@ -279,11 +307,29 @@
         XLSX.writeFile(wb, nombreArchivo);
     }
 
+
     document.addEventListener("DOMContentLoaded", () => {
         cargarPlacas();
         createBreadcrumb();
+
+        // 🔽 Agrega esto aquí
+        const hoy = new Date().toISOString().split("T")[0];
+        document.getElementById("startDate").setAttribute("max", hoy);
+        document.getElementById("endDate").setAttribute("max", hoy);
+
+        document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
+        document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
     });
+
+
+
+
+
 </script>
+
+
+
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -306,6 +352,69 @@
                 document.getElementById('spinner-container').innerHTML = html;
             });
     });
+
+
+
+
+
+
+    function mostrarToast(mensaje, tipo = "error") {
+        const config = {
+            text: mensaje,
+            duration: 3000, // ⏱️ 3 segundos
+            close: true, // ❌ Botón de cerrar
+            gravity: "top",
+            position: "right",
+            stopOnFocus: true,
+            style: {
+                background: tipo === "error"
+                    ? "linear-gradient(to right, #e74c3c, #c0392b)"  // rojo degradado
+                    : "linear-gradient(to right, #2ecc71, #27ae60)", // verde degradado
+                color: "#fff",
+                fontSize: "14px",
+                borderRadius: "8px",
+                padding: "12px 16px",
+                boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
+            },
+            avatar: tipo === "error"
+                ? "https://cdn-icons-png.flaticon.com/512/463/463612.png"  // ícono error
+                : "https://cdn-icons-png.flaticon.com/512/190/190411.png"  // ícono éxito
+        };
+
+        Toastify(config).showToast();
+    }
+
+
+
+
+
+
+    function validarFechasYControlarBoton() {
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+        const boton = document.getElementById("btnGenerarInforme");
+
+        if (!startDate || !endDate) {
+            boton.disabled = true;
+            return;
+        }
+
+        const hoy = new Date().setHours(0, 0, 0, 0); // solo fecha
+        const inicio = new Date(startDate).setHours(0, 0, 0, 0);
+        const fin = new Date(endDate).setHours(0, 0, 0, 0);
+
+        if (inicio > hoy || fin > hoy) {
+            mostrarToast("❌ No se permiten fechas futuras.", "error");
+            boton.disabled = true;
+        } else {
+            boton.disabled = false;
+        }
+    }
+
+
+
+
+
 </script>
 
 </body>
