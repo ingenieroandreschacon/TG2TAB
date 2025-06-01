@@ -78,7 +78,7 @@
     position: absolute;
     top: 100%;
     left: 0;
-    background-color: #34495e;
+    background-color: #007bff;
     min-width: 180px;
     display: none;
     flex-direction: column;
@@ -97,7 +97,7 @@
 }
 
 .submenu a:hover {
-    background-color: #3d5a73;
+    background-color: #2770b3;
 }
 
 /* Mostrar submenú al hacer hover sobre el ítem */

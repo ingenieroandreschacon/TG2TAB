@@ -47,8 +47,8 @@ async function fetchRecorrido() {
     }
 
     limpiarTabla();
-    document.getElementById("spinner-overlay").style.display = "flex";
-    document.body.classList.add("no-scroll");
+    mostrarSpinner();
+
 
     currentParams = {
         serviceCode,
@@ -82,6 +82,8 @@ async function fetchRecorrido() {
                 <td>${fecha.toLocaleTimeString()}</td>
                 <td><a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" style="color:blue; text-decoration:underline;">${item.address || ''}</a></td>
                 <td>${item.speed || 0} km/h</td>
+                <td>${item.samePlaceMinutes|| 0} segundos </td>
+                 <td>${item.direction} </td>
                 <td>${item.latitude}</td>
                 <td>${item.longitude}</td>`;
             fragment.appendChild(tr);
@@ -142,8 +144,8 @@ async function fetchRecorrido() {
         mostrarToast("❌ Error al conectar con el servidor", "error");
         console.error(err);
     } finally {
-        document.getElementById("spinner-overlay").style.display = "none";
-        document.body.classList.remove("no-scroll");
+        ocultarSpinner();
+
     }
 }
 
@@ -164,7 +166,9 @@ async function exportarExcel() {
         { header: 'Fecha GPS', key: 'fecha', width: 15 },
         { header: 'Hora GPS', key: 'hora', width: 15 },
         { header: 'Ubicación', key: 'ubicacion', width: 40 },
+        { header: 'Tiempo Lugar', key: 'tiempo', width: 40 },
         { header: 'Velocidad', key: 'velocidad', width: 15 },
+        { header: 'Direccion', key: 'direccion', width: 40 },
         { header: 'Latitud', key: 'latitud', width: 15 },
         { header: 'Longitud', key: 'longitud', width: 15 }
     ];
@@ -180,7 +184,9 @@ async function exportarExcel() {
             fecha: fecha.toLocaleDateString(),
             hora: fecha.toLocaleTimeString(),
             ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` },
+            tiempo: item.samePlaceMinutes,
             velocidad: `${item.speed || 0} km/h`,
+            direccion: item.direction,
             latitud: lat,
             longitud: lon
         });
@@ -253,16 +259,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
     document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
 
-    fetch('/includes/menu.html')
-        .then(res => res.text())
-        .then(html => {
-            document.getElementById('menu-container').innerHTML = html;
-            const script = document.createElement('script');
-            script.src = '/includes/menu.js';
-            script.onload = () => {
-                if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
-                if (typeof updateClock === 'function') updateClock();
-            };
-            document.body.appendChild(script);
-        });
+
+
 });

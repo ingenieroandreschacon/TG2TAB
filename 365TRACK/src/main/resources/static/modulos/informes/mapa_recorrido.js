@@ -73,10 +73,14 @@ window.initMap = function () {
 
             const infowindow = new google.maps.InfoWindow({
                 content: `
-          <strong>${p.serviceCode || ''}</strong><br>
-          ${p.address || ''}<br>
-          Estado: ${color} ${estado}<br>
-          Velocidad: ${p.speed || 0} km/h`
+  <strong>${p.serviceCode || ''}</strong><br>
+  ${p.address || ''}<br>
+  Estado: ${color} ${estado}<br>
+  Velocidad: ${p.speed || 0} km/h<br>
+  📅 Fecha y hora: ${formatearFechaHora(p.registradoEn) || 'N/A'}<br>
+  Tiempo detenido: ${formatearTiempo(p.samePlaceMinutes || 0)}<br>
+  Dirección: ${p.direction || 'Sin dirección'}`
+
             });
 
             marker.addListener("click", () => {
@@ -112,3 +116,30 @@ const script = document.createElement('script');
 script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap';
 script.async = true;
 document.head.appendChild(script);
+
+
+function formatearTiempo(minutosTotales) {
+    const minutos = Math.floor(minutosTotales % 60);
+    const horasTotales = Math.floor(minutosTotales / 60);
+    const horas = horasTotales % 24;
+    const dias = Math.floor(horasTotales / 24);
+
+    let partes = [];
+    if (dias > 0) partes.push(`${dias} día${dias > 1 ? 's' : ''}`);
+    if (horas > 0) partes.push(`${horas} hora${horas > 1 ? 's' : ''}`);
+    if (minutos > 0 || partes.length === 0) partes.push(`${minutos} minuto${minutos !== 1 ? 's' : ''}`);
+
+    return partes.join(' ');
+}
+
+
+function formatearFechaHora(isoString) {
+    const fecha = new Date(isoString);
+    const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+    const opcionesHora = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+
+    const fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
+    const horaFormateada = fecha.toLocaleTimeString('es-ES', opcionesHora);
+
+    return `${fechaFormateada} ${horaFormateada}`;
+}

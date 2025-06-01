@@ -34,18 +34,9 @@
 <body>
 <!-- Menú superior -->
 <div id="menu-container"></div>
+<div id="spinner-container"></div>
 
-<!-- Spinner de carga -->
-<div id="spinner-container">
-    <div id="spinner-overlay">
-        <div class="spinner-content">
-            <div class="spinner">
-                <i class="fas fa-circle-notch fa-spin fa-3x"></i>
-            </div>
-            Procesando informe, por favor espera…
-        </div>
-    </div>
-</div>
+
 
 <!-- Formulario de filtros -->
 <div class="recorrido-header">
@@ -95,7 +86,9 @@
             <th>Fecha GPS</th>
             <th>Hora GPS</th>
             <th>Ubicación</th>
+            <th>Tiempo Lugar</th>
             <th>Velocidad</th>
+            <th>Direccion</th>
             <th>Latitud</th>
             <th>Longitud</th>
         </tr>
@@ -104,7 +97,37 @@
     </table>
 </div>
 
-<!-- Script separado -->
+<!-- archivo: detalleRecorrido.html -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cargar menú
+        fetch('/includes/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/menu.js';
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
+                };
+                document.body.appendChild(script);
+            });
+
+        // Cargar spinner
+        fetch('/includes/spinner.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('spinner-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/spinner.js';
+                document.body.appendChild(script);
+            });
+    });
+</script>
 <script src="DetalleRecorrido.js"></script>
+
+
+
 </body>
 </html>
