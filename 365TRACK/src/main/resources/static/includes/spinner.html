@@ -1,23 +1,7 @@
-<!-- Spinner de carga (invisible por defecto) -->
-<div id="spinner" style="display: none; text-align: center; margin-top: 20px;">
-    <div class="loader"></div>
-    <p>Estamos procesando tu informe...</p>
+<!-- includes/spinner.html -->
+<div id="spinner-overlay" style="display: none;">
+    <div class="spinner-box">
+        <div class="loader"></div>
+        <p>Estamos procesando tu informe...</p>
+    </div>
 </div>
-
-<!-- Estilos del spinner -->
-<style>
-    .loader {
-        border: 6px solid #f3f3f3;
-        border-top: 6px solid #007bff;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        animation: spin 1s linear infinite;
-        margin: auto;
-    }
-
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-</style>

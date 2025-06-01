@@ -75,12 +75,54 @@ public class LocationController {
             @RequestParam String startDate,
             @RequestParam String endDate) {
 
+        /*DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
+
+      */
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        ZoneId zonaColombia = ZoneId.of("America/Bogota"); // ⚠️ zona horaria real
+
         LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
         LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
 
-        Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
+        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
+        Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia).toInstant();
+
+
+
+
+/*
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        ZoneId zonaColombia = ZoneId.of("America/Bogota");
+
+        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+// INICIO DEL DÍA (28/05/2025T00:00:00 COL -> 2025-05-28T05:00:00Z)
+        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
+
+// FIN DEL DÍA (30/05/2025T23:59:59.999 COL -> 2025-05-31T04:59:59.999Z)
+        Instant endInstant = endLocalDate
+                .plusDays(1)
+                .atStartOfDay(zonaColombia)
+                .toInstant()
+                .minusMillis(1);
+
+*/
+
+        if (startInstant.isAfter(endInstant)) {
+            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+
+
+
+
 
         if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
             return locationService.getLocationDataByDateRange(startInstant, endInstant);

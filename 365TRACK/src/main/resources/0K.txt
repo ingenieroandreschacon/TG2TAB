@@ -5,20 +5,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Detalle del Recorrido - 365TrackLog</title>
     <link rel="stylesheet" href="DetalleRecorrido.css" />
+    <link rel="stylesheet" href="/includes/spinner.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"></script>
 
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/menu.css" />
+    <style>
+        body.no-scroll {
+            overflow: hidden;
+        }
+        #spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, -4);//trasparencia
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .spinner-content .spinner {
+            margin-bottom: 15px;
+        }
+    </style>
 </head>
 <body>
 
 <div id="menu-container"></div>
-<div id="spinner-container"></div>
+<div id="spinner-container">
+    <div id="spinner-overlay">
+        <div class="spinner-content">
+            <div class="spinner">
+                <i class="fas fa-circle-notch fa-spin fa-3x"></i>
+            </div>
+            Procesando informe, por favor espera…
+        </div>
+    </div>
+</div>
 <div class="recorrido-header">
     <span class="titulo-lateral">Recorrido por Vehículo</span>
 
@@ -55,7 +95,7 @@
     </form>
 </div>
 
-<div class="tabla-recorrido" style="padding: 20px">
+<div class="tabla-recorrido" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
     <table id="tabla-recorrido" class="display" style="width:100%">
         <thead>
         <tr>
@@ -119,6 +159,8 @@
         }
 
         limpiarTabla();
+        document.getElementById("spinner-overlay").style.display = "flex";
+        document.body.classList.add("no-scroll");
 
         currentParams = {
             serviceCode,
@@ -129,17 +171,33 @@
         const url = serviceCode === "todos"
             ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
             : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+        console.log("Enviando al backend:");
+        console.log("Service Code:", serviceCode);
+        console.log("Fecha Inicio:", currentParams.start);
+        console.log("Fecha Fin:", currentParams.end);
+        console.log("URL generada:", url);
 
-        const response = await fetch(url);
-        const data = await response.json();
-        rawData = data;
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+            rawData = data;
 
-        const tbody = document.querySelector("#tabla-recorrido tbody");
+            const tbody = document.querySelector("#tabla-recorrido tbody");
+            const fragment = document.createDocumentFragment();
 
-        data.forEach(item => {
-            const fecha = new Date(item.registradoEn);
-            const row = `
-                <tr>
+            data.forEach(item => {
+                const fecha = new Date(item.registradoEn);
+/*ESTO FUE LO UNICO QUE SOLUCIONO PARA QUE NO QUITARA UN DIA */
+          /*      const yyyy = fecha.getFullYear();
+                const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+                const dd = String(fecha.getDate()).padStart(2, '0');
+                const hh = String(fecha.getHours()).padStart(2, '0');
+                const min = String(fecha.getMinutes()).padStart(2, '0');
+                const ss = String(fecha.getSeconds()).padStart(2, '0');
+*/
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
                     <td>${item.serviceCode}</td>
                     <td>${item.vehicleStatus || ''}</td>
                     <td>${fecha.toLocaleDateString()}</td>
@@ -147,23 +205,45 @@
                     <td>${item.address || ''}</td>
                     <td>${item.speed || 0} km/h</td>
                     <td>${item.latitude}</td>
-                    <td>${item.longitude}</td>
-                </tr>
-            `;
-            tbody.insertAdjacentHTML("beforeend", row);
-        });
+                    <td>${item.longitude}</td>`;
+                fragment.appendChild(tr);
+            });
 
-        if (dataTable) dataTable.destroy();
-        dataTable = new DataTable('#tabla-recorrido');
+            tbody.appendChild(fragment);
+
+            dataTable = new DataTable('#tabla-recorrido', {
+                responsive: true,
+                pageLength: 10,
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+                }
+            });
+
+        } catch (err) {
+            alert("❌ Error al cargar los datos");
+            console.error(err);
+        } finally {
+            document.getElementById("spinner-overlay").style.display = "none";
+            document.body.classList.remove("no-scroll");
+        }
     }
 
     function formatearFecha(fechaInput) {
-        const fecha = new Date(fechaInput);
-        const dia = String(fecha.getDate()).padStart(2, '0');
-        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-        const año = fecha.getFullYear();
-        return `${dia}/${mes}/${año}`;
+        // El input es tipo yyyy-mm-dd
+        console.log("Valor crudo del input:", fechaInput); // debe ser yyyy-MM-dd
+        const [yyyy, mm, dd] = fechaInput.split("-");
+        return `${dd}/${mm}/${yyyy}`; // formato dd/MM/yyyy que espera el backend
     }
+
+
+
+
+
+
+
+
+
+
 
     function exportarExcel() {
         const data = rawData.map(item => {
@@ -195,10 +275,8 @@
     });
 </script>
 
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Cargar el menú
         fetch('/includes/menu.html')
             .then(res => res.text())
             .then(html => {
@@ -212,7 +290,6 @@
                 document.body.appendChild(script);
             });
 
-        // Cargar el spinner
         fetch('/includes/spinner.html')
             .then(res => res.text())
             .then(html => {
@@ -221,10 +298,72 @@
     });
 </script>
 
-
-
-
-
-
 </body>
 </html>
+
+
+
+
+
+
+ @GetMapping("/recorrido")
+    public List<LocationData> getRecorridoByServiceCodeAndDateRange(
+            @RequestParam(required = false) String serviceCode,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+
+        /*DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+Instant startInstant = startLocalDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(ZoneOffset.UTC).toInstant();
+
+      */
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        ZoneId zonaColombia = ZoneId.of("America/Bogota"); // ⚠️ zona horaria real
+
+        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
+        Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia).toInstant();
+
+
+
+
+/*
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        ZoneId zonaColombia = ZoneId.of("America/Bogota");
+
+        LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+        LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+
+// INICIO DEL DÍA (28/05/2025T00:00:00 COL -> 2025-05-28T05:00:00Z)
+        Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
+
+// FIN DEL DÍA (30/05/2025T23:59:59.999 COL -> 2025-05-31T04:59:59.999Z)
+        Instant endInstant = endLocalDate
+                .plusDays(1)
+                .atStartOfDay(zonaColombia)
+                .toInstant()
+                .minusMillis(1);
+
+*/
+
+        if (startInstant.isAfter(endInstant)) {
+            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+
+
+
+
+
+        if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
+            return locationService.getLocationDataByDateRange(startInstant, endInstant);
+        } else {
+            return locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+        }
+    }

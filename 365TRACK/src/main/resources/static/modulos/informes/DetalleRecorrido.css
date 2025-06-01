@@ -103,3 +103,164 @@
     height: 50px;
     width: auto;
 }
+
+
+
+
+
+
+/* Tabla responsiva y estilizada */
+#tabla-recorrido {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+#tabla-recorrido thead {
+    background-color: #007bff;
+    color: white;
+}
+
+#tabla-recorrido th,
+#tabla-recorrido td {
+    padding: 10px;
+    text-align: left;
+}
+
+#tabla-recorrido tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+#tabla-recorrido tr:hover {
+    background-color: #e9f3ff;
+    cursor: pointer;
+}
+
+/* Contenedor scroll horizontal para pantallas pequeñas */
+.tabla-recorrido {
+    overflow-x: auto;
+}
+
+
+
+
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    background-color: #007bff;
+    color: white !important;
+    border: none;
+    border-radius: 4px;
+    margin: 2px;
+    padding: 6px 10px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background-color: #0056b3;
+}
+
+
+
+
+#tabla-recorrido thead th {
+    background-color: #007bff !important;
+    color: white !important;
+}
+
+/* Desactiva cualquier efecto hover heredado en encabezados */
+#tabla-recorrido thead th:hover {
+    background-color: #007bff !important;
+    color: white !important;
+    cursor: default;
+}
+
+
+
+
+
+.tabla-recorrido {
+    max-height: calc(120vh - 280px); /* adapta según encabezado/formulario */
+    overflow-y: auto;
+}
+
+
+
+/* ===== MEDIA QUERY PROFESIONAL Y SUTIL ===== */
+@media (max-width: 1024px) {
+    .recorrido-header {
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+    }
+
+    .titulo-lateral {
+        font-size: 18px;
+        margin-left: 0;
+        flex: 1 1 100%;
+        text-align: left;
+    }
+
+    .recorrido-form {
+        flex: 1 1 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: flex-start;
+    }
+
+    .form-group {
+        flex: 1 1 calc(50% - 12px); /* dos columnas */
+        min-width: 160px;
+    }
+
+    .recorrido-form button {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .recorrido-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+    }
+
+    .titulo-lateral {
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .recorrido-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .form-group {
+        width: 100%;
+    }
+
+    .recorrido-form button {
+        width: 100%;
+    }
+
+    .tabla-recorrido {
+        max-height: none;
+        overflow-x: auto;
+        padding: 0 10px;
+    }
+
+    #tabla-recorrido th,
+    #tabla-recorrido td {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+}
+
+
+
+
+
+
