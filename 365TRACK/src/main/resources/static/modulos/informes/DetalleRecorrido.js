@@ -48,6 +48,24 @@ async function fetchRecorrido() {
         return mostrarToast("❌ No se permiten fechas futuras.", "error");
     }
 
+    const dias = Math.floor((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
+
+    if (dias >= 31) {
+        tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', o dejar que el usuario elija más adelante
+        currentParams = {
+            serviceCode,
+            start: formatearFecha(startDate),
+            end: formatearFecha(endDate)
+        };
+        mostrarModalInformeGrande(tipoArchivoPendiente);
+        ocultarSpinner();
+        return;
+    }
+
+
+
+
+
     limpiarTabla();
     mostrarSpinner();
 
@@ -713,3 +731,65 @@ async function generarYEnviarPDF(correo) {
     });
 }
 
+
+
+
+
+
+function mostrarModalInformeGrande(tipo) {
+    tipoArchivoPendiente = tipo;
+    document.getElementById("modalInformeGrande").style.display = "flex";
+}
+
+
+
+function cerrarModalGrande() {
+    document.getElementById("modalInformeGrande").style.display = "none";
+}
+
+
+
+async function enviarInformeGrande() {
+    const correo = document.getElementById("correoGrande").value.trim();
+    const formato = document.getElementById("formatoArchivoGrande").value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(correo)) {
+        mostrarToast("❌ Correo inválido. Intenta de nuevo.", "error");
+        return;
+    }
+
+    cerrarModalGrande();
+    mostrarToast("📧 Consultando y generando informe...", "success");
+
+    try {
+        const url = currentParams.serviceCode === "todos"
+            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
+            : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Error al consultar datos del recorrido");
+
+        rawData = await res.json();
+
+        if (formato === "excel") {
+            await generarYEnviarExcel(correo);
+        } else if (formato === "csv") {
+            await generarYEnviarCSV(correo);
+        } else if (formato === "pdf") {
+            await generarYEnviarPDF(correo);
+        }
+
+    } catch (error) {
+        console.error(error);
+        mostrarToast("❌ No se pudo generar ni enviar el informe", "error");
+    }
+}
+
+
+
+function calcularRangoDias() {
+    const start = new Date(document.getElementById("startDate").value);
+    const end = new Date(document.getElementById("endDate").value);
+    return Math.floor((end - start) / (1000 * 60 * 60 * 24));
+}
