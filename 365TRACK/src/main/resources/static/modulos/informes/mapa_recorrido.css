@@ -7,20 +7,6 @@
     background-color: #f9f9f9;
 }
 
-.btn-volver {
-    background-color: #007bff;
-    color: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.btn-volver:hover {
-    background-color: #0056b3;
-}
 
 .filtro-estado {
     display: flex;

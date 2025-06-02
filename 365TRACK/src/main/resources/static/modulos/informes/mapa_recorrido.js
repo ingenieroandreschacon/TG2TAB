@@ -26,6 +26,7 @@ window.initMap = function () {
     map = new google.maps.Map(document.getElementById("map"), {
         center: { lat: 5, lng: -74 },
         zoom: 6,
+        gestureHandling: 'greedy', // permite hacer zoom sin Ctrl
     });
 
     todosLosPuntos = JSON.parse(sessionStorage.getItem("recorridoPuntos")) || [];

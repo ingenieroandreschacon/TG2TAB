@@ -1,5 +1,5 @@
-// archivo: DetalleRecorrido.js
 
+// archivo: DetalleRecorrido.js
 const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
     ? "http://localhost:8080"
     : "http://186.147.35.72:8080";
@@ -81,8 +81,8 @@ async function fetchRecorrido() {
                 <td>${fecha.toLocaleDateString()}</td>
                 <td>${fecha.toLocaleTimeString()}</td>
                 <td><a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" style="color:blue; text-decoration:underline;">${item.address || ''}</a></td>
-                <td>${item.speed || 0} km/h</td>
-                <td>${item.samePlaceMinutes|| 0} segundos </td>
+                <td>${formatearTiempoLugar(item.samePlaceMinutes || 0)}</td>
+                <td>${item.speed || 0} km/h</td>                
                  <td>${item.direction} </td>
                 <td>${item.latitude}</td>
                 <td>${item.longitude}</td>`;
@@ -111,28 +111,42 @@ async function fetchRecorrido() {
                         className: 'btn-exportar',
                         buttons: [
                             {
-                                extend: 'excelHtml5',
                                 text: '📄 Exportar a Excel',
-                                title: 'Recorrido',
-                                exportOptions: { columns: ':visible' }
+                                action: function (e, dt, node, config) {
+                                    mostrarSpinner("Exportando a Excel...");
+                                    setTimeout(() => {
+                                        $.fn.dataTable.ext.buttons.excelHtml5.action.call(this, e, dt, node, config);
+                                        ocultarSpinner();
+                                        mostrarToast("✅ Exportación a Excel completada", "success")
+                                    }, 1000); // opcional: retardo para UX
+                                }
                             },
                             {
-                                extend: 'csvHtml5',
                                 text: '📄 Exportar a CSV',
-                                title: 'Recorrido',
-                                exportOptions: { columns: ':visible' }
+                                action: function (e, dt, node, config) {
+                                    mostrarSpinner("Exportando a CSV...");
+                                    setTimeout(() => {
+                                        $.fn.dataTable.ext.buttons.csvHtml5.action.call(this, e, dt, node, config);
+                                        ocultarSpinner();
+                                        mostrarToast("✅ Exportación a CSV completada", "success");
+                                    }, 1000);
+                                }
                             },
                             {
-                                extend: 'pdfHtml5',
                                 text: '📄 Exportar a PDF',
-                                title: 'Recorrido',
-                                orientation: 'landscape',
-                                pageSize: 'A4',
-                                exportOptions: { columns: ':visible' }
+                                action: function (e, dt, node, config) {
+                                    mostrarSpinner("Exportando a PDF...");
+                                    setTimeout(() => {
+                                        $.fn.dataTable.ext.buttons.pdfHtml5.action.call(this, e, dt, node, config);
+                                        ocultarSpinner();
+                                        mostrarToast("✅ Exportación a PDF completada", "success");
+                                    }, 1000);
+                                }
                             }
                         ]
                     }
                 ],
+
                 language: {
                     url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
                 }
@@ -184,8 +198,8 @@ async function exportarExcel() {
             fecha: fecha.toLocaleDateString(),
             hora: fecha.toLocaleTimeString(),
             ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` },
-            tiempo: item.samePlaceMinutes,
             velocidad: `${item.speed || 0} km/h`,
+            tiempo: formatearTiempoLugar(item.samePlaceMinutes),
             direccion: item.direction,
             latitud: lat,
             longitud: lon
@@ -263,3 +277,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 });
+
+function formatearTiempoLugar(minutosRaw) {
+    const minutos = Math.floor(minutosRaw); // Redondea hacia abajo, puedes usar Math.round si prefieres
+
+    const dias = Math.floor(minutos / 1440);
+    const horas = Math.floor((minutos % 1440) / 60);
+    const mins = minutos % 60;
+
+    let resultado = "";
+    if (dias > 0) resultado += `${dias} día${dias > 1 ? 's' : ''} `;
+    if (horas > 0) resultado += `${horas} hora${horas > 1 ? 's' : ''} `;
+    if (mins > 0 || resultado === "") resultado += `${mins} minuto${mins !== 1 ? 's' : ''}`;
+    return resultado.trim();
+}

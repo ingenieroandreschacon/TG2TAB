@@ -15,6 +15,7 @@ export function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
         center: { lat: 5, lng: -74 }, // Centro de Colombia
         zoom: 6,
+        gestureHandling: 'greedy', // permite hacer zoom sin Ctrl
     });
 
     loadVehicleData();

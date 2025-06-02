@@ -76,13 +76,3 @@ window.setupHamburgerMenu = setupHamburgerMenu;
 window.updateClock = updateClock;
 
 
-    // ... otras funciones
-
-    function mostrarSpinner() {
-    document.getElementById('spinner').style.display = 'flex';
-}
-
-    function ocultarSpinner() {
-    document.getElementById('spinner').style.display = 'none';
-}
-
