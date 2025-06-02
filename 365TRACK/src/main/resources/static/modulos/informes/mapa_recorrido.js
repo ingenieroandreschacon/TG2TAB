@@ -1,5 +1,7 @@
 let map;
 let markers = [];
+let todosLosPuntos = [];
+
 
 function getVehicleIcon(v) {
     if (v.locationStatus !== "Report") return "/ICONS/no-signal.png";
@@ -26,7 +28,11 @@ window.initMap = function () {
         zoom: 6,
     });
 
-    const puntos = JSON.parse(sessionStorage.getItem("recorridoPuntos")) || [];
+    todosLosPuntos = JSON.parse(sessionStorage.getItem("recorridoPuntos")) || [];
+    filtrarPorEstadoInicial();
+
+
+
     const pathCoords = [];
 
     let lastPoint = null;
@@ -142,4 +148,142 @@ function formatearFechaHora(isoString) {
     const horaFormateada = fecha.toLocaleTimeString('es-ES', opcionesHora);
 
     return `${fechaFormateada} ${horaFormateada}`;
+}
+
+
+
+
+function filtrarPorEstado() {
+    const estadoSeleccionado = document.getElementById("estadoFiltro").value;
+
+    const puntosFiltrados = estadoSeleccionado === "todos"
+        ? todosLosPuntos
+        : todosLosPuntos.filter(p => obtenerEstadoTexto(p) === estadoSeleccionado);
+
+    limpiarYRedibujarMapa(puntosFiltrados);
+}
+
+
+
+
+function limpiarYRedibujarMapa(puntos) {
+    markers.forEach(m => m.setMap(null));
+    markers = [];
+
+    const pathCoords = [];
+    let lastPoint = null;
+    let lastStatus = null;
+    let accumulatedDistance = 0;
+
+    puntos.forEach((p) => {
+        const lat = parseFloat(p.latitude || p.lat);
+        const lng = parseFloat(p.longitude || p.lng);
+        if (!lat || !lng) return;
+
+        const currentPoint = { lat, lng };
+
+        let shouldPaint = false;
+        if (!lastPoint || p.vehicleStatus !== lastStatus) {
+            shouldPaint = true;
+            accumulatedDistance = 0;
+        } else {
+            const dist = calculateDistance(lastPoint, currentPoint);
+            accumulatedDistance += dist;
+            if (accumulatedDistance >= 5) {
+                shouldPaint = true;
+                accumulatedDistance = 0;
+            }
+        }
+
+        pathCoords.push(currentPoint);
+
+        if (shouldPaint) {
+            const marker = new google.maps.Marker({
+                position: currentPoint,
+                map,
+                icon: {
+                    url: getVehicleIcon(p),
+                    scaledSize: new google.maps.Size(28, 28),
+                },
+                title: p.serviceCode || "Vehículo"
+            });
+
+            const estado = p.vehicleStatus || '';
+            const color = estado === 'Movimiento' ? '🟢' :
+                (p.ignition === 1 ? '🟡' :
+                    (p.locationStatus !== "Report" ? '⚪' : '🔴'));
+
+            const infowindow = new google.maps.InfoWindow({
+                content: `
+  <strong>${p.serviceCode || ''}</strong><br>
+  ${p.address || ''}<br>
+  Estado: ${color} ${estado}<br>
+  Velocidad: ${p.speed || 0} km/h<br>
+  📅 Fecha y hora: ${formatearFechaHora(p.registradoEn) || 'N/A'}<br>
+  Tiempo detenido: ${formatearTiempo(p.samePlaceMinutes || 0)}<br>
+  Dirección: ${p.direction || 'Sin dirección'}`
+            });
+
+            marker.addListener("click", () => {
+                infowindow.open(map, marker);
+            });
+
+            markers.push(marker);
+            lastStatus = p.vehicleStatus;
+            lastPoint = currentPoint;
+        }
+    });
+
+    if (pathCoords.length > 1) {
+        new google.maps.Polyline({
+            path: pathCoords,
+            geodesic: true,
+            strokeColor: "#0000FF",
+            strokeOpacity: 0.3,
+            strokeWeight: 2,
+            map
+        });
+    }
+
+    if (markers.length > 0) {
+        const bounds = new google.maps.LatLngBounds();
+        markers.forEach(marker => bounds.extend(marker.getPosition()));
+        map.fitBounds(bounds);
+    }
+}
+
+function obtenerEstadoTexto(p) {
+    if (p.locationStatus !== "Report") return "Sin señal";
+    if (p.vehicleStatus === "Movimiento") return "Movimiento";
+    if (p.ignition === 1) return "Detenido";
+    return "Apagado";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const filtro = document.getElementById("estadoFiltro");
+    if (filtro) {
+        filtro.addEventListener("change", () => {
+            const estado = filtro.value;
+            const filtrados = estado === "todos"
+                ? todosLosPuntos
+                : todosLosPuntos.filter(p => obtenerEstadoTexto(p) === estado);
+
+            limpiarYRedibujarMapa(filtrados);
+        });
+    }
+});
+
+
+
+
+function filtrarPorEstadoInicial() {
+    const filtro = document.getElementById("estadoFiltro");
+    if (!filtro) return;
+
+    const estado = filtro.value;
+    const filtrados = estado === "todos"
+        ? todosLosPuntos
+        : todosLosPuntos.filter(p => obtenerEstadoTexto(p) === estado);
+
+    limpiarYRedibujarMapa(filtrados);
 }

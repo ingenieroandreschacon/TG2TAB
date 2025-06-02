@@ -252,7 +252,8 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarPlacas();
     if (typeof createBreadcrumb === 'function') createBreadcrumb();
 
-    const hoy = new Date().toISOString().split("T")[0];
+    const hoy = new Date(Date.now() - (new Date().getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+
     document.getElementById("startDate").setAttribute("max", hoy);
     document.getElementById("endDate").setAttribute("max", hoy);
 

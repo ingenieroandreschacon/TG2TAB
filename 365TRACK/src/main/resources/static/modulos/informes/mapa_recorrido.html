@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/ICONS/menu.css" />
     <link rel="stylesheet" href="/includes/menu.css" />
+    <link rel="stylesheet" href="mapa_recorrido.css" />
     <style>
         .map-label {
             background-color: white;
@@ -22,6 +23,25 @@
 </head>
 <body>
 <div id="menu-container"></div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+    <!-- Volver a la izquierda -->
+    <button class="btn-volver" onclick="window.location.href='detalleRecorrido.html'">🔙 Volver</button>
+
+    <!-- Filtro a la derecha -->
+    <div>
+        <label for="estadoFiltro">Filtrar por estado:</label>
+        <select id="estadoFiltro">
+            <option value="todos" selected>Todos</option>
+            <option value="Movimiento">Movimiento</option>
+            <option value="Detenido">Detenido</option>
+            <option value="Apagado">Apagado</option>
+            <option value="Sin señal">Sin señal</option>
+        </select>
+
+    </div>
+</div>
+
 <div class="container">
     <main id="map" style="height: 90vh; width: 100%;"></main>
 </div>
@@ -44,5 +64,10 @@
             });
     });
 </script>
+
+
+
+<script src="./mapa_recorrido.js"></script>
+
 </body>
 </html>
