@@ -543,3 +543,173 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
         mostrarToast("❌ No se pudo enviar el informe", "error");
     }
 }
+
+
+async function generarYEnviarExcel(correo) {
+    if (!rawData || rawData.length === 0) {
+        mostrarToast("❌ No hay datos para exportar", "error");
+        return;
+    }
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Recorrido');
+
+    sheet.columns = [
+        { header: 'Vehículo', key: 'vehiculo', width: 20 },
+        { header: 'Estado', key: 'estado', width: 15 },
+        { header: 'Fecha GPS', key: 'fecha', width: 15 },
+        { header: 'Hora GPS', key: 'hora', width: 15 },
+        { header: 'Ubicación', key: 'ubicacion', width: 40 },
+        { header: 'Tiempo Lugar', key: 'tiempo', width: 40 },
+        { header: 'Velocidad', key: 'velocidad', width: 15 },
+        { header: 'Dirección', key: 'direccion', width: 40 },
+        { header: 'Latitud', key: 'latitud', width: 15 },
+        { header: 'Longitud', key: 'longitud', width: 15 }
+    ];
+
+    for (const item of rawData) {
+        const fecha = new Date(item.registradoEn);
+        const lat = item.latitude;
+        const lon = item.longitude;
+        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+
+        const row = sheet.addRow({
+            vehiculo: item.serviceCode,
+            estado: item.vehicleStatus || '',
+            fecha: fecha.toLocaleDateString(),
+            hora: fecha.toLocaleTimeString(),
+            ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` },
+            velocidad: `${item.speed || 0} km/h`,
+            tiempo: formatearTiempoLugar(item.samePlaceMinutes || 0),
+            direccion: item.direction || '',
+            latitud: lat,
+            longitud: lon
+        });
+
+        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
+    }
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+
+    await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
+}
+
+
+
+
+async function generarYEnviarCSV(correo) {
+    if (!rawData || rawData.length === 0) {
+        mostrarToast("❌ No hay datos para exportar", "error");
+        return;
+    }
+
+    const encabezados = [
+        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
+        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+    ];
+
+    const filas = rawData.map(item => {
+        const fecha = new Date(item.registradoEn);
+        const direccion = item.address || `Ubicación ${item.latitude}, ${item.longitude}`;
+        return [
+            `"${item.serviceCode}"`,
+            `"${item.vehicleStatus || ''}"`,
+            `"${fecha.toLocaleDateString()}"`,
+            `"${fecha.toLocaleTimeString()}"`,
+            `"${direccion}"`,
+            `"${formatearTiempoLugar(item.samePlaceMinutes || 0)}"`,
+            `"${item.speed || 0} km/h"`,
+            `"${item.direction || ''}"`,
+            `"${item.latitude}"`,
+            `"${item.longitude}"`
+        ].join(",");
+    });
+
+    const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
+
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const mimeType = blob.type;
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
+
+    console.log("CSV generado:", blob);
+    await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
+}
+
+
+
+
+
+
+
+
+
+
+async function generarYEnviarPDF(correo) {
+    if (!rawData || rawData.length === 0) {
+        mostrarToast("❌ No hay datos para exportar", "error");
+        return;
+    }
+
+    const encabezados = [
+        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
+        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+    ];
+
+    const cuerpo = rawData.map(item => {
+        const fecha = new Date(item.registradoEn);
+        const lat = item.latitude;
+        const lon = item.longitude;
+        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const url = `https://www.google.com/maps?q=${lat},${lon}`;
+        return [
+            item.serviceCode,
+            item.vehicleStatus || '',
+            fecha.toLocaleDateString(),
+            fecha.toLocaleTimeString(),
+            { text: direccion, link: url, color: 'blue', decoration: 'underline' },
+            formatearTiempoLugar(item.samePlaceMinutes || 0),
+            `${item.speed || 0} km/h`,
+            item.direction,
+            lat,
+            lon
+        ];
+    });
+
+    const docDefinition = {
+        content: [
+            { text: 'Informe de Recorrido', style: 'header' },
+            {
+                style: 'tableExample',
+                table: {
+                    headerRows: 1,
+                    body: [encabezados, ...cuerpo]
+                },
+                layout: 'lightHorizontalLines'
+            }
+        ],
+        styles: {
+            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
+            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+        }
+    };
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
+
+    pdfMake.createPdf(docDefinition).getBlob(async function (blob) {
+        if (!blob || blob.size === 0) {
+            mostrarToast("❌ Error al generar PDF", "error");
+            return;
+        }
+        await subirYEnviarArchivo(blob, nombreArchivo, 'application/pdf', correo);
+    });
+}
+
