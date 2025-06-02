@@ -389,7 +389,6 @@ async function descargarLocal() {
 async function enviarPorCorreo() {
     const correo = document.getElementById("correoUsuario").value.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!emailRegex.test(correo)) {
         mostrarToast("❌ Correo inválido. Intenta de nuevo.", "error");
         return;
@@ -398,26 +397,46 @@ async function enviarPorCorreo() {
     cerrarModal();
     mostrarToast("📧 Enviando informe al correo...", "success");
 
-    try {
-        const response = await fetch(`${baseUrl}/api/informes/enviar-correo`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                correo: correo,
-                tipoArchivo: tipoArchivoPendiente,
-                serviceCode: currentParams.serviceCode,
-                startDate: currentParams.start,
-                endDate: currentParams.end
-            })
-        });
+    let blob, nombreArchivo, mimeType;
 
-        if (!response.ok) throw new Error("Error del servidor");
-        mostrarToast("✅ Informe enviado exitosamente.", "success");
-    } catch (error) {
-        console.error(error);
-        mostrarToast("❌ No se pudo enviar el informe.", "error");
+    const placa = currentParams.serviceCode || "vehiculo";
+    const nombreBase = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}`;
+
+    if (tipoArchivoPendiente === "excel") {
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Recorrido');
+        // Configura columnas y datos igual que en exportarExcel()
+
+        // ... aquí va tu lógica actual de llenado del Excel ...
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        mimeType = blob.type;
+        nombreArchivo = `${nombreBase}.xlsx`;
+
+    } else if (tipoArchivoPendiente === "csv") {
+        const encabezado = "Vehículo,Estado,Fecha GPS,Hora GPS,Ubicación,Tiempo Lugar,Velocidad,Dirección,Latitud,Longitud";
+        const filas = rawData.map(/* como ya lo tienes */);
+        const contenido = [encabezado, ...filas].join("\n");
+        blob = new Blob([contenido], { type: "text/csv" });
+        mimeType = blob.type;
+        nombreArchivo = `${nombreBase}.csv`;
+
+    } else if (tipoArchivoPendiente === "pdf") {
+        const doc = { /* igual que en exportarPDFDesdeRawData() */ };
+        pdfMake.createPdf(doc).getBlob(async (pdfBlob) => {
+            await subirYEnviarArchivo(pdfBlob, `${nombreBase}.pdf`, "application/pdf", correo);
+        });
+        return;
     }
+
+
+
+
+    // Para Excel y CSV
+    await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
 }
+
 
 
 function exportarCSVDesdeRawData() {
@@ -502,4 +521,25 @@ function exportarPDFDesdeRawData() {
     const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
 
     pdfMake.createPdf(docDefinition).download(nombreArchivo);
+}
+
+
+
+async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
+    const formData = new FormData();
+    formData.append("archivo", blob, nombreArchivo);
+    formData.append("correo", correo);
+
+    try {
+        const response = await fetch(`${baseUrl}/api/informes/enviar-archivo`, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) throw new Error("Error al enviar");
+        mostrarToast("✅ Informe enviado por correo", "success");
+    } catch (error) {
+        console.error(error);
+        mostrarToast("❌ No se pudo enviar el informe", "error");
+    }
 }
