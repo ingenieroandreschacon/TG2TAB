@@ -102,8 +102,14 @@ async function fetchRecorrido() {
                         className: 'btn-ver-mapa-dt',
                         action: function () {
                             sessionStorage.setItem("recorridoPuntos", JSON.stringify(rawData));
+                            sessionStorage.setItem("recorridoFiltros", JSON.stringify({
+                                serviceCode: document.getElementById("serviceCode").value,
+                                startDate: document.getElementById("startDate").value,
+                                endDate: document.getElementById("endDate").value
+                            }));
                             window.open("mapa_recorrido.html", "_blank");
                         }
+
                     },
                     {
                         extend: 'collection',
@@ -261,22 +267,40 @@ function setFechaHoy(idInput) {
     validarFechasYControlarBoton();
 }
 
+
+
 // Inicializador
-document.addEventListener("DOMContentLoaded", () => {
-    cargarPlacas();
+document.addEventListener("DOMContentLoaded", async function () {
+    await cargarPlacas();
+
+    const filtros = JSON.parse(sessionStorage.getItem("recorridoFiltros"));
+    if (filtros) {
+        document.getElementById("serviceCode").value = filtros.serviceCode;
+        document.getElementById("startDate").value = filtros.startDate;
+        document.getElementById("endDate").value = filtros.endDate;
+
+        currentParams = {
+            serviceCode: filtros.serviceCode,
+            start: formatearFecha(filtros.startDate),
+            end: formatearFecha(filtros.endDate)
+        };
+
+        fetchRecorrido();
+    }
+
     if (typeof createBreadcrumb === 'function') createBreadcrumb();
 
     const hoy = new Date(Date.now() - (new Date().getTimezoneOffset() * 60000)).toISOString().split("T")[0];
-
     document.getElementById("startDate").setAttribute("max", hoy);
     document.getElementById("endDate").setAttribute("max", hoy);
 
     document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
     document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
-
-
-
 });
+
+
+
+
 
 function formatearTiempoLugar(minutosRaw) {
     const minutos = Math.floor(minutosRaw); // Redondea hacia abajo, puedes usar Math.round si prefieres
@@ -291,3 +315,5 @@ function formatearTiempoLugar(minutosRaw) {
     if (mins > 0 || resultado === "") resultado += `${mins} minuto${mins !== 1 ? 's' : ''}`;
     return resultado.trim();
 }
+
+
