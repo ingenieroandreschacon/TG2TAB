@@ -7,6 +7,8 @@ const baseUrl = location.hostname === "localhost" || location.hostname === "127.
 let dataTable = null;
 let rawData = [];
 let currentParams = {};
+let tipoArchivoPendiente = null; // excel, csv, pdf
+
 
 // Carga las placas disponibles en el selector
 async function cargarPlacas() {
@@ -101,6 +103,15 @@ async function fetchRecorrido() {
                         text: '<i class="fas fa-map-marked-alt"></i> Ver Mapa',
                         className: 'btn-ver-mapa-dt',
                         action: function () {
+                            const start = new Date(document.getElementById("startDate").value);
+                            const end = new Date(document.getElementById("endDate").value);
+                            const dias = Math.floor((end - start) / (1000 * 60 * 60 * 24));
+
+                            if (dias > 5) {
+                                mostrarToast("❌ El rango de fechas es muy largo para mostrar en el mapa (máximo 5 días).", "error");
+                                return;
+                            }
+
                             sessionStorage.setItem("recorridoPuntos", JSON.stringify(rawData));
                             sessionStorage.setItem("recorridoFiltros", JSON.stringify({
                                 serviceCode: document.getElementById("serviceCode").value,
@@ -110,6 +121,7 @@ async function fetchRecorrido() {
                             window.open("mapa_recorrido.html", "_blank");
                         }
 
+
                     },
                     {
                         extend: 'collection',
@@ -118,18 +130,30 @@ async function fetchRecorrido() {
                         buttons: [
                             {
                                 text: '📄 Exportar a Excel',
-                                action: function (e, dt, node, config) {
+                                action: async function (e, dt, node, config) {
+                                    const dias = calcularRangoDias();
+                                    if (dias > 5) {
+                                        mostrarModalCorreoConOpcion('excel');
+                                        return;
+                                    }
+
                                     mostrarSpinner("Exportando a Excel...");
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.excelHtml5.action.call(this, e, dt, node, config);
                                         ocultarSpinner();
-                                        mostrarToast("✅ Exportación a Excel completada", "success")
-                                    }, 1000); // opcional: retardo para UX
+                                        mostrarToast("✅ Exportación a Excel completada", "success");
+                                    }, 1000);
                                 }
                             },
                             {
                                 text: '📄 Exportar a CSV',
-                                action: function (e, dt, node, config) {
+                                action: async function (e, dt, node, config) {
+                                    const dias = calcularRangoDias();
+                                    if (dias > 5) {
+                                        mostrarModalCorreoConOpcion('csv');
+                                        return;
+                                    }
+
                                     mostrarSpinner("Exportando a CSV...");
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.csvHtml5.action.call(this, e, dt, node, config);
@@ -140,7 +164,13 @@ async function fetchRecorrido() {
                             },
                             {
                                 text: '📄 Exportar a PDF',
-                                action: function (e, dt, node, config) {
+                                action: async function (e, dt, node, config) {
+                                    const dias = calcularRangoDias();
+                                    if (dias > 5) {
+                                        mostrarModalCorreoConOpcion('pdf');
+                                        return;
+                                    }
+
                                     mostrarSpinner("Exportando a PDF...");
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.pdfHtml5.action.call(this, e, dt, node, config);
@@ -317,3 +347,159 @@ function formatearTiempoLugar(minutosRaw) {
 }
 
 
+function calcularRangoDias() {
+    const start = new Date(document.getElementById("startDate").value);
+    const end = new Date(document.getElementById("endDate").value);
+    return Math.floor((end - start) / (1000 * 60 * 60 * 24));
+}
+
+
+
+
+
+
+function mostrarModalCorreoConOpcion(tipo) {
+    tipoArchivoPendiente = tipo;
+    const modal = document.getElementById("modalCorreo");
+    if (modal) modal.style.display = "flex";
+}
+
+function cerrarModal() {
+    const modal = document.getElementById("modalCorreo");
+    if (modal) modal.style.display = "none";
+}
+
+async function descargarLocal() {
+    cerrarModal();
+    mostrarToast("⏳ Generando informe. Esto puede tardar...", "success");
+
+    if (tipoArchivoPendiente === "excel") {
+        await exportarExcel();
+    } else if (tipoArchivoPendiente === "csv") {
+        exportarCSVDesdeRawData();
+    } else if (tipoArchivoPendiente === "pdf") {
+        exportarPDFDesdeRawData();
+    }
+
+    mostrarToast("✅ Informe generado correctamente.", "success");
+}
+
+
+
+async function enviarPorCorreo() {
+    const correo = document.getElementById("correoUsuario").value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(correo)) {
+        mostrarToast("❌ Correo inválido. Intenta de nuevo.", "error");
+        return;
+    }
+
+    cerrarModal();
+    mostrarToast("📧 Enviando informe al correo...", "success");
+
+    try {
+        const response = await fetch(`${baseUrl}/api/informes/enviar-correo`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                correo: correo,
+                tipoArchivo: tipoArchivoPendiente,
+                serviceCode: currentParams.serviceCode,
+                startDate: currentParams.start,
+                endDate: currentParams.end
+            })
+        });
+
+        if (!response.ok) throw new Error("Error del servidor");
+        mostrarToast("✅ Informe enviado exitosamente.", "success");
+    } catch (error) {
+        console.error(error);
+        mostrarToast("❌ No se pudo enviar el informe.", "error");
+    }
+}
+
+
+function exportarCSVDesdeRawData() {
+    const encabezados = [
+        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
+        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+    ];
+
+    const filas = rawData.map(item => {
+        const fecha = new Date(item.registradoEn);
+        const direccion = item.address || `Ubicación ${item.latitude}, ${item.longitude}`;
+        return [
+            `"${item.serviceCode}"`,
+            `"${item.vehicleStatus || ''}"`,
+            `"${fecha.toLocaleDateString()}"`,
+            `"${fecha.toLocaleTimeString()}"`,
+            `"${direccion}"`,
+            `"${formatearTiempoLugar(item.samePlaceMinutes || 0)}"`,
+            `"${item.speed || 0} km/h"`,
+            `"${item.direction}"`,
+            `"${item.latitude}"`,
+            `"${item.longitude}"`
+        ].join(",");
+    });
+
+    const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
+
+    saveAs(blob, nombreArchivo);
+}
+
+
+function exportarPDFDesdeRawData() {
+    const encabezados = [
+        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
+        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+    ];
+
+    const cuerpo = rawData.map(item => {
+        const fecha = new Date(item.registradoEn);
+        const lat = item.latitude;
+        const lon = item.longitude;
+        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const url = `https://www.google.com/maps?q=${lat},${lon}`;
+
+        return [
+            item.serviceCode,
+            item.vehicleStatus || '',
+            fecha.toLocaleDateString(),
+            fecha.toLocaleTimeString(),
+            { text: direccion, link: url, color: 'blue', decoration: 'underline' },
+            formatearTiempoLugar(item.samePlaceMinutes || 0),
+            `${item.speed || 0} km/h`,
+            item.direction,
+            lat,
+            lon
+        ];
+    });
+
+    const docDefinition = {
+        content: [
+            { text: 'Informe de Recorrido', style: 'header' },
+            {
+                style: 'tableExample',
+                table: {
+                    headerRows: 1,
+                    body: [encabezados, ...cuerpo]
+                },
+                layout: 'lightHorizontalLines'
+            }
+        ],
+        styles: {
+            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
+            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+        }
+    };
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
+
+    pdfMake.createPdf(docDefinition).download(nombreArchivo);
+}
