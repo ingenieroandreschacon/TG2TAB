@@ -851,14 +851,30 @@ async function enviarExcelCorreoBackend() {
 
     mostrarToast("📧 Enviando informe al correo...", "success");
 
+    // Arma los parámetros
+    const params = new URLSearchParams({
+        correo,
+        formato: "excel",
+        startDate: currentParams.start,
+        endDate: currentParams.end
+    });
+
+    if (currentParams.serviceCode && currentParams.serviceCode.toLowerCase() !== "todos") {
+        params.append("serviceCode", currentParams.serviceCode);
+    }
+
+    console.log("📤 Enviando al backend:", {
+        correo,
+        formato: "excel",
+        startDate: currentParams.start,
+        endDate: currentParams.end,
+        serviceCode: currentParams.serviceCode
+    });
+
+    console.log("🌐 URL final enviada:", `/api/informes/generar-y-enviar?${params.toString()}`);
+
     try {
-        const response = await fetch(`/api/informes/generar-y-enviar?` + new URLSearchParams({
-            correo,
-            formato: "excel",
-            startDate: currentParams.start,
-            endDate: currentParams.end,
-            serviceCode: currentParams.serviceCode
-        }), {
+        const response = await fetch(`/api/informes/generar-y-enviar?${params.toString()}`, {
             method: "POST"
         });
 
@@ -870,8 +886,8 @@ async function enviarExcelCorreoBackend() {
             mostrarToast("❌ Error al enviar el informe: " + error, "error");
         }
     } catch (e) {
-        mostrarToast("❌ Error de red o del servidor.", "error");
         console.error(e);
+        mostrarToast("❌ Error de red o del servidor.", "error");
     }
 }
 

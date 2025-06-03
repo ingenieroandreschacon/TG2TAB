@@ -18,7 +18,9 @@ public class InformeCorreoControllerBack {
             @RequestParam String formato,
             @RequestParam String startDate,
             @RequestParam String endDate,
-            @RequestParam String serviceCode) {
+            @RequestParam(required = false) String serviceCode
+
+    ) {
 
         try {
             informeCorreoService.generarYEnviar(correo, formato, startDate, endDate, serviceCode);

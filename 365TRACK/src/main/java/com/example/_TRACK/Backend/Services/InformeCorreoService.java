@@ -5,11 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.time.Instant;
-import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -34,19 +31,31 @@ public class InformeCorreoService {
         Instant startInstant = startLocalDate.atStartOfDay(zonaColombia).toInstant();
         Instant endInstant = endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia).toInstant();
 
-        List<LocationData> datos = locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
-// 👇 Verifica cuántos registros estás exportando
-        System.out.println("Registros recibidos para exportar: " + datos.size());
+        // ✅ Obtener datos dependiendo de si es "todos"
+        List<LocationData> datos;
+        if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
+            datos = locationService.getLocationDataByDateRange(startInstant, endInstant);
+        } else {
+            datos = locationService.getLocationDataByServiceCodeAndDateRange(serviceCode, startInstant, endInstant);
+        }
 
+        // 👇 Logs útiles para depuración
+        System.out.println("Registros recibidos para exportar: " + datos.size());
+        System.out.println("Placa: " + serviceCode);
         System.out.println("Inicio Bogotá: " + startLocalDate.atStartOfDay(zonaColombia));
         System.out.println("Inicio UTC: " + startInstant);
         System.out.println("Fin Bogotá: " + endLocalDate.atTime(LocalTime.MAX).atZone(zonaColombia));
         System.out.println("Fin UTC: " + endInstant);
 
+        if (datos.isEmpty()) {
+            throw new RuntimeException("No se encontraron datos para el rango seleccionado.");
+        }
 
+        // ✅ Generar Excel
         File archivo = generadorExcelService.generar(datos);
         String nombre = "Informe_Recorrido.xlsx";
 
+        // ✅ Enviar por correo
         envioCorreoBackendService.enviarConAdjunto(
                 correo,
                 "Informe solicitado",
@@ -55,6 +64,7 @@ public class InformeCorreoService {
                 nombre
         );
 
+        // ❌ (opcional) Elimina el archivo temporal si no necesitas conservarlo
         archivo.delete();
     }
 }
