@@ -42,22 +42,30 @@ async function fetchRecorrido() {
     const endDate = document.getElementById("endDate").value;
 
 
-
-    if (!startDate || !endDate) return mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
+    if (!startDate || !endDate) {
+        return mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
+    }
 
     const hoy = new Date();
-    if (new Date(startDate) > hoy || new Date(endDate) > hoy) {
+    const inicio = new Date(startDate);
+    const fin = new Date(endDate);
+
+    if (inicio > hoy || fin > hoy) {
         return mostrarToast("❌ No se permiten fechas futuras.", "error");
     }
 
-    if (new Date(startDate) > new Date(endDate)) {
+    if (inicio > fin) {
         return mostrarToast("❌ La fecha de inicio no puede ser posterior a la fecha de fin.", "error");
     }
 
-    const dias = Math.floor((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
     if (dias >= 30 || serviceCode.toLowerCase() === "todos") {
-        tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', o dejar que el usuario elija más adelante
+        if (dias >= 30 && serviceCode.toLowerCase() === "todos") {
+            mostrarToast("⚠️ Has seleccionado 'todos los vehículos' con un rango superior a 30 días. Este informe podría exceder 1.000.000 de registros. Por favor, acorta el rango de fechas o solicita el informe por correo.", "warning");
+        }
+
+        tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', etc.
         currentParams = {
             serviceCode,
             start: formatearFecha(startDate),
