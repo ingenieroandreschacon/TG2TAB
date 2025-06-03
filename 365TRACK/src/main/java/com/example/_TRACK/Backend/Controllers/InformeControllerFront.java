@@ -7,12 +7,10 @@ import com.example._TRACK.Backend.Services.sendEmailService;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/informes")
-public class InformeController {
+public class InformeControllerFront {
 
     @Autowired
     private sendEmailService sendEmailService;

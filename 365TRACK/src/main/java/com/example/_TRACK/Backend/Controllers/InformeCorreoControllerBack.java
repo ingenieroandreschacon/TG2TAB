@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/informes")
-public class InformeCorreoController {
+public class InformeCorreoControllerBack {
 
     @Autowired
     private InformeCorreoService informeCorreoService;

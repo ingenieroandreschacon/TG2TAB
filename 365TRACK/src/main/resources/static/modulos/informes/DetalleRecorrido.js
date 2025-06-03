@@ -793,3 +793,92 @@ function calcularRangoDias() {
     const end = new Date(document.getElementById("endDate").value);
     return Math.floor((end - start) / (1000 * 60 * 60 * 24));
 }
+
+
+
+
+
+
+
+
+
+
+function mostrarModalSoloExcel() {
+    const inputInicio = document.getElementById("startDate");
+    const inputFin = document.getElementById("endDate");
+    const selectPlaca = document.getElementById("serviceCode");
+
+    if (!inputInicio || !inputFin || !selectPlaca) {
+        mostrarToast("❌ Error interno: campos no encontrados en el DOM.", "error");
+        return;
+    }
+
+    const fechaInicio = inputInicio.value;
+    const fechaFin = inputFin.value;
+    const placa = selectPlaca.value;
+
+    if (!fechaInicio || !fechaFin) {
+        mostrarToast("⚠️ Por favor, selecciona un rango de fechas.", "error");
+        return;
+    }
+
+    if (!placa || placa === "") {
+        mostrarToast("⚠️ Por favor, selecciona una placa.", "error");
+        return;
+    }
+
+    currentParams = {
+        serviceCode: placa,
+        start: formatearFecha(fechaInicio),
+        end: formatearFecha(fechaFin)
+    };
+
+    document.getElementById("modalSoloExcel").style.display = "flex";
+}
+
+
+
+
+
+
+async function enviarExcelCorreoBackend() {
+    const correo = document.getElementById("correoSoloExcel").value.trim();
+
+    if (!correo || !correo.includes("@")) {
+        mostrarToast("❌ Por favor, ingresa un correo electrónico válido.", "error");
+        return;
+    }
+
+    mostrarToast("📧 Enviando informe al correo...", "success");
+
+    try {
+        const response = await fetch(`/api/informes/generar-y-enviar?` + new URLSearchParams({
+            correo,
+            formato: "excel",
+            startDate: currentParams.start,
+            endDate: currentParams.end,
+            serviceCode: currentParams.serviceCode
+        }), {
+            method: "POST"
+        });
+
+        if (response.ok) {
+            mostrarToast("✅ El informe fue enviado al correo indicado.", "success");
+            cerrarModalSoloExcel();
+        } else {
+            const error = await response.text();
+            mostrarToast("❌ Error al enviar el informe: " + error, "error");
+        }
+    } catch (e) {
+        mostrarToast("❌ Error de red o del servidor.", "error");
+        console.error(e);
+    }
+}
+
+
+
+
+function cerrarModalSoloExcel() {
+    const modal = document.getElementById("modalSoloExcel");
+    if (modal) modal.style.display = "none";
+}
