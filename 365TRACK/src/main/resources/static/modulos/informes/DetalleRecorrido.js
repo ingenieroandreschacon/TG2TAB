@@ -849,6 +849,11 @@ async function enviarExcelCorreoBackend() {
         return;
     }
 
+// ✅ Cierra el modal primero para evitar congelamiento visual
+    cerrarModalSoloExcel();
+
+
+
     mostrarToast("📧 Enviando informe al correo...", "success");
 
     // Arma los parámetros
@@ -880,7 +885,7 @@ async function enviarExcelCorreoBackend() {
 
         if (response.ok) {
             mostrarToast("✅ El informe fue enviado al correo indicado.", "success");
-            cerrarModalSoloExcel();
+
         } else {
             const error = await response.text();
             mostrarToast("❌ Error al enviar el informe: " + error, "error");
