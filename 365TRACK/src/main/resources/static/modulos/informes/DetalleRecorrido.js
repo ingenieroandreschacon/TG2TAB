@@ -909,4 +909,5 @@ async function enviarExcelCorreoBackend() {
 function cerrarModalSoloExcel() {
     const modal = document.getElementById("modalSoloExcel");
     if (modal) modal.style.display = "none";
+
 }
