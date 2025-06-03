@@ -96,6 +96,17 @@ public class LocationController {
             }
 
 
+            // ⚠️ Validación adicional: TODOS + más de 45 días
+            long dias = Duration.between(startInstant, endInstant).toDays();
+            if ((serviceCode == null || serviceCode.equalsIgnoreCase("todos")) && dias > 45) {
+                return ResponseEntity
+                        .status(413) // Payload Too Large
+                        .body(Map.of("error", "Informe demasiado grande. El rango supera los 45 días y podría exceder 1.000.000 de registros."));
+            }
+
+
+
+
             List<LocationData> data;
             if (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) {
                 data = locationService.getLocationDataByDateRange(startInstant, endInstant);

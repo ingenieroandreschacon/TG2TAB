@@ -27,8 +27,8 @@ public class InformeControllerFront {
 
             sendEmailService.enviarConAdjunto(
                     correo,
-                    "Informe solicitado",
-                    "Adjunto encontrarás el informe.",
+                    "Informe solicitado a 365TrackLog",
+                    "Adjunto encontrarás el informe gracias por tu confianza.",
                     contenido,
                     nombre,
                     tipo

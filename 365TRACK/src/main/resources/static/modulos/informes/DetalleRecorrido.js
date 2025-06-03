@@ -1,5 +1,5 @@
-
 // archivo: DetalleRecorrido.js
+
 const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
     ? "http://localhost:8080"
     : "http://186.147.35.72:8080";
@@ -41,6 +41,8 @@ async function fetchRecorrido() {
     const startDate = document.getElementById("startDate").value;
     const endDate = document.getElementById("endDate").value;
 
+
+
     if (!startDate || !endDate) return mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
 
     const hoy = new Date();
@@ -48,9 +50,13 @@ async function fetchRecorrido() {
         return mostrarToast("❌ No se permiten fechas futuras.", "error");
     }
 
+    if (new Date(startDate) > new Date(endDate)) {
+        return mostrarToast("❌ La fecha de inicio no puede ser posterior a la fecha de fin.", "error");
+    }
+
     const dias = Math.floor((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
 
-    if (dias >= 31 || serviceCode.toLowerCase() === "todos") {
+    if (dias >= 30 || serviceCode.toLowerCase() === "todos") {
         tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', o dejar que el usuario elija más adelante
         currentParams = {
             serviceCode,
@@ -61,9 +67,6 @@ async function fetchRecorrido() {
         ocultarSpinner();
         return;
     }
-
-
-
 
 
     limpiarTabla();

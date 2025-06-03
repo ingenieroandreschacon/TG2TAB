@@ -53,13 +53,20 @@ public class InformeCorreoService {
 
         // ✅ Generar Excel
         File archivo = generadorExcelService.generar(datos);
-        String nombre = "Informe_Recorrido.xlsx";
+        DateTimeFormatter nombreFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        String placa = (serviceCode == null || serviceCode.equalsIgnoreCase("todos")) ? "todos" : serviceCode;
+
+        String nombre = String.format("BACK_Recorrido_%s_%s_a_%s.xlsx",
+                placa,
+                startLocalDate.format(nombreFormatter),
+                endLocalDate.format(nombreFormatter));
+
 
         // ✅ Enviar por correo
         envioCorreoBackendService.enviarConAdjunto(
                 correo,
-                "Informe solicitado",
-                "Adjunto encontrarás el informe.",
+                "Informe solicitado Detallado a 365TrackLog ",
+                "Adjunto encontrarás el informe ,gracias por tu confianza.",
                 archivo,
                 nombre
         );
