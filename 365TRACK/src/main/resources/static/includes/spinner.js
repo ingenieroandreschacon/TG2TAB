@@ -1,6 +1,6 @@
 // includes/spinner.js
 
-function mostrarSpinner(mensaje = "Procesando...") {
+function mostrarSpinner(mensaje = "Procesando solo tardara unos minutos...") {
     const overlay = document.getElementById("spinner-overlay");
     const msg = document.getElementById("spinner-message");
 

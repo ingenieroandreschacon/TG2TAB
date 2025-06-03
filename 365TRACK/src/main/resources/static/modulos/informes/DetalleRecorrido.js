@@ -50,14 +50,14 @@ async function fetchRecorrido() {
 
     const dias = Math.floor((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
 
-    if (dias >= 31) {
+    if (dias >= 31 || serviceCode.toLowerCase() === "todos") {
         tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', o dejar que el usuario elija más adelante
         currentParams = {
             serviceCode,
             start: formatearFecha(startDate),
             end: formatearFecha(endDate)
         };
-        mostrarModalInformeGrande(tipoArchivoPendiente);
+        mostrarModalInformeGrande(dias, serviceCode);
         ocultarSpinner();
         return;
     }
@@ -736,10 +736,17 @@ async function generarYEnviarPDF(correo) {
 
 
 
-function mostrarModalInformeGrande(tipo) {
-    tipoArchivoPendiente = tipo;
+function mostrarModalInformeGrande(dias, serviceCode) {
+    const mensaje = (dias >= 31 && serviceCode.toLowerCase() === "todos")
+        ? "El rango de fechas supera 30 días y seleccionaste todos los vehículos. El informe puede ser muy grande, así que será generado y enviado a tu correo."
+        : dias >= 31
+            ? "El rango de fechas seleccionado supera 30 días. El informe será generado y enviado a tu correo."
+            : "Seleccionaste todos los vehículos. El informe puede ser muy grande y será enviado por correo.";
+
+    document.getElementById("mensajeModalGrande").textContent = mensaje;
     document.getElementById("modalInformeGrande").style.display = "flex";
 }
+
 
 
 

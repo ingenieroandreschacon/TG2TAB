@@ -188,9 +188,16 @@
 
     <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
         <h3 style="margin-bottom: 10px;">Informe muy grande</h3>
-        <p style="font-size: 14px; margin-bottom: 20px;">El rango de fechas seleccionado supera 30 días. El informe será generado y enviado a tu correo.</p>
+        <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
+            <h3 style="margin-bottom: 10px;">Informe muy grande</h3>
 
-        <div style="margin-bottom: 15px; text-align: left;">
+            <p id="mensajeModalGrande" style="font-size: 14px; margin-bottom: 20px;">
+                <!-- Aquí se inyectará el texto desde JS -->
+            </p>
+
+
+
+            <div style="margin-bottom: 15px; text-align: left;">
             <label for="correoGrande" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
             <input type="email" id="correoGrande" placeholder="tucorreo@ejemplo.com"
                    style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
