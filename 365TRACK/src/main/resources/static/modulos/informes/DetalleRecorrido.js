@@ -1,8 +1,10 @@
 // archivo: DetalleRecorrido.js
 
-const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
-    ? "http://localhost:8080"
-    : "http://186.147.35.72:8080";
+const baseUrl =
+    location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "";
+
 
 let dataTable = null;
 let rawData = [];

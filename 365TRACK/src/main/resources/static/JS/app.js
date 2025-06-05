@@ -5,10 +5,11 @@ let markers = [];
 let activeInfoWindow = null;
 let markerCluster;
 
-// Base URL del backend, se adapta según si estás en localhost o en producción
-const baseUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
-    ? "http://localhost:8080"
-    : "http://186.147.35.72:8080";
+const baseUrl =
+    location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://localhost:8080"
+        : "";
+
 
 // Función principal para inicializar el mapa
 export function initMap() {
