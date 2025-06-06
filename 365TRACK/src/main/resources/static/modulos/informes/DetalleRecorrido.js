@@ -62,10 +62,15 @@ async function fetchRecorrido() {
 
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
+
+    if (dias >=7 && serviceCode.toLowerCase() === "todos") {
+        mostrarToast("⚠️ Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor, acorta el rango de fechas para enviar informe por correo.", "warning");
+        return;
+    }
+
+
     if (dias >= 30 || serviceCode.toLowerCase() === "todos") {
-        if (dias >= 30 && serviceCode.toLowerCase() === "todos") {
-            mostrarToast("⚠️ Has seleccionado 'todos los vehículos' con un rango superior a 30 días. Este informe podría exceder 1.000.000 de registros. Por favor, acorta el rango de fechas o solicita el informe por correo.", "warning");
-        }
+
 
         tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', etc.
         currentParams = {
@@ -357,6 +362,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
     document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
+
+    document.getElementById("startDate").addEventListener("change", limpiarTabla);
+    document.getElementById("endDate").addEventListener("change", limpiarTabla);
+
 });
 
 
