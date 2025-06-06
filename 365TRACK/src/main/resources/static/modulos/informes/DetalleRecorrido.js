@@ -45,7 +45,7 @@ async function fetchRecorrido() {
 
 
     if (!startDate || !endDate) {
-        return mostrarToast("⚠️ Debe seleccionar un rango de fechas.", "error");
+        return mostrarToast("Debe seleccionar un rango de fechas.", "error");
     }
 
     const hoy = new Date();
@@ -53,18 +53,18 @@ async function fetchRecorrido() {
     const fin = new Date(endDate);
 
     if (inicio > hoy || fin > hoy) {
-        return mostrarToast("❌ No se permiten fechas futuras.", "error");
+        return mostrarToast("No se permiten fechas futuras.", "error");
     }
 
     if (inicio > fin) {
-        return mostrarToast("❌ La fecha de inicio no puede ser posterior a la fecha de fin.", "error");
+        return mostrarToast("La fecha de inicio no puede ser posterior a la fecha de fin.", "error");
     }
 
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
 
     if (dias >=7 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("⚠️ Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor, acorta el rango de fechas para enviar informe por correo.", "warning");
+        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning",4000 ,["btnGenerarInforme", "btnExportarExcel"]);
         return;
     }
 
@@ -102,7 +102,7 @@ async function fetchRecorrido() {
         const response = await fetch(url);
         if (!response.ok) {
             const errorData = await response.json();
-            return mostrarToast("❌ " + (errorData.error || "Error desconocido del servidor."), "error");
+            return mostrarToast("" + (errorData.error || "Error desconocido del servidor."), "error");
         }
 
         const data = await response.json();
@@ -144,7 +144,7 @@ async function fetchRecorrido() {
                             const dias = Math.floor((end - start) / (1000 * 60 * 60 * 24));
 
                             if (dias > 5) {
-                                mostrarToast("❌ El rango de fechas es muy largo para mostrar en el mapa (máximo 5 días).", "error");
+                                mostrarToast("El rango de fechas es muy largo para mostrar en el mapa (máximo 5 días).", "error");
                                 return;
                             }
 
@@ -177,7 +177,7 @@ async function fetchRecorrido() {
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.excelHtml5.action.call(this, e, dt, node, config);
                                         ocultarSpinner();
-                                        mostrarToast("✅ Exportación a Excel completada", "success");
+                                        mostrarToast("Exportación a Excel completada", "success");
                                     }, 1000);
                                 }
                             },
@@ -194,7 +194,7 @@ async function fetchRecorrido() {
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.csvHtml5.action.call(this, e, dt, node, config);
                                         ocultarSpinner();
-                                        mostrarToast("✅ Exportación a CSV completada", "success");
+                                        mostrarToast("Exportación a CSV completada", "success");
                                     }, 1000);
                                 }
                             },
@@ -211,7 +211,7 @@ async function fetchRecorrido() {
                                     setTimeout(() => {
                                         $.fn.dataTable.ext.buttons.pdfHtml5.action.call(this, e, dt, node, config);
                                         ocultarSpinner();
-                                        mostrarToast("✅ Exportación a PDF completada", "success");
+                                        mostrarToast("Exportación a PDF completada", "success");
                                     }, 1000);
                                 }
                             }
@@ -225,9 +225,9 @@ async function fetchRecorrido() {
             });
         }, 10);
 
-        mostrarToast("✅ Informe generado correctamente.", "success");
+        mostrarToast("Informe generado correctamente.", "success");
     } catch (err) {
-        mostrarToast("❌ Error al conectar con el servidor", "error");
+        mostrarToast("Error al conectar con el servidor", "error");
         console.error(err);
     } finally {
         ocultarSpinner();
@@ -285,27 +285,58 @@ async function exportarExcel() {
     saveAs(new Blob([buffer]), nombreArchivo);
 }
 
-// Toast visual para mensajes
-function mostrarToast(mensaje, tipo = "error") {
-    Toastify({
-        text: mensaje,
-        duration: 3000,
+function mostrarToast(mensaje, tipo = "info", duration = 4000, botonesABloquear = []) {
+    const botones = botonesABloquear
+        .map(id => document.getElementById(id))
+        .filter(btn => btn);
+
+    botones.forEach(btn => {
+        btn.disabled = true;
+        btn.style.pointerEvents = "none";
+        btn.style.opacity = "0.9";
+    });
+
+    const estilos = {
+        success:  { icono: "✅", background: "linear-gradient(to right, #d4edda, #c3e6cb)", color: "#155724" },
+        warning:  { icono: "⚠️", background: "linear-gradient(to right, #fff3cd, #ffeeba)", color: "#856404" },
+        error:    { icono: "❌", background: "linear-gradient(to right, #f8d7da, #f5c6cb)", color: "#721c24" },
+        info:     { icono: "ℹ️", background: "linear-gradient(to right, #d1ecf1, #bee5eb)", color: "#0c5460" },
+        security: { icono: "🔒", background: "linear-gradient(to right, #e2e3e5, #d6d8db)", color: "#343a40" }
+    };
+
+    const config = estilos[tipo] || estilos["info"];
+
+    const toast = Toastify({
+        text: `${config.icono} ${mensaje}`,
+        duration: duration,
         close: true,
         gravity: "top",
         position: "right",
         stopOnFocus: true,
         style: {
-            background: tipo === "error"
-                ? "linear-gradient(to right, #e74c3c, #c0392b)"
-                : "linear-gradient(to right, #2ecc71, #27ae60)",
-            color: "#fff",
+            background: config.background,
+            color: config.color,
             fontSize: "14px",
             borderRadius: "8px",
-            padding: "12px 16px",
+            padding: "12px 40px 12px 16px",
             boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
+        },
+        onClick: () => {
+            toast.hideToast(); // cierra al hacer clic en cualquier parte
+        },
+        callback: () => {
+            // se ejecuta al cerrarse (auto o manual)
+            botones.forEach(btn => {
+                btn.disabled = false;
+                btn.style.pointerEvents = "auto";
+                btn.style.opacity = "1";
+            });
         }
-    }).showToast();
+    });
+
+    toast.showToast();
 }
+
 
 // Valida fechas para evitar futuras y controla habilitación del botón
 function validarFechasYControlarBoton() {
@@ -320,7 +351,7 @@ function validarFechasYControlarBoton() {
     const fin = new Date(endDate).setHours(0, 0, 0, 0);
 
     boton.disabled = inicio > hoy || fin > hoy;
-    if (boton.disabled) mostrarToast("❌ No se permiten fechas futuras.", "error");
+    if (boton.disabled) mostrarToast("No se permiten fechas futuras.", "error");
 }
 
 // Asigna la fecha de hoy a un input
@@ -430,7 +461,7 @@ async function enviarPorCorreo() {
     const correo = document.getElementById("correoUsuario").value.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(correo)) {
-        mostrarToast("❌ Correo inválido. Intenta de nuevo.", "error");
+        mostrarToast("Correo inválido. Intenta de nuevo.", "error");
         return;
     }
 
@@ -577,17 +608,17 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
         });
 
         if (!response.ok) throw new Error("Error al enviar");
-        mostrarToast("✅ Informe enviado por correo", "success");
+        mostrarToast("Informe enviado por correo", "success");
     } catch (error) {
         console.error(error);
-        mostrarToast("❌ No se pudo enviar el informe", "error");
+        mostrarToast("No se pudo enviar el informe", "error");
     }
 }
 
 
 async function generarYEnviarExcel(correo) {
     if (!rawData || rawData.length === 0) {
-        mostrarToast("❌ No hay datos para exportar", "error");
+        mostrarToast("No hay datos para exportar", "error");
         return;
     }
 
@@ -645,7 +676,7 @@ async function generarYEnviarExcel(correo) {
 
 async function generarYEnviarCSV(correo) {
     if (!rawData || rawData.length === 0) {
-        mostrarToast("❌ No hay datos para exportar", "error");
+        mostrarToast("No hay datos para exportar", "error");
         return;
     }
 
@@ -694,7 +725,7 @@ async function generarYEnviarCSV(correo) {
 
 async function generarYEnviarPDF(correo) {
     if (!rawData || rawData.length === 0) {
-        mostrarToast("❌ No hay datos para exportar", "error");
+        mostrarToast("No hay datos para exportar", "error");
         return;
     }
 
@@ -746,7 +777,7 @@ async function generarYEnviarPDF(correo) {
 
     pdfMake.createPdf(docDefinition).getBlob(async function (blob) {
         if (!blob || blob.size === 0) {
-            mostrarToast("❌ Error al generar PDF", "error");
+            mostrarToast("Error al generar PDF", "error");
             return;
         }
         await subirYEnviarArchivo(blob, nombreArchivo, 'application/pdf', correo);
@@ -784,7 +815,7 @@ async function enviarInformeGrande() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(correo)) {
-        mostrarToast("❌ Correo inválido. Intenta de nuevo.", "error");
+        mostrarToast("Correo inválido. Intenta de nuevo.", "error");
         return;
     }
 
@@ -811,7 +842,7 @@ async function enviarInformeGrande() {
 
     } catch (error) {
         console.error(error);
-        mostrarToast("❌ No se pudo generar ni enviar el informe", "error");
+        mostrarToast("No se pudo generar ni enviar el informe", "error");
     }
 }
 
@@ -838,7 +869,7 @@ function mostrarModalSoloExcel() {
     const selectPlaca = document.getElementById("serviceCode");
 
     if (!inputInicio || !inputFin || !selectPlaca) {
-        mostrarToast("❌ Error interno: campos no encontrados en el DOM.", "error");
+        mostrarToast("Error interno: campos no encontrados en el DOM.", "error");
         return;
     }
 
@@ -847,12 +878,12 @@ function mostrarModalSoloExcel() {
     const placa = selectPlaca.value;
 
     if (!fechaInicio || !fechaFin) {
-        mostrarToast("⚠️ Por favor, selecciona un rango de fechas.", "error");
+        mostrarToast("Por favor, selecciona un rango de fechas.", "error");
         return;
     }
 
     if (!placa || placa === "") {
-        mostrarToast("⚠️ Por favor, selecciona una placa.", "error");
+        mostrarToast("Por favor, selecciona una placa.", "error");
         return;
     }
 
@@ -874,7 +905,7 @@ async function enviarExcelCorreoBackend() {
     const correo = document.getElementById("correoSoloExcel").value.trim();
 
     if (!correo || !correo.includes("@")) {
-        mostrarToast("❌ Por favor, ingresa un correo electrónico válido.", "error");
+        mostrarToast("Por favor, ingresa un correo electrónico válido.", "error");
         return;
     }
 
@@ -913,15 +944,15 @@ async function enviarExcelCorreoBackend() {
         });
 
         if (response.ok) {
-            mostrarToast("✅ El informe fue enviado al correo indicado.", "success");
+            mostrarToast("El informe fue enviado al correo indicado.", "success");
 
         } else {
             const error = await response.text();
-            mostrarToast("❌ Error al enviar el informe: " + error, "error");
+            mostrarToast("Error al enviar el informe: " + error, "error");
         }
     } catch (e) {
         console.error(e);
-        mostrarToast("❌ Error de red o del servidor.", "error");
+        mostrarToast("Error de red o del servidor.", "error");
     }
 }
 
