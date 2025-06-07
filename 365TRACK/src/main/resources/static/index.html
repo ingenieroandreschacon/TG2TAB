@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>365TrackLog</title>
     <link rel="stylesheet" href="/CSS/styles.css" />
-    <link rel="stylesheet" href="/includes/menu.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
 </head>
 <body>
 <div id="menu-container"></div>
@@ -47,12 +47,12 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        fetch('/includes/menu.html')
+        fetch('/includes/menu/menu.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
                 const script = document.createElement('script');
-                script.src = '/includes/menu.js';
+                script.src = '/includes/menu/menu.js';
                 script.onload = () => {
                     if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
                     if (typeof updateClock === 'function') updateClock();

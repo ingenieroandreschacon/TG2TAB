@@ -11,8 +11,8 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     <link rel="stylesheet" href="/CSS/styles.css" />
-    <link rel="stylesheet" href="/includes/spinner.css" />
-    <link rel="stylesheet" href="/includes/menu.css" />
+    <link rel="stylesheet" href="/includes/spinner/spinner/spinner.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
     <link rel="stylesheet" href="DetalleRecorrido.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
 
@@ -106,12 +106,12 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // Cargar menú
-        fetch('/includes/menu.html')
+        fetch('/includes/menu/menu.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
                 const script = document.createElement('script');
-                script.src = '/includes/menu.js';
+                script.src = '/includes/menu/menu.js';
                 script.onload = () => {
                     if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
                     if (typeof updateClock === 'function') updateClock();
@@ -120,12 +120,12 @@
             });
 
         // Cargar spinner
-        fetch('/includes/spinner.html')
+        fetch('/includes/spinner/spinner.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('spinner-container').innerHTML = html;
                 const script = document.createElement('script');
-                script.src = '/includes/spinner.js';
+                script.src = '/includes/spinner/spinner.js';
                 document.body.appendChild(script);
             });
     });

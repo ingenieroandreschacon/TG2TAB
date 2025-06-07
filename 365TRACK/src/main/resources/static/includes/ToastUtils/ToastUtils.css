@@ -1,0 +1,11 @@
+.toastify .toast-close {
+    opacity: 1 !important;
+    display: block !important;
+    font-weight: bold;
+    font-size: 16px;
+    color: #dc3545 !important; /* Rojo profesional */
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    cursor: pointer;
+}

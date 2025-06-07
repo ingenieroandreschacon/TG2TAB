@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CheckList</title>
   <link rel="stylesheet" href="/CSS/styles.css" />
-  <link rel="stylesheet" href="/includes/menu.css" />
+  <link rel="stylesheet" href="/includes/menu/menu.css" />
 
 
 
@@ -23,14 +23,14 @@
 <!-- Menú dinámico desde includes -->
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    fetch('/includes/menu.html')
+    fetch('/includes/menu/menu.html')
             .then(res => res.text())
             .then(html => {
               document.getElementById('menu-container').innerHTML = html;
 
               // Cargar el script del menú
               const script = document.createElement('script');
-              script.src = '/includes/menu.js';
+              script.src = '/includes/menu/menu.js';
               script.onload = function() {
                 // Inicializar el menú después de cargar
                 if (typeof setupHamburgerMenu === 'function') {

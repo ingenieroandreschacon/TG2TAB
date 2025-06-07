@@ -6,7 +6,7 @@
     <title>365TrackLog - Mapa Recorrido</title>
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/ICONS/menu.css" />
-    <link rel="stylesheet" href="/includes/menu.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
     <link rel="stylesheet" href="mapa_recorrido.css" />
     <style>
         .map-label {
@@ -50,12 +50,12 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        fetch('/includes/menu.html')
+        fetch('/includes/menu/menu.html')
             .then(res => res.text())
             .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
                 const script = document.createElement('script');
-                script.src = '/includes/menu.js';
+                script.src = '/includes/menu/menu.js';
                 script.onload = () => {
                     if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
                     if (typeof updateClock === 'function') updateClock();
