@@ -170,12 +170,9 @@ async function fetchRecorrido() {
                             {
                                 text: '📄 Exportar a Excel',
                                 action: async function (e, dt, node, config) {
-
-
                                         mostrarModalCorreoConOpcion('excel');
                                         return;
-
-                                    mostrarSpinner("Exportando a Excel...");
+                                        mostrarSpinner("Exportando a Excel...");
 
                                 }
                             },
@@ -227,50 +224,6 @@ async function fetchRecorrido() {
 function formatearFecha(fechaInput) {
     const [yyyy, mm, dd] = fechaInput.split("-");
     return `${dd}/${mm}/${yyyy}`;
-}
-
-// Exporta los datos a Excel con hipervínculos
-async function exportarExcel() {
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Recorrido');
-
-    sheet.columns = [
-        {header: 'Vehículo', key: 'vehiculo', width: 20},
-        {header: 'Estado', key: 'estado', width: 15},
-        {header: 'Fecha GPS', key: 'fecha', width: 15},
-        {header: 'Hora GPS', key: 'hora', width: 15},
-        {header: 'Ubicación', key: 'ubicacion', width: 40},
-        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
-        {header: 'Velocidad', key: 'velocidad', width: 15},
-        {header: 'Direccion', key: 'direccion', width: 40},
-        {header: 'Latitud', key: 'latitud', width: 15},
-        {header: 'Longitud', key: 'longitud', width: 15}
-    ];
-
-    rawData.forEach(item => {
-        const fecha = new Date(item.registradoEn);
-        const lat = item.latitude;
-        const lon = item.longitude;
-        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
-        const row = sheet.addRow({
-            vehiculo: item.serviceCode,
-            estado: item.vehicleStatus || '',
-            fecha: fecha.toLocaleDateString(),
-            hora: fecha.toLocaleTimeString(),
-            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
-            velocidad: `${item.speed || 0} km/h`,
-            tiempo: formatearTiempoLugar(item.samePlaceMinutes),
-            direccion: item.direction,
-            latitud: lat,
-            longitud: lon
-        });
-        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
-    });
-
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
-    const buffer = await workbook.xlsx.writeBuffer();
-    saveAs(new Blob([buffer]), nombreArchivo);
 }
 
 
@@ -384,11 +337,11 @@ async function descargarLocal() {
     mostrarToast("⏳ Generando informe. Esto puede tardar...", "success");
 
     if (tipoArchivoPendiente === "excel") {
-        await exportarExcel();
+        await exportarExcel();//local
     } else if (tipoArchivoPendiente === "csv") {
-        exportarCSVDesdeRawData();
+        exportarCSVDesdeRawData();//local
     } else if (tipoArchivoPendiente === "pdf") {
-        exportarPDFDesdeRawData();
+        exportarPDFDesdeRawData();//local
     }
 
     mostrarToast("✅ Informe generado correctamente.", "success");
@@ -420,6 +373,49 @@ async function enviarPorCorreo() {
 
 
 
+// Exporta los datos a Excel con hipervínculos
+async function exportarExcel() {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Recorrido');
+
+    sheet.columns = [
+        {header: 'Vehículo', key: 'vehiculo', width: 20},
+        {header: 'Estado', key: 'estado', width: 15},
+        {header: 'Fecha GPS', key: 'fecha', width: 15},
+        {header: 'Hora GPS', key: 'hora', width: 15},
+        {header: 'Ubicación', key: 'ubicacion', width: 40},
+        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
+        {header: 'Velocidad', key: 'velocidad', width: 15},
+        {header: 'Direccion', key: 'direccion', width: 40},
+        {header: 'Latitud', key: 'latitud', width: 15},
+        {header: 'Longitud', key: 'longitud', width: 15}
+    ];
+
+    rawData.forEach(item => {
+        const fecha = new Date(item.registradoEn);
+        const lat = item.latitude;
+        const lon = item.longitude;
+        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const row = sheet.addRow({
+            vehiculo: item.serviceCode,
+            estado: item.vehicleStatus || '',
+            fecha: fecha.toLocaleDateString(),
+            hora: fecha.toLocaleTimeString(),
+            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
+            velocidad: `${item.speed || 0} km/h`,
+            tiempo: formatearTiempoLugar(item.samePlaceMinutes),
+            direccion: item.direction,
+            latitud: lat,
+            longitud: lon
+        });
+        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
+    });
+
+    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
+    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), nombreArchivo);
+}
 
 
 
@@ -429,8 +425,7 @@ async function enviarPorCorreo() {
 
 
 
-
-
+//Exporta local
 function exportarCSVDesdeRawData() {
     const encabezados = [
         "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
@@ -463,7 +458,7 @@ function exportarCSVDesdeRawData() {
     saveAs(blob, nombreArchivo);
 }
 
-
+//Exporta local
 function exportarPDFDesdeRawData() {
     const encabezados = [
         "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
@@ -866,3 +861,99 @@ window.cargarPlacas = cargarPlacas;
 
 
 
+
+
+
+
+// Expresión regular para validar el correo electrónico
+const emailRegex = /^[a-zA-Z0-9._%+-]{1,20}@[a-zA-Z0-9.-]{1,20}\.(com|net|org|edu|gov|co|ai|info|io|us|com\.co|edu\.co|org\.co|net\.co|gov\.co|co\.uk|edu\.uk|de|fr|it|es|pl|br|jp|cn|ca|au|nz|mx|in|ph|ch|se|no|fi|ru|za|cl|ar|pe|com\.mx|org\.mx|edu\.mx|com\.ar|org\.ar|edu\.ar|com\.br|org\.br|edu\.br|com\.pe|org\.pe|edu\.pe|ac\.uk|gov\.uk|co\.nz|gov\.au|com\.au|org\.au|com\.sg|edu\.sg|co\.za|gov\.za|edu\.za|tv|cc|me|co\.in|gov\.in|org\.in|edu\.in|us\.com|ca\.com|gb\.com|eu|asia|cat|tel|coop|museum|co\.jp|or\.jp|net\.jp|co\.kr|or\.kr|kr|com\.cn|net\.cn|org\.cn|gov\.cn)$/i;
+
+// Función para validar el correo ingresado
+function validarCorreo(idCorreo) {
+    const correo = document.getElementById(idCorreo).value.trim();
+    const correoError = document.getElementById("correoSoloExcelError");  // Asegúrate de que este ID sea el correcto para el modal de Excel
+
+    // Si el correo está vacío, no hay error
+    if (correo === "") {
+        correoError.style.display = "none";
+        return false;
+    }
+
+    // Si el correo es válido según la expresión regular, no hay error
+    if (emailRegex.test(correo)) {
+        correoError.style.display = "none";
+        return true;  // El correo es válido
+    } else {
+        // Si el correo es inválido, mostrar mensaje de error
+        correoError.style.display = "block";
+        return false;  // El correo no es válido
+    }
+}
+
+
+// Función para habilitar/deshabilitar los botones según la validación del correo
+function actualizarBotones() {
+    const correoValidoCorreo = validarCorreo("correoUsuario");
+    const correoValidoGrande = validarCorreo("correoGrande");
+
+    const btnDescargar = document.getElementById("btnDescargar");
+    const btnEnviar = document.getElementById("btnEnviar");
+    const btnDescargarInforme = document.getElementById("btnDescargarInforme");
+
+
+    const correoValidoExcel = validarCorreo("correoSoloExcel"); // Validar el correo en el modal de Solo Excel
+    const btnEnviarExcel = document.getElementById("btnEnviarExcel");
+
+
+
+
+
+
+    if (correoValidoCorreo) {
+        // Si el correo es válido, habilitar "Enviar por correo" y deshabilitar "Descargar aquí"
+        btnEnviar.disabled = false;
+        btnDescargar.disabled = true;
+    } else {
+        // Si el correo no es válido o está vacío, deshabilitar "Enviar por correo" y habilitar "Descargar aquí"
+        btnEnviar.disabled = true;
+        btnDescargar.disabled = false;
+    }
+
+    if (correoValidoGrande) {
+        // Si el correo es válido, habilitar "Enviar" en el modal de Informe Grande
+        btnDescargarInforme.disabled = false;
+    } else {
+        // Si el correo no es válido, deshabilitar el botón "Enviar" en el modal de Informe Grande
+        btnDescargarInforme.disabled = true;
+    }
+
+
+
+
+    // Si el correo es válido, habilitar el botón "Enviar"
+    if (correoValidoExcel) {
+        btnEnviarExcel.disabled = false;
+    } else {
+        // Si el correo es inválido, deshabilitar el botón "Enviar"
+        btnEnviarExcel.disabled = true;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+// Escuchar los cambios en el correo para actualizar los botones
+document.getElementById("correoUsuario").addEventListener("input", actualizarBotones);
+document.getElementById("correoGrande").addEventListener("input", actualizarBotones);
+// Escuchar los cambios en el correo para actualizar los botones
+document.getElementById("correoSoloExcel").addEventListener("input", actualizarBotones);

@@ -144,9 +144,8 @@
 <div id="modalCorreo" style="display: none; position: fixed; top: 0; left: 0;
     width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
     align-items: center; justify-content: center;">
-
-    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
-
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
         <h3 style="margin-bottom: 10px;">¿Cómo deseas recibir el informe?</h3>
         <p style="font-size: 14px; margin-bottom: 20px;">Puedes esperar y descargarlo localmente o recibirlo por correo electrónico.</p>
 
@@ -154,42 +153,31 @@
             <label for="correoUsuario" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
             <input type="email" id="correoUsuario" placeholder="tucorreo@ejemplo.com"
                    style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
+            <small id="correoError" style="color: red; display: none;">Correo no válido. Asegúrate de que esté bien escrito.</small>
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 10px;">
-            <button onclick="descargarLocal()" style="flex: 1; background: #3498db; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+            <button id="btnDescargar" onclick="descargarLocal()" style="flex: 1; background: #3498db; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
                 Descargar aquí
             </button>
-            <button onclick="enviarPorCorreo()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+            <button id="btnEnviar" onclick="enviarPorCorreo()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
                 Enviar por correo
             </button>
         </div>
 
-        <button onclick="cerrarModal()"
-                style="margin-top: 20px; background: transparent; color: #555; border: none; font-size: 14px; cursor: pointer;">
+        <button onclick="cerrarModal()" style="margin-top: 20px; background: transparent; color: #555; border: none; font-size: 14px; cursor: pointer;">
             Cancelar
         </button>
     </div>
 </div>
 
-
-
-
-
-
-
-
-
 <!-- Modal para informes muy grandes (+30 días) -->
 <div id="modalInformeGrande" style="display: none; position: fixed; top: 0; left: 0;
     width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
     align-items: center; justify-content: center;">
-
     <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%;
         box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
-
         <h3 style="margin-bottom: 10px;">Informe muy grande</h3>
-
         <p id="mensajeModalGrande" style="font-size: 14px; margin-bottom: 20px;">
             <!-- Aquí se inyectará el texto desde JS -->
         </p>
@@ -210,7 +198,7 @@
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 10px;">
-            <button onclick="enviarInformeGrande(document.getElementById('correoGrande').value, document.getElementById('formatoArchivoGrande').value)" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+            <button id="btnDescargarInforme" onclick="enviarInformeGrande(document.getElementById('correoGrande').value, document.getElementById('formatoArchivoGrande').value)" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
                 Enviar
             </button>
             <button onclick="cerrarModalGrande()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
@@ -219,12 +207,6 @@
         </div>
     </div>
 </div>
-
-
-
-
-
-
 
 
 
@@ -248,10 +230,11 @@
             <label for="correoSoloExcel" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
             <input type="email" id="correoSoloExcel" placeholder="tucorreo@ejemplo.com"
                    style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
+            <small id="correoSoloExcelError" style="color: red; display: none;">Correo no válido. Asegúrate de que esté bien escrito.</small>
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 10px;">
-            <button onclick="enviarExcelCorreoBackend()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+            <button id="btnEnviarExcel" onclick="enviarExcelCorreoBackend()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
                 Enviar
             </button>
             <button onclick="cerrarModalSoloExcel()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
@@ -260,6 +243,12 @@
         </div>
     </div>
 </div>
+
+
+
+
+
+
 
 
 
