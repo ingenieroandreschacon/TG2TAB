@@ -1,4 +1,7 @@
 // archivo: DetalleRecorrido.js
+import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
+
+
 
 const baseUrl =
     location.hostname === "localhost" || location.hostname === "127.0.0.1"
@@ -63,8 +66,8 @@ async function fetchRecorrido() {
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
 
-    if (dias >=7 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning",4000 ,["btnGenerarInforme", "btnExportarExcel"]);
+    if (dias >= 7 && serviceCode.toLowerCase() === "todos") {
+        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
         return;
     }
 
@@ -247,16 +250,16 @@ async function exportarExcel() {
     const sheet = workbook.addWorksheet('Recorrido');
 
     sheet.columns = [
-        { header: 'Vehículo', key: 'vehiculo', width: 20 },
-        { header: 'Estado', key: 'estado', width: 15 },
-        { header: 'Fecha GPS', key: 'fecha', width: 15 },
-        { header: 'Hora GPS', key: 'hora', width: 15 },
-        { header: 'Ubicación', key: 'ubicacion', width: 40 },
-        { header: 'Tiempo Lugar', key: 'tiempo', width: 40 },
-        { header: 'Velocidad', key: 'velocidad', width: 15 },
-        { header: 'Direccion', key: 'direccion', width: 40 },
-        { header: 'Latitud', key: 'latitud', width: 15 },
-        { header: 'Longitud', key: 'longitud', width: 15 }
+        {header: 'Vehículo', key: 'vehiculo', width: 20},
+        {header: 'Estado', key: 'estado', width: 15},
+        {header: 'Fecha GPS', key: 'fecha', width: 15},
+        {header: 'Hora GPS', key: 'hora', width: 15},
+        {header: 'Ubicación', key: 'ubicacion', width: 40},
+        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
+        {header: 'Velocidad', key: 'velocidad', width: 15},
+        {header: 'Direccion', key: 'direccion', width: 40},
+        {header: 'Latitud', key: 'latitud', width: 15},
+        {header: 'Longitud', key: 'longitud', width: 15}
     ];
 
     rawData.forEach(item => {
@@ -269,14 +272,14 @@ async function exportarExcel() {
             estado: item.vehicleStatus || '',
             fecha: fecha.toLocaleDateString(),
             hora: fecha.toLocaleTimeString(),
-            ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` },
+            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
             velocidad: `${item.speed || 0} km/h`,
             tiempo: formatearTiempoLugar(item.samePlaceMinutes),
             direccion: item.direction,
             latitud: lat,
             longitud: lon
         });
-        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
+        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
     });
 
     const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
@@ -285,57 +288,8 @@ async function exportarExcel() {
     saveAs(new Blob([buffer]), nombreArchivo);
 }
 
-function mostrarToast(mensaje, tipo = "info", duration = 4000, botonesABloquear = []) {
-    const botones = botonesABloquear
-        .map(id => document.getElementById(id))
-        .filter(btn => btn);
 
-    botones.forEach(btn => {
-        btn.disabled = true;
-        btn.style.pointerEvents = "none";
-        btn.style.opacity = "0.9";
-    });
 
-    const estilos = {
-        success:  { icono: "✅", background: "linear-gradient(to right, #d4edda, #c3e6cb)", color: "#155724" },
-        warning:  { icono: "⚠️", background: "linear-gradient(to right, #fff3cd, #ffeeba)", color: "#856404" },
-        error:    { icono: "❌", background: "linear-gradient(to right, #f8d7da, #f5c6cb)", color: "#721c24" },
-        info:     { icono: "ℹ️", background: "linear-gradient(to right, #d1ecf1, #bee5eb)", color: "#0c5460" },
-        security: { icono: "🔒", background: "linear-gradient(to right, #e2e3e5, #d6d8db)", color: "#343a40" }
-    };
-
-    const config = estilos[tipo] || estilos["info"];
-
-    const toast = Toastify({
-        text: `${config.icono} ${mensaje}`,
-        duration: duration,
-        close: true,
-        gravity: "top",
-        position: "right",
-        stopOnFocus: true,
-        style: {
-            background: config.background,
-            color: config.color,
-            fontSize: "14px",
-            borderRadius: "8px",
-            padding: "12px 40px 12px 16px",
-            boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
-        },
-        onClick: () => {
-            toast.hideToast(); // cierra al hacer clic en cualquier parte
-        },
-        callback: () => {
-            // se ejecuta al cerrarse (auto o manual)
-            botones.forEach(btn => {
-                btn.disabled = false;
-                btn.style.pointerEvents = "auto";
-                btn.style.opacity = "1";
-            });
-        }
-    });
-
-    toast.showToast();
-}
 
 
 // Valida fechas para evitar futuras y controla habilitación del botón
@@ -363,7 +317,6 @@ function setFechaHoy(idInput) {
     document.getElementById(idInput).value = `${yyyy}-${mm}-${dd}`;
     validarFechasYControlarBoton();
 }
-
 
 
 // Inicializador
@@ -400,9 +353,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 });
 
 
-
-
-
 function formatearTiempoLugar(minutosRaw) {
     const minutos = Math.floor(minutosRaw); // Redondea hacia abajo, puedes usar Math.round si prefieres
 
@@ -423,10 +373,6 @@ function calcularRangoDias() {
     const end = new Date(document.getElementById("endDate").value);
     return Math.floor((end - start) / (1000 * 60 * 60 * 24));
 }
-
-
-
-
 
 
 function mostrarModalCorreoConOpcion(tipo) {
@@ -456,7 +402,6 @@ async function descargarLocal() {
 }
 
 
-
 async function enviarPorCorreo() {
     const correo = document.getElementById("correoUsuario").value.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -481,7 +426,7 @@ async function enviarPorCorreo() {
         // ... aquí va tu lógica actual de llenado del Excel ...
 
         const buffer = await workbook.xlsx.writeBuffer();
-        blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        blob = new Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         mimeType = blob.type;
         nombreArchivo = `${nombreBase}.xlsx`;
 
@@ -489,12 +434,12 @@ async function enviarPorCorreo() {
         const encabezado = "Vehículo,Estado,Fecha GPS,Hora GPS,Ubicación,Tiempo Lugar,Velocidad,Dirección,Latitud,Longitud";
         const filas = rawData.map(/* como ya lo tienes */);
         const contenido = [encabezado, ...filas].join("\n");
-        blob = new Blob([contenido], { type: "text/csv" });
+        blob = new Blob([contenido], {type: "text/csv"});
         mimeType = blob.type;
         nombreArchivo = `${nombreBase}.csv`;
 
     } else if (tipoArchivoPendiente === "pdf") {
-        const doc = { /* igual que en exportarPDFDesdeRawData() */ };
+        const doc = { /* igual que en exportarPDFDesdeRawData() */};
         pdfMake.createPdf(doc).getBlob(async (pdfBlob) => {
             await subirYEnviarArchivo(pdfBlob, `${nombreBase}.pdf`, "application/pdf", correo);
         });
@@ -502,12 +447,9 @@ async function enviarPorCorreo() {
     }
 
 
-
-
     // Para Excel y CSV
     await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
 }
-
 
 
 function exportarCSVDesdeRawData() {
@@ -534,7 +476,7 @@ function exportarCSVDesdeRawData() {
     });
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
-    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
 
     const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
     const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
@@ -561,7 +503,7 @@ function exportarPDFDesdeRawData() {
             item.vehicleStatus || '',
             fecha.toLocaleDateString(),
             fecha.toLocaleTimeString(),
-            { text: direccion, link: url, color: 'blue', decoration: 'underline' },
+            {text: direccion, link: url, color: 'blue', decoration: 'underline'},
             formatearTiempoLugar(item.samePlaceMinutes || 0),
             `${item.speed || 0} km/h`,
             item.direction,
@@ -572,7 +514,7 @@ function exportarPDFDesdeRawData() {
 
     const docDefinition = {
         content: [
-            { text: 'Informe de Recorrido', style: 'header' },
+            {text: 'Informe de Recorrido', style: 'header'},
             {
                 style: 'tableExample',
                 table: {
@@ -583,8 +525,8 @@ function exportarPDFDesdeRawData() {
             }
         ],
         styles: {
-            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
-            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
+            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
         }
     };
 
@@ -593,7 +535,6 @@ function exportarPDFDesdeRawData() {
 
     pdfMake.createPdf(docDefinition).download(nombreArchivo);
 }
-
 
 
 async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
@@ -626,16 +567,16 @@ async function generarYEnviarExcel(correo) {
     const sheet = workbook.addWorksheet('Recorrido');
 
     sheet.columns = [
-        { header: 'Vehículo', key: 'vehiculo', width: 20 },
-        { header: 'Estado', key: 'estado', width: 15 },
-        { header: 'Fecha GPS', key: 'fecha', width: 15 },
-        { header: 'Hora GPS', key: 'hora', width: 15 },
-        { header: 'Ubicación', key: 'ubicacion', width: 40 },
-        { header: 'Tiempo Lugar', key: 'tiempo', width: 40 },
-        { header: 'Velocidad', key: 'velocidad', width: 15 },
-        { header: 'Dirección', key: 'direccion', width: 40 },
-        { header: 'Latitud', key: 'latitud', width: 15 },
-        { header: 'Longitud', key: 'longitud', width: 15 }
+        {header: 'Vehículo', key: 'vehiculo', width: 20},
+        {header: 'Estado', key: 'estado', width: 15},
+        {header: 'Fecha GPS', key: 'fecha', width: 15},
+        {header: 'Hora GPS', key: 'hora', width: 15},
+        {header: 'Ubicación', key: 'ubicacion', width: 40},
+        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
+        {header: 'Velocidad', key: 'velocidad', width: 15},
+        {header: 'Dirección', key: 'direccion', width: 40},
+        {header: 'Latitud', key: 'latitud', width: 15},
+        {header: 'Longitud', key: 'longitud', width: 15}
     ];
 
     for (const item of rawData) {
@@ -649,7 +590,7 @@ async function generarYEnviarExcel(correo) {
             estado: item.vehicleStatus || '',
             fecha: fecha.toLocaleDateString(),
             hora: fecha.toLocaleTimeString(),
-            ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` },
+            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
             velocidad: `${item.speed || 0} km/h`,
             tiempo: formatearTiempoLugar(item.samePlaceMinutes || 0),
             direccion: item.direction || '',
@@ -657,7 +598,7 @@ async function generarYEnviarExcel(correo) {
             longitud: lon
         });
 
-        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
+        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
     }
 
     const buffer = await workbook.xlsx.writeBuffer();
@@ -670,8 +611,6 @@ async function generarYEnviarExcel(correo) {
 
     await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
 }
-
-
 
 
 async function generarYEnviarCSV(correo) {
@@ -704,7 +643,7 @@ async function generarYEnviarCSV(correo) {
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
 
-    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
     const mimeType = blob.type;
 
     const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
@@ -713,14 +652,6 @@ async function generarYEnviarCSV(correo) {
     console.log("CSV generado:", blob);
     await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
 }
-
-
-
-
-
-
-
-
 
 
 async function generarYEnviarPDF(correo) {
@@ -745,7 +676,7 @@ async function generarYEnviarPDF(correo) {
             item.vehicleStatus || '',
             fecha.toLocaleDateString(),
             fecha.toLocaleTimeString(),
-            { text: direccion, link: url, color: 'blue', decoration: 'underline' },
+            {text: direccion, link: url, color: 'blue', decoration: 'underline'},
             formatearTiempoLugar(item.samePlaceMinutes || 0),
             `${item.speed || 0} km/h`,
             item.direction,
@@ -756,7 +687,7 @@ async function generarYEnviarPDF(correo) {
 
     const docDefinition = {
         content: [
-            { text: 'Informe de Recorrido', style: 'header' },
+            {text: 'Informe de Recorrido', style: 'header'},
             {
                 style: 'tableExample',
                 table: {
@@ -767,8 +698,8 @@ async function generarYEnviarPDF(correo) {
             }
         ],
         styles: {
-            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
-            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
+            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
         }
     };
 
@@ -785,10 +716,6 @@ async function generarYEnviarPDF(correo) {
 }
 
 
-
-
-
-
 function mostrarModalInformeGrande(dias, serviceCode) {
     const mensaje = (dias >= 31 && serviceCode.toLowerCase() === "todos")
         ? "El rango de fechas supera 30 días y seleccionaste todos los vehículos. El informe puede ser muy grande, así que será generado y enviado a tu correo."
@@ -801,12 +728,9 @@ function mostrarModalInformeGrande(dias, serviceCode) {
 }
 
 
-
-
 function cerrarModalGrande() {
     document.getElementById("modalInformeGrande").style.display = "none";
 }
-
 
 
 async function enviarInformeGrande() {
@@ -848,20 +772,6 @@ async function enviarInformeGrande() {
 
 
 
-function calcularRangoDias() {
-    const start = new Date(document.getElementById("startDate").value);
-    const end = new Date(document.getElementById("endDate").value);
-    return Math.floor((end - start) / (1000 * 60 * 60 * 24));
-}
-
-
-
-
-
-
-
-
-
 
 function mostrarModalSoloExcel() {
     const inputInicio = document.getElementById("startDate");
@@ -897,10 +807,6 @@ function mostrarModalSoloExcel() {
 }
 
 
-
-
-
-
 async function enviarExcelCorreoBackend() {
     const correo = document.getElementById("correoSoloExcel").value.trim();
 
@@ -911,7 +817,6 @@ async function enviarExcelCorreoBackend() {
 
 // ✅ Cierra el modal primero para evitar congelamiento visual
     cerrarModalSoloExcel();
-
 
 
     mostrarToast("📧 Enviando informe al correo...", "success");
@@ -957,10 +862,29 @@ async function enviarExcelCorreoBackend() {
 }
 
 
-
-
 function cerrarModalSoloExcel() {
     const modal = document.getElementById("modalSoloExcel");
     if (modal) modal.style.display = "none";
 
 }
+
+
+// Hacer funciones accesibles desde el HTML
+window.setFechaHoy = setFechaHoy;
+window.fetchRecorrido = fetchRecorrido;
+window.mostrarModalSoloExcel = mostrarModalSoloExcel;
+window.enviarExcelCorreoBackend = enviarExcelCorreoBackend;
+window.descargarLocal = descargarLocal;
+window.enviarPorCorreo = enviarPorCorreo;
+window.cerrarModal = cerrarModal;
+window.enviarInformeGrande = enviarInformeGrande;
+window.cerrarModalGrande = cerrarModalGrande;
+window.limpiarTabla = limpiarTabla;
+window.cargarPlacas = cargarPlacas;
+
+
+
+
+
+
+
