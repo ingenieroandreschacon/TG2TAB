@@ -170,18 +170,13 @@ async function fetchRecorrido() {
                             {
                                 text: '📄 Exportar a Excel',
                                 action: async function (e, dt, node, config) {
-                                    const dias = calcularRangoDias();
-                                    if (dias > 5) {
+
+
                                         mostrarModalCorreoConOpcion('excel');
                                         return;
-                                    }
 
                                     mostrarSpinner("Exportando a Excel...");
-                                    setTimeout(() => {
-                                        $.fn.dataTable.ext.buttons.excelHtml5.action.call(this, e, dt, node, config);
-                                        ocultarSpinner();
-                                        mostrarToast("Exportación a Excel completada", "success");
-                                    }, 1000);
+
                                 }
                             },
                             {
@@ -733,11 +728,10 @@ function cerrarModalGrande() {
 }
 
 
-async function enviarInformeGrande() {
-    const correo = document.getElementById("correoGrande").value.trim();
-    const formato = document.getElementById("formatoArchivoGrande").value;
+async function enviarInformeGrande(correo, formato) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+    // Validar correo electrónico
     if (!emailRegex.test(correo)) {
         mostrarToast("Correo inválido. Intenta de nuevo.", "error");
         return;
