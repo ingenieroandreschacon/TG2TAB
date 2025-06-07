@@ -319,3 +319,19 @@ html, body {
     font-size: 16px;
 }
 /*   formato botones */
+
+
+/*boton movimiento*/
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2); /* Aumenta el tamaño del ícono */
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+

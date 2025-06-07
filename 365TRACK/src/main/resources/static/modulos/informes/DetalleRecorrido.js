@@ -67,7 +67,7 @@ async function fetchRecorrido() {
 
 
     if (dias >= 2 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a  días. Este informe tiene muchos registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
+        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 2 días. Recuerda que solo se permite consultar un máximo de 2 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
         return;
     }
 

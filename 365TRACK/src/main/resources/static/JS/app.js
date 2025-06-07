@@ -11,6 +11,7 @@ const baseUrl =
         : "";
 
 
+
 // Función principal para inicializar el mapa
 export function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
@@ -19,11 +20,33 @@ export function initMap() {
         gestureHandling: 'greedy', // permite hacer zoom sin Ctrl
     });
 
-    loadVehicleData();
-    setInterval(loadVehicleData, 60000); // Recarga cada 60s
+    // Cargar los vehículos desde localStorage para carga rápida
+    loadVehicleDataFromStorage();
+
+    // Realizar una petición al backend después de 3 segundos para actualizar los datos
+    setTimeout(() => {
+        loadVehicleData(); // Recarga después de 3 segundos
+        setInterval(loadVehicleData, 60000); // Luego actualiza cada 60 segundos
+    }, 3000); // Recarga inicial después de 3 segundos
 }
 
-// Cargar datos desde el backend y renderizarlos en el mapa y la lista
+// Cargar los vehículos desde el localStorage si existen
+function loadVehicleDataFromStorage() {
+    const data = JSON.parse(localStorage.getItem('vehicleData'));
+
+    if (data) {
+        console.log("Cargando datos desde el localStorage...");
+        document.getElementById("vehicle-count").textContent =
+            `Mostrando ${data.length} vehículo${data.length !== 1 ? 's' : ''}`;
+
+        clearMarkers();
+        renderVehicleList(data);
+        data.forEach(addVehicleMarker);
+        clusterMarkers(map, markers); // Agrupa con MarkerClusterer
+    }
+}
+
+// Cargar los datos del backend y actualizarlos en el localStorage
 function loadVehicleData() {
     fetch(`${baseUrl}/api/location/status`)
         .then(res => res.json())
@@ -44,6 +67,9 @@ function loadVehicleData() {
                 return matchesState && matchesPlate;
             });
 
+            // Guardar los nuevos datos en localStorage
+            localStorage.setItem('vehicleData', JSON.stringify(filteredVehicles));
+
             document.getElementById("vehicle-count").textContent =
                 `Mostrando ${filteredVehicles.length} vehículo${filteredVehicles.length !== 1 ? 's' : ''}`;
 
@@ -55,25 +81,60 @@ function loadVehicleData() {
         .catch(err => console.error("❌ Error al cargar datos del API", err));
 }
 
+
 // Elimina todos los marcadores del mapa
 function clearMarkers() {
     markers.forEach(m => m.setMap(null));
     markers = [];
 }
 
-// Muestra la lista de vehículos a la izquierda
+
+
+
+
+// Muestra la lista de vehículos a la izquierda (sidebar) con íconos y etiquetas
 function renderVehicleList(vehicles) {
     const list = document.getElementById("vehicle-list");
-    list.innerHTML = "";
+    list.innerHTML = ""; // Limpiar la lista anterior
 
     vehicles.forEach((v, index) => {
         const item = document.createElement("li");
         item.className = "vehicle-item";
+
+        // Determina el ícono y el color según el estado del vehículo
+        let statusIcon = "";
+        let iconColor = ""; // Color para el círculo
+
+        if (v.vehicleStatus === "Movimiento") {
+            // Ícono de flecha con efecto de pulsación (pulso) y círculo verde
+            statusIcon = '<i class="fas fa-arrow-right" style="color: white; background-color: green; border-radius: 50%; padding: 3px; font-size: 12px; animation: pulse 1.5s infinite;"></i>';
+            iconColor = "green"; // Círculo verde
+
+    } else if (v.ignition === 0) {
+            statusIcon = '<i class="fas fa-power-off" style="color: white; font-size: 14px;"></i>';
+            iconColor = "red"; // Círculo rojo
+        } else if (v.ignition === 1 && v.vehicleStatus !== "Movimiento") {
+            statusIcon = '<i class="fas fa-pause" style="color: white; font-size: 14px;"></i>';
+            iconColor = "orange"; // Círculo naranja
+        } else {
+            statusIcon = '<i class="fas fa-exclamation-circle" style="color: white; font-size: 14px;"></i>';
+            iconColor = "gray"; // Círculo gris
+        }
+
+        // Crear un contenedor circular para el ícono
+        const statusCircle = `<div style="width: 20px; height: 20px; border-radius: 50%; background-color: ${iconColor}; display: inline-flex; justify-content: center; align-items: center; margin-right: 8px;">
+                                ${statusIcon}
+                              </div>`;
+
         item.innerHTML = `
-      <strong>${v.serviceCode}</strong><br>
-      <small>${v.address}</small><br>
-      <small><b>${v.state}</b></small>
-    `;
+              
+
+            <strong>${v.serviceCode}</strong>                     ${statusCircle}<br>            
+            <small><b>Ubicacion:</b> ${v.address}</small><br> <!-- Dirección -->            
+            <small><b>Velocidad:</b> ${v.speed} km/h</small><br>
+            <small><b>Dirección:</b> ${v.direction}</small><br>            
+            <small><b>Tiempo detenido: ${formatearTiempo(v.samePlaceMinutes || 0)}<br>
+        `;
 
         // Hace zoom y abre InfoWindow al hacer click
         item.addEventListener("click", () => {
@@ -94,12 +155,37 @@ function renderVehicleList(vehicles) {
     });
 }
 
+
+
+
+
+
+
+
 // Crea un marcador individual por vehículo
 function addVehicleMarker(v) {
     const icon = {
         url: getVehicleIcon(v),
         scaledSize: new google.maps.Size(24, 24), // Tamaño del ícono personalizado
     };
+
+    // Determina el ícono y el texto según el estado del vehículo
+    let statusIcon = "";
+    let statusText = "";
+
+    if (v.vehicleStatus === "Movimiento") {
+        statusIcon = '<i class="fas fa-arrow-right" style="color: green;"></i>'; // Movimiento
+        statusText = "En Movimiento";
+    } else if (v.ignition === 0) {
+        statusIcon = '<i class="fas fa-power-off" style="color: red;"></i>'; // Apagado
+        statusText = "Apagado";
+    } else if (v.ignition === 1 && v.vehicleStatus !== "Movimiento") {
+        statusIcon = '<i class="fas fa-pause" style="color: orange;"></i>'; // Ralentí
+        statusText = "Ralentí";
+    } else {
+        statusIcon = '<i class="fas fa-exclamation-circle" style="color: gray;"></i>'; // Sin señal
+        statusText = "Sin Señal";
+    }
 
     const marker = new google.maps.Marker({
         position: { lat: v.lat, lng: v.lng },
@@ -115,13 +201,15 @@ function addVehicleMarker(v) {
     // Ventana de información del vehículo
     const infowindow = new google.maps.InfoWindow({
         content: `
-      <strong>${v.serviceCode}</strong><br>
-      ${v.address}<br>
-      Estado: ${v.vehicleStatus}<br>
-      Velocidad: ${v.speed} km/h<br>
-      Dirección: ${v.direction}<br>
-      Odómetro: ${v.odometer} km<br>
-      ${v.ignition ? "🟢 Encendido" : "🔴 Apagado"}`
+            <small><b>Placa:</b> ${v.serviceCode}</small><br> <!-- Placa -->
+            <small><b>Estado:</b> ${statusIcon} ${statusText}</small><br> <!-- Estado      -->
+            <small><b>Ubicacion:</b> ${v.address}</small><br> <!-- Dirección -->       
+       
+            <small><b>Velocidad:</b> ${v.speed} km/h</small><br>
+            <small><b>Dirección:</b> ${v.direction}</small><br>
+           <small><b>Odómetro:</b> ${Math.floor(v.odometer)} km</small><br> <!-- Redondeo sin decimales -->
+            <small><b>Tiempo detenido: ${formatearTiempo(v.samePlaceMinutes || 0)}<br>
+        `
     });
 
     marker.addListener("click", () => {
@@ -132,6 +220,7 @@ function addVehicleMarker(v) {
 
     markers.push(marker);
 }
+
 
 // Determina el ícono según estado del vehículo
 function getVehicleIcon(v) {
@@ -254,3 +343,16 @@ toggleBtn.addEventListener('click', () => {
     }, 300);
 });
 
+function formatearTiempo(minutosTotales) {
+    const minutos = Math.floor(minutosTotales % 60);
+    const horasTotales = Math.floor(minutosTotales / 60);
+    const horas = horasTotales % 24;
+    const dias = Math.floor(horasTotales / 24);
+
+    let partes = [];
+    if (dias > 0) partes.push(`${dias} día${dias > 1 ? 's' : ''}`);
+    if (horas > 0) partes.push(`${horas} hora${horas > 1 ? 's' : ''}`);
+    if (minutos > 0 || partes.length === 0) partes.push(`${minutos} minuto${minutos !== 1 ? 's' : ''}`);
+
+    return partes.join(' ');
+}
