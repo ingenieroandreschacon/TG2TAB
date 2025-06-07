@@ -1,5 +1,5 @@
-// archivo: DetalleRecorrido.js
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
+// archivo: DetalleRecorrido.js
 
 
 
@@ -182,35 +182,25 @@ async function fetchRecorrido() {
                             {
                                 text: '📄 Exportar a CSV',
                                 action: async function (e, dt, node, config) {
-                                    const dias = calcularRangoDias();
-                                    if (dias > 5) {
+
                                         mostrarModalCorreoConOpcion('csv');
                                         return;
-                                    }
+
 
                                     mostrarSpinner("Exportando a CSV...");
-                                    setTimeout(() => {
-                                        $.fn.dataTable.ext.buttons.csvHtml5.action.call(this, e, dt, node, config);
-                                        ocultarSpinner();
-                                        mostrarToast("Exportación a CSV completada", "success");
-                                    }, 1000);
+
                                 }
                             },
                             {
                                 text: '📄 Exportar a PDF',
                                 action: async function (e, dt, node, config) {
-                                    const dias = calcularRangoDias();
-                                    if (dias > 5) {
+
                                         mostrarModalCorreoConOpcion('pdf');
                                         return;
-                                    }
+
 
                                     mostrarSpinner("Exportando a PDF...");
-                                    setTimeout(() => {
-                                        $.fn.dataTable.ext.buttons.pdfHtml5.action.call(this, e, dt, node, config);
-                                        ocultarSpinner();
-                                        mostrarToast("Exportación a PDF completada", "success");
-                                    }, 1000);
+
                                 }
                             }
                         ]
@@ -370,11 +360,19 @@ function calcularRangoDias() {
 }
 
 
+
+
+// Esta función muestra el modal y guarda el tipo de archivo seleccionado
 function mostrarModalCorreoConOpcion(tipo) {
-    tipoArchivoPendiente = tipo;
+    tipoArchivoPendiente = tipo; // Guardamos el tipo de archivo en la variable global
     const modal = document.getElementById("modalCorreo");
     if (modal) modal.style.display = "flex";
 }
+
+
+
+
+
 
 function cerrarModal() {
     const modal = document.getElementById("modalCorreo");
@@ -397,54 +395,40 @@ async function descargarLocal() {
 }
 
 
+
+
 async function enviarPorCorreo() {
     const correo = document.getElementById("correoUsuario").value.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailRegex.test(correo)) {
         mostrarToast("Correo inválido. Intenta de nuevo.", "error");
         return;
     }
 
+    // Cerramos el modal
     cerrarModal();
+
     mostrarToast("📧 Enviando informe al correo...", "success");
 
-    let blob, nombreArchivo, mimeType;
-
-    const placa = currentParams.serviceCode || "vehiculo";
-    const nombreBase = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}`;
-
-    if (tipoArchivoPendiente === "excel") {
-        const workbook = new ExcelJS.Workbook();
-        const sheet = workbook.addWorksheet('Recorrido');
-        // Configura columnas y datos igual que en exportarExcel()
-
-        // ... aquí va tu lógica actual de llenado del Excel ...
-
-        const buffer = await workbook.xlsx.writeBuffer();
-        blob = new Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-        mimeType = blob.type;
-        nombreArchivo = `${nombreBase}.xlsx`;
-
-    } else if (tipoArchivoPendiente === "csv") {
-        const encabezado = "Vehículo,Estado,Fecha GPS,Hora GPS,Ubicación,Tiempo Lugar,Velocidad,Dirección,Latitud,Longitud";
-        const filas = rawData.map(/* como ya lo tienes */);
-        const contenido = [encabezado, ...filas].join("\n");
-        blob = new Blob([contenido], {type: "text/csv"});
-        mimeType = blob.type;
-        nombreArchivo = `${nombreBase}.csv`;
-
-    } else if (tipoArchivoPendiente === "pdf") {
-        const doc = { /* igual que en exportarPDFDesdeRawData() */};
-        pdfMake.createPdf(doc).getBlob(async (pdfBlob) => {
-            await subirYEnviarArchivo(pdfBlob, `${nombreBase}.pdf`, "application/pdf", correo);
-        });
-        return;
-    }
-
-
-    // Para Excel y CSV
-    await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
+    // Llamamos a la función enviarInformeGrande pasándole el correo y el formato
+    await enviarInformeGrande(correo, tipoArchivoPendiente);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 function exportarCSVDesdeRawData() {
