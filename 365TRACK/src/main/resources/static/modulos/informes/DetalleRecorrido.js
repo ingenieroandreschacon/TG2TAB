@@ -66,8 +66,8 @@ async function fetchRecorrido() {
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
 
-    if (dias >= 7 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a 7 días. Este informe podría exceder 1.000.000 de registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
+    if (dias >= 2 && serviceCode.toLowerCase() === "todos") {
+        mostrarToast("Has seleccionado 'todos los vehículos' con un rango superior a  días. Este informe tiene muchos registros. Por favor reduce el rango de fechas para enviar informe por correo.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
         return;
     }
 
@@ -523,7 +523,7 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
         });
 
         if (!response.ok) throw new Error("Error al enviar");
-        mostrarToast("Informe enviado por correo", "success");
+        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success",5000);
     } catch (error) {
         console.error(error);
         mostrarToast("No se pudo enviar el informe", "error");
@@ -822,7 +822,7 @@ async function enviarExcelCorreoBackend() {
         });
 
         if (response.ok) {
-            mostrarToast("El informe fue enviado al correo indicado.", "success");
+            mostrarToast("El informe fue enviado al correo indicado.", "success",5000);
 
         } else {
             const error = await response.text();
