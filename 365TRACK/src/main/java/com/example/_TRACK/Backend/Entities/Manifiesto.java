@@ -3,6 +3,8 @@ package com.example._TRACK.Backend.Entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "manifiesto")
 public class Manifiesto {
@@ -13,6 +15,9 @@ public class Manifiesto {
 
     @Column(unique = true, nullable = false)
     private int numeroManifiesto;  // Autoincremental
+
+
+    private Instant fechaManifiesto;  // Fecha del reporte
 
     @NotNull
     private String origen;
@@ -32,6 +37,16 @@ public class Manifiesto {
 
     private String empresaGeneradora;
 
+
+    private String descripcion;  // Relato o descripción del estado del reporte
+
+    @PrePersist
+    public void prePersist() {
+        if (fechaManifiesto == null) {
+            fechaManifiesto = Instant.now();  // Asigna la fecha y hora actual
+        }
+    }
+
     // Getters y setters
     public Long getId() {
         return id;
@@ -48,6 +63,18 @@ public class Manifiesto {
     public void setNumeroManifiesto(int numeroManifiesto) {
         this.numeroManifiesto = numeroManifiesto;
     }
+
+    public Instant getFechaManifiesto() {
+        return fechaManifiesto;
+    }
+
+    public void setFechaManifiesto(Instant fechaReporte) {
+        this.fechaManifiesto = fechaReporte;
+    }
+
+
+
+
 
     public String getOrigen() {
         return origen;
@@ -96,4 +123,16 @@ public class Manifiesto {
     public void setEmpresaGeneradora(String empresaGeneradora) {
         this.empresaGeneradora = empresaGeneradora;
     }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+
+
+
 }

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ManifiestoService {
@@ -37,6 +38,7 @@ public class ManifiestoService {
         manifiesto.setProducto(manifiestoDetails.getProducto());
         manifiesto.setVehiculo(manifiestoDetails.getVehiculo());  // Setear el nuevo Vehículo
         manifiesto.setEmpresaGeneradora(manifiestoDetails.getEmpresaGeneradora());
+        manifiesto.setDescripcion(manifiestoDetails.getDescripcion());
 
         return manifiestoRepository.save(manifiesto);
     }
@@ -46,29 +48,27 @@ public class ManifiestoService {
     }
 
 
-    // Método para obtener el conductor asociado al manifiesto
-    public Conductor getConductorByManifiesto(Long manifiestoId) {
-        Manifiesto manifiesto = manifiestoRepository.findById(manifiestoId).orElseThrow(() -> new RuntimeException("Manifiesto no encontrado"));
-        return manifiesto.getConductor(); // Obtener el conductor del manifiesto
-    }
 
-    // Método para obtener los manifiestos asociados a un vehículo
-    public List<Manifiesto> getManifiestosByVehiculo(Long vehiculoId) {
-        // Crear una instancia del vehículo a partir de su id
-        Vehiculo vehiculo = new Vehiculo();
-        vehiculo.setId(vehiculoId);
-
-        return manifiestoRepository.findByVehiculo(vehiculo); // Buscar los manifiestos asociados
+    // Método que obtiene los manifiestos asociados a un vehiculoId
+    public List<Manifiesto> getManifiestosByVehiculoId(Long vehiculoId) {
+        return manifiestoRepository.findByVehiculoId(vehiculoId);
     }
 
 
 
 
+    // Método para obtener los manifiestos por conductorId
+    public List<Manifiesto> getManifiestosByConductorId(Long conductorId) {
+        return manifiestoRepository.findByConductorId(conductorId);
+    }
 
 
 
-
-
+    // Método para obtener el conductor por numeroManifiesto
+    public Conductor getConductorByNumeroManifiesto(int numeroManifiesto) {
+        Optional<Manifiesto> manifiesto = manifiestoRepository.findByNumeroManifiesto(numeroManifiesto);
+        return manifiesto.map(Manifiesto::getConductor).orElse(null);  // Devuelve el conductor si lo encuentra, o null si no
+    }
 
 
 
