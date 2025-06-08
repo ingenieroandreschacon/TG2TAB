@@ -240,7 +240,7 @@ function limpiarYRedibujarMapa(puntos) {
             path: pathCoords,
             geodesic: true,
             strokeColor: "#0000FF",
-            strokeOpacity: 0.3,
+            strokeOpacity: 0.1,
             strokeWeight: 2,
             map
         });
@@ -288,3 +288,5 @@ function filtrarPorEstadoInicial() {
 
     limpiarYRedibujarMapa(filtrados);
 }
+
+

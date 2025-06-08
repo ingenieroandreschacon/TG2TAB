@@ -153,11 +153,12 @@ async function fetchRecorrido() {
 
                             sessionStorage.setItem("recorridoPuntos", JSON.stringify(rawData));
                             sessionStorage.setItem("recorridoFiltros", JSON.stringify({
-                                serviceCode: document.getElementById("serviceCode").value,
+
                                 startDate: document.getElementById("startDate").value,
                                 endDate: document.getElementById("endDate").value
                             }));
-                            window.open("mapa_recorrido.html", "_blank");
+                            window.location.href = "mapa_recorrido.html";
+
                         }
 
 
@@ -262,19 +263,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     await cargarPlacas();
 
     const filtros = JSON.parse(sessionStorage.getItem("recorridoFiltros"));
-    if (filtros) {
-        document.getElementById("serviceCode").value = filtros.serviceCode;
+    if (filtros && filtros.startDate && filtros.endDate) {
         document.getElementById("startDate").value = filtros.startDate;
         document.getElementById("endDate").value = filtros.endDate;
-
-        currentParams = {
-            serviceCode: filtros.serviceCode,
-            start: formatearFecha(filtros.startDate),
-            end: formatearFecha(filtros.endDate)
-        };
-
-        fetchRecorrido();
+        // Solo se rellenan las fechas, no se ejecuta el informe automáticamente
     }
+
 
     if (typeof createBreadcrumb === 'function') createBreadcrumb();
 
@@ -957,3 +951,6 @@ document.getElementById("correoUsuario").addEventListener("input", actualizarBot
 document.getElementById("correoGrande").addEventListener("input", actualizarBotones);
 // Escuchar los cambios en el correo para actualizar los botones
 document.getElementById("correoSoloExcel").addEventListener("input", actualizarBotones);
+
+
+
