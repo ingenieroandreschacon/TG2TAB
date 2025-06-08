@@ -1,11 +1,13 @@
 package com.example._TRACK.Backend.Services;
 
 import com.example._TRACK.Backend.Entities.Reporte;
+
 import com.example._TRACK.Backend.repositories.ReporteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ReporteService {
@@ -13,32 +15,36 @@ public class ReporteService {
     @Autowired
     private ReporteRepository reporteRepository;
 
-    public List<Reporte> getAllReportes() {
-        return reporteRepository.findAll();
-    }
-
-    public Reporte getReporteById(Long id) {
-        return reporteRepository.findById(id).orElseThrow(() -> new RuntimeException("Reporte no encontrado"));
-    }
-
+    // Crear un nuevo reporte
     public Reporte createReporte(Reporte reporte) {
         return reporteRepository.save(reporte);
     }
 
-    public Reporte updateReporte(Long id, Reporte reporteDetails) {
-        Reporte reporte = reporteRepository.findById(id).orElseThrow(() -> new RuntimeException("Reporte no encontrado"));
-        reporte.setFechaReporte(reporteDetails.getFechaReporte());
-        reporte.setVehiculo(reporteDetails.getVehiculo());
-        reporte.setEstadoReporte(reporteDetails.getEstadoReporte());
-        reporte.setConductor(reporteDetails.getConductor());
-        reporte.setManifiesto(reporteDetails.getManifiesto());
-        reporte.setLocationData(reporteDetails.getLocationData());
-        reporte.setDescripcion(reporteDetails.getDescripcion());  // Actualización de la descripción
+    // Actualizar un reporte existente
+    public Reporte updateReporte(Long id, Reporte reporte) {
+        // Verificar si el reporte existe
+        Optional<Reporte> reporteExistente = reporteRepository.findById(id);
+        if (!reporteExistente.isPresent()) {
+            throw new RuntimeException("Reporte no encontrado");
+        }
+
+        // Actualizar el reporte
+        reporte.setId(id);  // Asegurarse de que el ID se mantenga igual
         return reporteRepository.save(reporte);
     }
 
+    // Obtener un reporte por ID
+    public Reporte getReporteById(Long id) {
+        return reporteRepository.findById(id).orElseThrow(() -> new RuntimeException("Reporte no encontrado"));
+    }
+
+    // Obtener todos los reportes
+    public List<Reporte> getAllReportes() {
+        return reporteRepository.findAll();
+    }
+
+    // Eliminar un reporte
     public void deleteReporte(Long id) {
-        Reporte reporte = reporteRepository.findById(id).orElseThrow(() -> new RuntimeException("Reporte no encontrado"));
-        reporteRepository.delete(reporte);
+        reporteRepository.deleteById(id);
     }
 }

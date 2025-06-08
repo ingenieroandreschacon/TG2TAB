@@ -1,6 +1,8 @@
 package com.example._TRACK.Backend.Services;
 
+import com.example._TRACK.Backend.Entities.Conductor;
 import com.example._TRACK.Backend.Entities.Manifiesto;
+import com.example._TRACK.Backend.Entities.Vehiculo;
 import com.example._TRACK.Backend.repositories.ManifiestoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,4 +44,34 @@ public class ManifiestoService {
     public void deleteManifiesto(Long id) {
         manifiestoRepository.deleteById(id);
     }
+
+
+    // Método para obtener el conductor asociado al manifiesto
+    public Conductor getConductorByManifiesto(Long manifiestoId) {
+        Manifiesto manifiesto = manifiestoRepository.findById(manifiestoId).orElseThrow(() -> new RuntimeException("Manifiesto no encontrado"));
+        return manifiesto.getConductor(); // Obtener el conductor del manifiesto
+    }
+
+    // Método para obtener los manifiestos asociados a un vehículo
+    public List<Manifiesto> getManifiestosByVehiculo(Long vehiculoId) {
+        // Crear una instancia del vehículo a partir de su id
+        Vehiculo vehiculo = new Vehiculo();
+        vehiculo.setId(vehiculoId);
+
+        return manifiestoRepository.findByVehiculo(vehiculo); // Buscar los manifiestos asociados
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

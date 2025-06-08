@@ -1,3 +1,8 @@
+package com.example._TRACK.Backend.Entities;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+
 @Entity
 public class Reporte {
 
@@ -5,10 +10,10 @@ public class Reporte {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;  // ID del reporte
 
-    private Date fechaReporte;  // Fecha del reporte
+    private Instant fechaReporte;  // Fecha del reporte
 
     @ManyToOne
-    @JoinColumn(name = "vehiculo_id")  // Relación con la entidad Vehiculo
+    @JoinColumn(name = "vehiculo_id")
     private Vehiculo vehiculo;  // Vehículo que realiza el reporte
 
     private String estadoReporte;  // Estado del reporte (Ej. "En ruta", "Detenido")
@@ -25,12 +30,12 @@ public class Reporte {
     @JoinColumn(name = "location_data_id")
     private LocationData locationData;  // Ubicación en el momento del reporte
 
-    private String descripcion;  // Relato o descripción del estado del reporte (campo agregado)
+    private String descripcion;  // Relato o descripción del estado del reporte
 
     @PrePersist
     public void prePersist() {
         if (fechaReporte == null) {
-            fechaReporte = new Date();  // Asigna la fecha y hora actual
+            fechaReporte = Instant.now();  // Asigna la fecha y hora actual
         }
     }
 
@@ -43,11 +48,11 @@ public class Reporte {
         this.id = id;
     }
 
-    public Date getFechaReporte() {
+    public Instant getFechaReporte() {
         return fechaReporte;
     }
 
-    public void setFechaReporte(Date fechaReporte) {
+    public void setFechaReporte(Instant fechaReporte) {
         this.fechaReporte = fechaReporte;
     }
 
