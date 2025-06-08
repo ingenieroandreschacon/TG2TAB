@@ -1,46 +1,262 @@
 <!DOCTYPE html>
+<!-- archivo: seguimientos.html -->
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Seguimientos - 365TrackLog</title>
-  <!-- ✅ RUTAS ABSOLUTAS -->
-  <link rel="stylesheet" href="/CSS/styles.css" />
-  <link rel="stylesheet" href="/includes/menu/menu.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Control Trafico  - 365TrackLog</title>
+
+    <!-- Estilos y librerías externas -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/spinner/spinner.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
+    <link rel="stylesheet" href="seguimientos.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
+
+    <!-- Scripts externos -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
+
 <body>
-  <div id="menu-container"></div>
-  <main style="text-align:center; margin-top:100px;">
-    <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png" alt="Icono" style="width:120px; opacity:0.6; margin-bottom:20px;">
-    <h1>Seguimientos</h1>
-    <p>Estamos trabajando para brindarte un mejor servicio.</p>
-  </main>
+<!-- Menú superior -->
+<div id="menu-container"></div>
+<div id="spinner-container"></div>
 
-  <!-- Menú dinámico desde includes -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      fetch('/includes/menu/menu.html')
-              .then(res => res.text())
-              .then(html => {
+
+
+<!-- Formulario de filtros -->
+<div class="recorrido-header">
+    <span class="titulo-lateral">Control Trafico</span>
+
+
+    <form class="recorrido-form" onsubmit="fetchReporte(); return false;">
+
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button id="btnAgregar Reporte" type="submit"  title="Agregar Reporte" class="boton-primario">
+                + NUEVO REPORTE
+            </button>
+        </div>
+
+
+
+
+        <div class="form-group">
+            <label for="serviceCode">Vehículo</label>
+            <select id="serviceCode" required>
+                <option value="">Elige un vehículo</option>
+                <option value="todos">Todos</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="startDate">Fecha desde</label>
+            <div class="date-wrapper">
+                <input type="date" id="startDate" required />
+                <button type="button" onclick="setFechaHoy('startDate')"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="endDate">Hasta</label>
+            <div class="date-wrapper">
+                <input type="date" id="endDate" required />
+                <button type="button" onclick="setFechaHoy('endDate')"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button id="btnGenerarInforme" type="submit"  title="Generar Informe" class="boton-primario">
+                GENERAR INFORME
+            </button>
+        </div>
+
+           </form>
+</div>
+
+<!-- Tabla de resultados -->
+<div class="tabla-recorrido" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
+    <table id="tabla-recorrido" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Estado</th>
+            <th>Fecha GPS</th>
+            <th>Hora GPS</th>
+            <th>Ubicación</th>
+            <th>Tiempo Lugar</th>
+            <th>Velocidad</th>
+            <th>Direccion</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- archivo: seguimientos.html -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cargar menú
+        fetch('/includes/menu/menu.html')
+            .then(res => res.text())
+            .then(html => {
                 document.getElementById('menu-container').innerHTML = html;
-
-                // Cargar el script del menú
                 const script = document.createElement('script');
                 script.src = '/includes/menu/menu.js';
-                script.onload = function() {
-                  // Inicializar el menú después de cargar
-                  if (typeof setupHamburgerMenu === 'function') {
-                    setupHamburgerMenu();
-                  }
-                  updateClock(); // Iniciar el reloj
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
                 };
                 document.body.appendChild(script);
-              })
-              .catch(error => console.error('Error loading menu:', error));
-    });
-  </script>
+            });
 
-  <!-- ✅ JS principal con ruta absoluta -->
-  <script src="/com/example/_TRACK/Backend/Controllers/app.js"></script>
+        // Cargar spinner
+        fetch('/includes/spinner/spinner.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('spinner-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/spinner/spinner.js';
+                document.body.appendChild(script);
+            });
+    });
+</script>
+
+<script type="module" src="seguimientos.js"></script>
+
+
+
+
+
+
+
+
+<!-- Modal para enviar o descargar informe -->
+<div id="modalCorreo" style="display: none; position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
+    align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
+        <h3 style="margin-bottom: 10px;">¿Cómo deseas recibir el informe?</h3>
+        <p style="font-size: 14px; margin-bottom: 20px;">Puedes esperar y descargarlo localmente o recibirlo por correo electrónico.</p>
+
+        <div style="margin-bottom: 15px;">
+            <label for="correoUsuario" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
+            <input type="email" id="correoUsuario" placeholder="tucorreo@ejemplo.com"
+                   style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
+            <small id="correoError" style="color: red; display: none;">Correo no válido. Asegúrate de que esté bien escrito.</small>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+            <button id="btnDescargar" onclick="descargarLocal()" style="flex: 1; background: #3498db; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+                Descargar aquí
+            </button>
+            <button id="btnEnviar" onclick="enviarPorCorreo()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
+                Enviar por correo
+            </button>
+        </div>
+
+        <button onclick="cerrarModal()" style="margin-top: 20px; background: transparent; color: #555; border: none; font-size: 14px; cursor: pointer;">
+            Cancelar
+        </button>
+    </div>
+</div>
+
+<!-- Modal para informes muy grandes (+30 días) -->
+<div id="modalInformeGrande" style="display: none; position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
+    align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
+        <h3 style="margin-bottom: 10px;">Informe muy grande</h3>
+        <p id="mensajeModalGrande" style="font-size: 14px; margin-bottom: 20px;">
+            <!-- Aquí se inyectará el texto desde JS -->
+        </p>
+
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label for="correoGrande" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
+            <input type="email" id="correoGrande" placeholder="tucorreo@ejemplo.com"
+                   style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: left;">
+            <label for="formatoArchivoGrande" style="display: block; margin-bottom: 5px; font-weight: bold;">Formato del informe:</label>
+            <select id="formatoArchivoGrande" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="pdf">PDF (.pdf)</option>
+            </select>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+            <button id="btnDescargarInforme" onclick="enviarInformeGrande(document.getElementById('correoGrande').value, document.getElementById('formatoArchivoGrande').value)" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
+                Enviar
+            </button>
+            <button onclick="cerrarModalGrande()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+<!-- Modal exclusivo para exportar Excel desde Backend -->
+<div id="modalSoloExcel" style="display: none; position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
+    align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
+
+        <h3 style="margin-bottom: 10px;">Exportar informe Excel</h3>
+        <p style="font-size: 14px; margin-bottom: 20px;">
+            ¿Deseas recibir el archivo Excel por correo electrónico?
+        </p>
+
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label for="correoSoloExcel" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
+            <input type="email" id="correoSoloExcel" placeholder="tucorreo@ejemplo.com"
+                   style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
+            <small id="correoSoloExcelError" style="color: red; display: none;">Correo no válido. Asegúrate de que esté bien escrito.</small>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+            <button id="btnEnviarExcel" onclick="enviarExcelCorreoBackend()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
+                Enviar
+            </button>
+            <button onclick="cerrarModalSoloExcel()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
 </body>
 </html>

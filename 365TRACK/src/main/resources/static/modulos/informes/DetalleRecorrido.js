@@ -1,5 +1,5 @@
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
-// archivo: DetalleRecorrido.js
+// archivo: seguimientos.js
 
 
 

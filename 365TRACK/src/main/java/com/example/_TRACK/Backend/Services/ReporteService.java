@@ -47,4 +47,17 @@ public class ReporteService {
     public void deleteReporte(Long id) {
         reporteRepository.deleteById(id);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

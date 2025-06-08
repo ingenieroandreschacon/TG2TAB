@@ -4,7 +4,7 @@ function createBreadcrumb(containerId = 'breadcrumb-container') {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const path = window.location.pathname; // Ejemplo: "/html/informes/DetalleRecorrido.html"
+    const path = window.location.pathname; // Ejemplo: "/html/informes/seguimientos.html"
     const segments = path.split('/').filter(seg => seg.length > 0);
 
     // Mapeo de nombres amigables para cada segmento
