@@ -84,14 +84,19 @@
             </button>
         </div>
 
+
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
-            <button id="btnAgregarReporte" type="submit"  title="Agregar Reporte" class="boton-primario">
+            <button id="btnAgregarReporte" type="button" title="Agregar Reporte" class="boton-primario">
                 + NUEVO REPORTE
             </button>
         </div>
 
-           </form>
+
+
+
+
+    </form>
 </div>
 
 <!-- Tabla de resultados -->
@@ -149,7 +154,6 @@
     });
 </script>
 
-<script type="module" src="seguimientos.js"></script>
 
 
 
@@ -311,40 +315,37 @@
 
 
 
-<!-- Modal para crear un nuevo reporte -->
-<div id="modalNuevoReporte" class="modal" style="display: none;">
-    <div class="modal-content">
-        <span class="close" id="cerrarModal">&times;</span>
-        <h2>Crear nuevo reporte</h2>
 
-        <label for="vehiculo">Vehículo</label>
-        <select id="vehiculo2" onchange="cargarManifiestos()">
+<!-- Modal para seleccionar vehículo -->
+<div id="modalSeleccionarVehiculo" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center;">
+        <h3>Seleccionar Vehículo</h3>
+        <select id="vehiculoSeleccionado" name="vehiculo" required>
             <option value="">Seleccione un vehículo</option>
-            <!-- Las opciones de vehículos se cargarán aquí -->
+            <!-- Opciones de vehículos se agregarán dinámicamente -->
         </select>
+        <div style="margin-top: 20px;">
+            <button type="button" id="btnGuardarVehiculo" onclick="guardarIdVehiculoEnLocal()">Guardar</button>
+            <button type="button" id="btnCancelar" onclick="cerrarModalSeleccionarVehiculo()">Cancelar</button>
+        </div>
+    </div>
+</div>
 
-        <label for="manifiesto">Manifiesto</label>
-        <select id="manifiesto">
+<!-- Modal para seleccionar Manifiesto -->
+<div id="modalManifiestos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center;">
+        <h3>Seleccionar Manifiesto</h3>
+        <select id="manifiestoReporte" name="manifiesto" required onchange="cargarConductorPorManifiesto()">
             <option value="">Seleccione un manifiesto</option>
-            <!-- Las opciones de manifiestos se cargarán aquí -->
+            <!-- Opciones de manifiestos se agregarán dinámicamente -->
         </select>
-
-        <label for="conductor">Conductor</label>
-        <input type="text" id="conductor" disabled />
-
-        <label for="estado">Estado</label>
-        <select id="estado">
-            <option value="EN RUTA">En ruta</option>
-            <option value="ESPERA CLIENTE">Espera cliente</option>
-            <option value="PRECONTABLE">Precontando</option>
-            <option value="ESPERA CARGUE">Espera cargue</option>
-            <option value="ESPERA DESCARGUE">Espera descargue</option>
-        </select>
-
-        <label for="descripcion">Descripción</label>
-        <textarea id="descripcion"></textarea>
-
-        <button id="guardarReporte" onclick="guardarReporte()">Guardar Reporte</button>
+        <div style="margin-top: 20px;">
+            <label for="conductorReporte">Conductor</label>
+            <input type="text" id="conductorReporte" name="conductor" required readonly />
+        </div>
+        <div style="margin-top: 20px;">
+            <button type="button" id="btnCancelarManifiesto" onclick="cerrarModalManifiesto()">Cancelar</button>
+        </div>
     </div>
 </div>
 
@@ -364,18 +365,7 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+<script type="module" src="seguimientos.js"></script>
 
 </body>
 </html>

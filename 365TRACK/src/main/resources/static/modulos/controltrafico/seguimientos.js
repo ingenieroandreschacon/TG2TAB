@@ -1,5 +1,5 @@
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
-// archivo: seguimientos.js
+
 
 
 
@@ -809,38 +809,6 @@ async function enviarInformeGrande(correo, formato) {
 
 
 
-function mostrarModalSoloExcel() {
-    const inputInicio = document.getElementById("startDate");
-    const inputFin = document.getElementById("endDate");
-    const selectPlaca = document.getElementById("vehiculo");
-
-    if (!inputInicio || !inputFin || !selectPlaca) {
-        mostrarToast("Error interno: campos no encontrados en el DOM.", "error");
-        return;
-    }
-
-    const fechaInicio = inputInicio.value;
-    const fechaFin = inputFin.value;
-    const placa = selectPlaca.value;
-
-    if (!fechaInicio || !fechaFin) {
-        mostrarToast("Por favor, selecciona un rango de fechas.", "error");
-        return;
-    }
-
-    if (!placa || placa === "") {
-        mostrarToast("Por favor, selecciona una placa.", "error");
-        return;
-    }
-
-    currentParams = {
-        vehiculo: placa,
-        start: formatearFecha(fechaInicio),
-        end: formatearFecha(fechaFin)
-    };
-
-    document.getElementById("modalSoloExcel").style.display = "flex";
-}
 
 
 
@@ -858,28 +826,7 @@ function mostrarModalSoloExcel() {
 
 
 
-function cerrarModalSoloExcel() {
-    const modal = document.getElementById("modalSoloExcel");
-    if (modal) modal.style.display = "none";
 
-}
-
-
-
-
-
-
-// Hacer funciones accesibles desde el HTML
-window.setFechaHoy = setFechaHoy;
-window.fetchReporte = fetchReporte;
-window.mostrarModalSoloExcel = mostrarModalSoloExcel;
-window.descargarLocal = descargarLocal;
-window.enviarPorCorreo = enviarPorCorreo;
-window.cerrarModal = cerrarModal;
-window.enviarInformeGrande = enviarInformeGrande;
-window.cerrarModalGrande = cerrarModalGrande;
-window.limpiarTabla = limpiarTabla;
-window.cargarPlacas = cargarPlacas;
 
 
 
@@ -958,17 +905,6 @@ document.getElementById("correoGrande").addEventListener("input", actualizarBoto
 
 
 
-// Función para abrir el modal nuevo reporte
-function mostrarModalNuevoReporte() {
-    document.getElementById("modalNuevoReporte").style.display = "flex";
-}
-
-// Cierra el modal
-document.getElementById("cerrarModal").addEventListener("click", function() {
-    document.getElementById("modalNuevoReporte").style.display = "none";
-});
-
-document.getElementById("btnAgregarReporte").addEventListener("click", mostrarModalNuevoReporte);
 
 
 
@@ -989,27 +925,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     } else {
         console.error("El botón 'btnGenerarInforme' no se encuentra en el DOM.");
     }
-
-    // Verifica que el botón "btnAgregar Reporte" existe antes de añadir el event listener
-    const btnAgregarReporte = document.getElementById("btnAgregarReporte");
-    if (btnAgregarReporte) {
-        btnAgregarReporte.addEventListener("click", function(event) {
-            event.preventDefault();  // Evita que se recargue la página por el formulario
-            mostrarModalNuevoReporte();  // Abre el modal para crear un nuevo reporte
-        });
-    } else {
-        console.error("El botón 'btnAgregar Reporte' no se encuentra en el DOM.");
-    }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1050,6 +965,202 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
 
+
 });
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Mostrar el modal para seleccionar vehículo al hacer clic en "Agregar Reporte"
+document.getElementById("btnAgregarReporte").addEventListener("click", function () {
+    document.getElementById("modalSeleccionarVehiculo").style.display = "flex"; // Muestra el modal
+    cargarVehiculos();  // Cargar los vehículos disponibles
+});
+
+// Función para cargar los vehículos disponibles
+function cargarVehiculos() {
+    fetch('http://localhost:8080/api/vehiculos')
+        .then(res => res.json())
+        .then(vehiculos => {
+            const select = document.getElementById("vehiculoSeleccionado");
+            vehiculos.forEach(v => {
+                const option = document.createElement("option");
+                option.value = v.id;  // Guardar el ID del vehículo
+                option.textContent = v.placa;  // Mostrar la placa del vehículo
+                select.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error("Error al cargar los vehículos:", error);
+        });
+}
+
+// Función para guardar el ID del vehículo en localStorage
+function guardarIdVehiculoEnLocal() {
+    const vehiculoId = document.getElementById("vehiculoSeleccionado").value;
+    if (vehiculoId) {
+        localStorage.setItem("vehiculoId", vehiculoId);  // Guardamos el ID del vehículo en localStorage
+        cerrarModalSeleccionarVehiculo();  // Cierra el modal después de guardar el vehículo
+        cargarManifiestos();  // Cargar los manifiestos relacionados con el vehículo seleccionado
+    } else {
+        alert("Por favor, selecciona un vehículo primero.");
+    }
+}
+
+// Función para cerrar el modal de selección de vehículo
+function cerrarModalSeleccionarVehiculo() {
+    document.getElementById("modalSeleccionarVehiculo").style.display = "none"; // Cierra el modal
+}
+
+// Función para cargar los manifiestos del vehículo seleccionado
+function cargarManifiestos() {
+    const vehiculoId = localStorage.getItem("vehiculoId");  // Obtener el ID del vehículo desde localStorage
+
+    if (!vehiculoId) {
+        alert("No se ha seleccionado un vehículo.");
+        return;  // Si no hay vehículo seleccionado, no hacer nada
+    }
+
+    // Mostrar el segundo modal para seleccionar manifiesto
+    document.getElementById("modalManifiestos").style.display = "flex";
+
+    fetch(`http://localhost:8080/api/manifiestos/vehiculo/${vehiculoId}`)
+        .then(res => res.json())
+        .then(manifiestos => {
+            const select = document.getElementById("manifiestoReporte");
+            select.innerHTML = '<option value="">Seleccione un manifiesto</option>';  // Limpiar opciones anteriores
+
+            if (manifiestos && Array.isArray(manifiestos)) {
+                manifiestos.forEach(m => {
+                    const option = document.createElement("option");
+                    option.value = m.id;  // Enviar el ID del manifiesto
+                    option.textContent = m.numeroManifiesto;  // Mostrar el número de manifiesto
+                    select.appendChild(option);
+                });
+            } else {
+                console.error("La respuesta no contiene una lista de manifiestos válida.");
+            }
+        })
+        .catch(error => {
+            console.error("Error al cargar los manifiestos:", error);
+        });
+}
+
+// Función para cargar el conductor del manifiesto seleccionado
+function cargarConductorPorManifiesto() {
+    const manifiestoId = document.getElementById("manifiestoReporte").value;
+
+    if (!manifiestoId) {
+        document.getElementById("conductorReporte").value = '';  // Limpiar el conductor si no hay manifiesto
+        return;
+    }
+
+    fetch(`http://localhost:8080/api/manifiestos/conductorMan/${manifiestoId}`)
+        .then(res => res.json())
+        .then(conductor => {
+            if (conductor) {
+                document.getElementById("conductorReporte").value = conductor.nombre;  // Rellenar el nombre del conductor
+            }
+        })
+        .catch(error => {
+            console.error("Error al cargar el conductor:", error);
+        });
+}
+
+// Función para limpiar el formulario
+function limpiarFormulario() {
+    document.getElementById("formNuevoReporte").reset();
+    document.getElementById("conductorReporte").value = '';
+    document.getElementById("manifiestoReporte").innerHTML = '<option value="">Seleccione un manifiesto</option>';
+}
+
+// Función para enviar el formulario de nuevo reporte
+function enviarNuevoReporte() {
+    const vehiculo = localStorage.getItem("vehiculoId");  // Usamos el ID del vehículo desde localStorage
+    const manifiesto = document.getElementById("manifiestoReporte").value;
+    const conductor = document.getElementById("conductorReporte").value;
+    const estadoReporte = document.getElementById("estadoReporte").value;
+    const descripcion = document.getElementById("descripcionReporte").value;
+    const ubicacion = document.getElementById("ubicacionReporte").value;
+
+    // Validación básica
+    if (!vehiculo || !manifiesto || !estadoReporte || !conductor) {
+        alert("Por favor, completa todos los campos obligatorios.");
+        return;
+    }
+
+    // Crear el objeto de datos
+    const reporteData = {
+        vehiculo: { id: vehiculo },  // Enviar solo el ID del vehículo
+        manifiesto: { id: manifiesto },  // Enviar solo el ID del manifiesto
+        conductor: conductor,  // El conductor será asignado automáticamente
+        estadoReporte: estadoReporte,
+        descripcion: descripcion,
+        locationData: {
+            address: ubicacion
+        }
+    };
+
+    // Enviar los datos al backend
+    fetch('http://localhost:8080/api/reporte', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(reporteData)
+    })
+        .then(response => response.json())
+        .then(data => {
+            alert("Reporte guardado con éxito!");
+            // Cierra el modal después de guardar el reporte
+            cerrarModalNuevoReporte();
+            // Opcional: recargar la tabla de reportes si es necesario
+            fetchReporte();
+        })
+        .catch(error => {
+            console.error("Error al guardar el reporte:", error);
+            alert("Hubo un error al guardar el reporte.");
+        });
+}
+
+// Función para cerrar el modal de nuevo reporte
+function cerrarModalNuevoReporte() {
+    document.getElementById("modalNuevoReporte").style.display = "none";
+}
+
+
+
+
+
+
+
+
+
+// Hacer funciones accesibles desde el HTML
+window.setFechaHoy = setFechaHoy;
+window.fetchReporte = fetchReporte;
+window.descargarLocal = descargarLocal;
+window.enviarPorCorreo = enviarPorCorreo;
+window.cerrarModal = cerrarModal;
+window.enviarInformeGrande = enviarInformeGrande;
+window.cerrarModalGrande = cerrarModalGrande;
+window.limpiarTabla = limpiarTabla;
+window.cargarPlacas = cargarPlacas;
+window.guardarIdVehiculoEnLocal = guardarIdVehiculoEnLocal;
+window.cargarConductorPorManifiesto = cargarConductorPorManifiesto;
+window.cargarManifiestos = cargarManifiestos;
+window.limpiarFormulario = limpiarFormulario;
+window.enviarNuevoReporte = enviarNuevoReporte;
