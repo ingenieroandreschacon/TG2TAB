@@ -1087,31 +1087,32 @@ function limpiarFormulario() {
     document.getElementById("manifiestoReporte").innerHTML = '<option value="">Seleccione un manifiesto</option>';
 }
 
-// Función para enviar el formulario de nuevo reporte
-function enviarNuevoReporte() {
-    const vehiculo = localStorage.getItem("vehiculoId");  // Usamos el ID del vehículo desde localStorage
-    const manifiesto = document.getElementById("manifiestoReporte").value;
-    const conductor = document.getElementById("conductorReporte").value;
+
+
+
+
+
+// Función para guardar el reporte
+function guardarReporte() {
+    const vehiculoId = localStorage.getItem("vehiculoId");  // Usamos el ID del vehículo desde localStorage
+    const manifiestoId = document.getElementById("manifiestoReporte").value;
+    const conductorId = document.getElementById("conductorReporte").value;
     const estadoReporte = document.getElementById("estadoReporte").value;
     const descripcion = document.getElementById("descripcionReporte").value;
-    const ubicacion = document.getElementById("ubicacionReporte").value;
 
     // Validación básica
-    if (!vehiculo || !manifiesto || !estadoReporte || !conductor) {
+    if (!vehiculoId || !manifiestoId || !estadoReporte || !conductorId) {
         alert("Por favor, completa todos los campos obligatorios.");
         return;
     }
 
-    // Crear el objeto de datos
+    // Crear el objeto de datos para el backend
     const reporteData = {
-        vehiculo: { id: vehiculo },  // Enviar solo el ID del vehículo
-        manifiesto: { id: manifiesto },  // Enviar solo el ID del manifiesto
-        conductor: conductor,  // El conductor será asignado automáticamente
+        vehiculo: { id: vehiculoId },  // Enviar solo el ID del vehículo
+        manifiesto: { id: manifiestoId },  // Enviar solo el ID del manifiesto
+        conductor: { id: conductorId },  // Enviar solo el ID del conductor
         estadoReporte: estadoReporte,
         descripcion: descripcion,
-        locationData: {
-            address: ubicacion
-        }
     };
 
     // Enviar los datos al backend
@@ -1126,7 +1127,7 @@ function enviarNuevoReporte() {
         .then(data => {
             alert("Reporte guardado con éxito!");
             // Cierra el modal después de guardar el reporte
-            cerrarModalNuevoReporte();
+            cerrarModalManifiesto();
             // Opcional: recargar la tabla de reportes si es necesario
             fetchReporte();
         })
@@ -1135,6 +1136,11 @@ function enviarNuevoReporte() {
             alert("Hubo un error al guardar el reporte.");
         });
 }
+
+
+
+
+
 
 // Función para cerrar el modal de nuevo reporte
 function cerrarModalNuevoReporte() {
@@ -1162,5 +1168,7 @@ window.cargarPlacas = cargarPlacas;
 window.guardarIdVehiculoEnLocal = guardarIdVehiculoEnLocal;
 window.cargarConductorPorManifiesto = cargarConductorPorManifiesto;
 window.cargarManifiestos = cargarManifiestos;
-window.limpiarFormulario = limpiarFormulario;
-window.enviarNuevoReporte = enviarNuevoReporte;
+window.guardarReporte = guardarReporte;
+window.cerrarModalManifiesto = cerrarModalManifiesto;
+
+

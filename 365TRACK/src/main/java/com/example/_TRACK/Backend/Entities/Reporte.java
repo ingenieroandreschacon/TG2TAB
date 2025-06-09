@@ -32,7 +32,7 @@ public class Reporte {
     @JoinColumn(name = "manifiesto_id")
     private Manifiesto manifiesto;  // Manifiesto asociado al reporte
 
-    @ManyToOne
+    @ManyToOne(optional = true)
     @JoinColumn(name = "location_data_id")
     private LocationData locationData;  // Ubicación en el momento del reporte
 

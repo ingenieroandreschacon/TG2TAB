@@ -331,7 +331,7 @@
     </div>
 </div>
 
-<!-- Modal para seleccionar Manifiesto -->
+<!-- Modal para seleccionar manifiesto -->
 <div id="modalManifiestos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
     <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center;">
         <h3>Seleccionar Manifiesto</h3>
@@ -343,11 +343,29 @@
             <label for="conductorReporte">Conductor</label>
             <input type="text" id="conductorReporte" name="conductor" required readonly />
         </div>
+
+        <!-- Nuevos campos de estado y descripción -->
         <div style="margin-top: 20px;">
-            <button type="button" id="btnCancelarManifiesto" onclick="cerrarModalManifiesto()">Cancelar</button>
+            <label for="estadoReporte">Estado</label>
+            <input type="text" id="estadoReporte" name="estadoReporte" required />
+        </div>
+
+        <div style="margin-top: 20px;">
+            <label for="descripcionReporte">Descripción</label>
+            <textarea id="descripcionReporte" name="descripcionReporte" required></textarea>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="button" id="btnGuardarReporte" onclick="guardarReporte()" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
+                Guardar
+            </button>
+            <button type="button" id="btnCancelarManifiesto" onclick="cerrarModalManifiesto()" style="background-color: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
+                Cancelar
+            </button>
         </div>
     </div>
 </div>
+
 
 
 
