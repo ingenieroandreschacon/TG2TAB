@@ -1,5 +1,5 @@
-/* Contenedor principal de la sección de recorrido */
-.recorrido-container {
+/* Contenedor principal de la sección de reporte */
+.reporte-container {
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -8,15 +8,15 @@
     min-height: 120vh; /* Aumenta la altura mínima del contenedor */
 }
 
-/* Título principal del recorrido */
-.recorrido-titulo {
+/* Título principal del reporte */
+.reporte-titulo {
     font-size: 24px;
     font-weight: bold;
     margin-bottom: 10px;
 }
 
 /* Formulario de filtros */
-.recorrido-form {
+.reporte-form {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -47,7 +47,7 @@
 }
 
 /* Botones del formulario */
-.recorrido-form button {
+.reporte-form button {
     padding: 9px 16px;
     font-weight: bold;
     background-color: #4285f4;
@@ -57,13 +57,13 @@
     cursor: pointer;
 }
 
-.recorrido-form button:hover {
+.reporte-form button:hover {
     background-color: #3367d6;
 }
 
 /* Ajustes responsivos para pantallas pequeñas */
 @media (max-width: 768px) {
-    .recorrido-form {
+    .reporte-form {
         flex-direction: column;
         width: 100%;
     }
@@ -81,8 +81,8 @@
     color: #333;
 }
 
-/* Encabezado superior del recorrido */
-.recorrido-header {
+/* Encabezado superior del reporte */
+.reporte-header {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -105,8 +105,8 @@
     width: auto;
 }
 
-/* Tabla de recorrido */
-#tabla-recorrido {
+/* Tabla de reporte */
+#tabla-reporte {
     font-family: 'Segoe UI', sans-serif;
     font-size: 14px;
     border-collapse: collapse;
@@ -114,31 +114,31 @@
 }
 
 /* Cabecera de la tabla */
-#tabla-recorrido thead {
+#tabla-reporte thead {
     background-color: #007bff;
     color: white;
 }
 
 /* Celdas de la tabla */
-#tabla-recorrido th,
-#tabla-recorrido td {
+#tabla-reporte th,
+#tabla-reporte td {
     padding: 10px;
     text-align: left;
 }
 
 /* Fila alterna en color claro */
-#tabla-recorrido tr:nth-child(even) {
+#tabla-reporte tr:nth-child(even) {
     background-color: #f9f9f9;
 }
 
 /* Hover en fila */
-#tabla-recorrido tr:hover {
+#tabla-reporte tr:hover {
     background-color: #e9f3ff;
     cursor: pointer;
 }
 
 /* Contenedor de tabla con scroll */
-.tabla-recorrido {
+.tabla-reporte {
     padding: 0 20px;
     max-height: none;
     overflow-x: auto;
@@ -162,12 +162,12 @@
 }
 
 /* Cabecera fija de DataTables */
-#tabla-recorrido thead th {
+#tabla-reporte thead th {
     background-color: #007bff !important;
     color: white !important;
 }
 
-#tabla-recorrido thead th:hover {
+#tabla-reporte thead th:hover {
     background-color: #007bff !important;
     color: white !important;
     cursor: default;
@@ -175,7 +175,7 @@
 
 /* Estilos responsivos para tablets */
 @media (max-width: 1024px) {
-    .recorrido-header {
+    .reporte-header {
         flex-wrap: wrap;
         gap: 16px;
         align-items: center;
@@ -190,7 +190,7 @@
         text-align: left;
     }
 
-    .recorrido-form {
+    .reporte-form {
         flex: 1 1 100%;
         display: flex;
         flex-wrap: wrap;
@@ -203,14 +203,14 @@
         min-width: 160px;
     }
 
-    .recorrido-form button {
+    .reporte-form button {
         flex: 1 1 100%;
     }
 }
 
 /* Estilos responsivos para celulares */
 @media (max-width: 768px) {
-    .recorrido-header {
+    .reporte-header {
         flex-direction: column;
         align-items: stretch;
         padding: 10px 12px;
@@ -221,7 +221,7 @@
         font-size: 17px;
     }
 
-    .recorrido-form {
+    .reporte-form {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
@@ -231,18 +231,18 @@
         width: 100%;
     }
 
-    .recorrido-form button {
+    .reporte-form button {
         width: 100%;
     }
 
-    .tabla-recorrido {
+    .tabla-reporte {
         padding: 0 20px;
         overflow-x: auto;
         overflow-y: visible;
     }
 
-    #tabla-recorrido th,
-    #tabla-recorrido td {
+    #tabla-reporte th,
+    #tabla-reporte td {
         font-size: 13px;
         padding: 8px 10px;
     }

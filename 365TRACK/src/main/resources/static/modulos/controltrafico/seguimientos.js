@@ -15,34 +15,53 @@ let currentParams = {};
 let tipoArchivoPendiente = null; // excel, csv, pdf
 
 
-// Carga las placas disponibles en el selector
-async function cargarPlacas() {
-    const res = await fetch(`${baseUrl}/api/location/placas`);
-    const placas = await res.json();
-    const select = document.getElementById("serviceCode");
 
-    placas.forEach(placa => {
-        const option = document.createElement("option");
-        option.value = placa;
-        option.textContent = placa;
-        select.appendChild(option);
-    });
+function cargarPlacas() {
+    fetch('http://localhost:8080/api/vehiculos')
+        .then(res => res.json())
+        .then(vehiculos => {
+            const select = document.getElementById("vehiculo");
 
-    select.addEventListener("change", limpiarTabla);
+            vehiculos.forEach(v => {
+                const option = document.createElement("option");
+                option.value = v.id;           // se envía el ID al backend
+                option.textContent = v.placa;  // se muestra la placa al usuario
+                select.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error("Error al cargar placas:", error);
+        });
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Limpia el contenido actual de la tabla
 function limpiarTabla() {
-    if ($.fn.DataTable.isDataTable('#tabla-recorrido')) {
-        $('#tabla-recorrido').DataTable().clear().destroy();
+    if ($.fn.DataTable.isDataTable('#tabla-reporte')) {
+        $('#tabla-reporte').DataTable().clear().destroy();
     }
-    document.querySelector("#tabla-recorrido tbody").innerHTML = "";
+    document.querySelector("#tabla-reporte tbody").innerHTML = "";
     rawData = [];
 }
 
 // Llama al backend y llena la tabla con los datos
 async function fetchReporte() {
-    const serviceCode = document.getElementById("serviceCode").value;
+    const vehiculo = document.getElementById("vehiculo").value;
     const startDate = document.getElementById("startDate").value;
     const endDate = document.getElementById("endDate").value;
 
@@ -66,22 +85,22 @@ async function fetchReporte() {
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
 
-    if (dias >= 365 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 1 año. Recuerda que solo se permite consultar un máximo de 2 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnAgregar Reporte"]);
+    if (dias >= 365 && vehiculo === "0") {
+        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 1 año. Recuerda que solo se permite consultar un máximo de 365 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnAgregar Reporte"]);
         return;
     }
 
 
-    if (dias >= 180 || serviceCode.toLowerCase() === "todos") {
+    if (dias >= 186) {
 
 
         tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', etc.
         currentParams = {
-            serviceCode,
+            vehiculo,
             start: formatearFecha(startDate),
             end: formatearFecha(endDate)
         };
-        mostrarModalInformeGrande(dias, serviceCode);
+        mostrarModalInformeGrande(dias, vehiculo);
         ocultarSpinner();
         return;
     }
@@ -92,14 +111,14 @@ async function fetchReporte() {
 
 
     currentParams = {
-        serviceCode,
+        vehiculo,
         start: formatearFecha(startDate),
         end: formatearFecha(endDate)
     };
 
-    const url = serviceCode === "todos"
-        ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
-        : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+    const url = vehiculo === "0"
+        ? `${baseUrl}/api/reporte/reportefecha?startDate=${currentParams.start}&endDate=${currentParams.end}`
+        : `${baseUrl}/api/reporte/reportefecha?vehiculo=${vehiculo}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
     try {
         const response = await fetch(url);
@@ -110,59 +129,45 @@ async function fetchReporte() {
 
         const data = await response.json();
         rawData = data;
-        const tbody = document.querySelector("#tabla-recorrido tbody");
+        const tbody = document.querySelector("#tabla-reporte tbody");
         const fragment = document.createDocumentFragment();
 
         data.forEach(item => {
             const fecha = new Date(item.registradoEn);
+
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td>${item.serviceCode}</td>
-                <td>${item.vehicleStatus || ''}</td>
-                <td>${fecha.toLocaleDateString()}</td>
-                <td>${fecha.toLocaleTimeString()}</td>
-                <td><a href="https://www.google.com/maps?q=${item.latitude},${item.longitude}" target="_blank" style="color:blue; text-decoration:underline;">${item.address || ''}</a></td>
-                <td>${formatearTiempoLugar(item.samePlaceMinutes || 0)}</td>
-                <td>${item.speed || 0} km/h</td>                
-                 <td>${item.direction} </td>
-                <td>${item.latitude}</td>
-                <td>${item.longitude}</td>`;
+        <td>${item.vehiculo?.placa || 'N/D'}</td>
+        <td>${item.manifiesto?.numeroManifiesto || 'N/D'}</td>
+        <td>${item.conductor?.nombre || 'N/D'}</td>
+        <td>${item.estadoReporte || ''}</td>
+        <td>${fecha.toLocaleTimeString()}</td>
+        <td>${fecha.toLocaleDateString()}</td>
+        <td>${item.descripcion || ''}</td>
+        <td>
+            <a href="https://www.google.com/maps?q=${item.locationData?.latitude},${item.locationData?.longitude}"
+               target="_blank"
+               style="color:blue; text-decoration:underline;">
+               ${item.locationData?.address || 'Ver mapa'}
+            </a>
+        </td>
+    `;
             fragment.appendChild(tr);
         });
+
+
+
+
 
         tbody.appendChild(fragment);
 
         setTimeout(() => {
-            dataTable = new DataTable('#tabla-recorrido', {
+            dataTable = new DataTable('#tabla-reporte', {
                 responsive: true,
                 pageLength: 25,
                 dom: 'Blfrtip',
                 buttons: [
-                    {
-                        text: '<i class="fas fa-map-marked-alt"></i> Ver Mapa',
-                        className: 'btn-ver-mapa-dt',
-                        action: function () {
-                            const start = new Date(document.getElementById("startDate").value);
-                            const end = new Date(document.getElementById("endDate").value);
-                            const dias = Math.floor((end - start) / (1000 * 60 * 60 * 24));
 
-                            if (dias > 5) {
-                                mostrarToast("El rango de fechas es muy largo para mostrar en el mapa (máximo 5 días).", "error");
-                                return;
-                            }
-
-                            sessionStorage.setItem("recorridoPuntos", JSON.stringify(rawData));
-                            sessionStorage.setItem("recorridoFiltros", JSON.stringify({
-
-                                startDate: document.getElementById("startDate").value,
-                                endDate: document.getElementById("endDate").value
-                            }));
-                            window.location.href = "mapa_recorrido.html";
-
-                        }
-
-
-                    },
                     {
                         extend: 'collection',
                         text: '<i class="fas fa-download"></i> Exportar',
@@ -221,6 +226,26 @@ async function fetchReporte() {
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Formatea fechas al estilo esperado por el backend
 function formatearFecha(fechaInput) {
     const [yyyy, mm, dd] = fechaInput.split("-");
@@ -247,6 +272,12 @@ function validarFechasYControlarBoton() {
     if (boton.disabled) mostrarToast("No se permiten fechas futuras.", "error");
 }
 
+
+
+
+
+
+
 // Asigna la fecha de hoy a un input
 function setFechaHoy(idInput) {
     const hoy = new Date();
@@ -258,17 +289,27 @@ function setFechaHoy(idInput) {
 }
 
 
+
+
+
 // Inicializador
 document.addEventListener("DOMContentLoaded", async function () {
     await cargarPlacas();
 
-    const filtros = JSON.parse(sessionStorage.getItem("recorridoFiltros"));
+    const vehiculo = document.getElementById("vehiculo");
+    if (vehiculo) {
+        const selectedValue = vehiculo.value;
+        // Llama a la función de tu lógica aquí
+    } else {
+        console.error("El select con id 'vehiculo' no se encuentra en el DOM.");
+    }
+
+    const filtros = JSON.parse(sessionStorage.getItem("reporteFiltros"));
     if (filtros && filtros.startDate && filtros.endDate) {
         document.getElementById("startDate").value = filtros.startDate;
         document.getElementById("endDate").value = filtros.endDate;
         // Solo se rellenan las fechas, no se ejecuta el informe automáticamente
     }
-
 
     if (typeof createBreadcrumb === 'function') createBreadcrumb();
 
@@ -283,6 +324,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.getElementById("endDate").addEventListener("change", limpiarTabla);
 
 });
+
+
+
+
+
 
 
 function formatearTiempoLugar(minutosRaw) {
@@ -300,11 +346,16 @@ function formatearTiempoLugar(minutosRaw) {
 }
 
 
+
+
 function calcularRangoDias() {
     const start = new Date(document.getElementById("startDate").value);
     const end = new Date(document.getElementById("endDate").value);
     return Math.floor((end - start) / (1000 * 60 * 60 * 24));
 }
+
+
+
 
 
 
@@ -321,10 +372,15 @@ function mostrarModalCorreoConOpcion(tipo) {
 
 
 
+
+
 function cerrarModal() {
     const modal = document.getElementById("modalCorreo");
     if (modal) modal.style.display = "none";
 }
+
+
+
 
 async function descargarLocal() {
     cerrarModal();
@@ -340,6 +396,10 @@ async function descargarLocal() {
 
     mostrarToast("✅ Informe generado correctamente.", "success");
 }
+
+
+
+
 
 
 
@@ -367,46 +427,52 @@ async function enviarPorCorreo() {
 
 
 
+
+
+
+
 // Exporta los datos a Excel con hipervínculos
 async function exportarExcel() {
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Recorrido');
+    const sheet = workbook.addWorksheet('reporte');
 
+    // Definición de las columnas para el Excel
     sheet.columns = [
-        {header: 'Vehículo', key: 'vehiculo', width: 20},
-        {header: 'Estado', key: 'estado', width: 15},
-        {header: 'Fecha GPS', key: 'fecha', width: 15},
-        {header: 'Hora GPS', key: 'hora', width: 15},
-        {header: 'Ubicación', key: 'ubicacion', width: 40},
-        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
-        {header: 'Velocidad', key: 'velocidad', width: 15},
-        {header: 'Direccion', key: 'direccion', width: 40},
-        {header: 'Latitud', key: 'latitud', width: 15},
-        {header: 'Longitud', key: 'longitud', width: 15}
+        { header: 'Vehículo', key: 'vehiculo', width: 20 },
+        { header: 'Manifiesto', key: 'manifiesto', width: 15 },
+        { header: 'Conductor', key: 'conductor', width: 30 },
+        { header: 'Estado', key: 'estado', width: 15 },
+        { header: 'Hora Reporte', key: 'horaReporte', width: 15 },
+        { header: 'Fecha Reporte', key: 'fechaReporte', width: 15 },
+        { header: 'Descripción', key: 'descripcion', width: 40 },
+        { header: 'Ubicación', key: 'ubicacion', width: 40 },
     ];
 
     rawData.forEach(item => {
         const fecha = new Date(item.registradoEn);
-        const lat = item.latitude;
-        const lon = item.longitude;
-        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const lat = item.locationData?.latitude || 'N/D';
+        const lon = item.locationData?.longitude || 'N/D';
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
+
         const row = sheet.addRow({
-            vehiculo: item.serviceCode,
-            estado: item.vehicleStatus || '',
-            fecha: fecha.toLocaleDateString(),
-            hora: fecha.toLocaleTimeString(),
-            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
-            velocidad: `${item.speed || 0} km/h`,
-            tiempo: formatearTiempoLugar(item.samePlaceMinutes),
-            direccion: item.direction,
-            latitud: lat,
-            longitud: lon
+            vehiculo: item.vehiculo?.placa || 'N/D',  // Asegúrate de que 'placa' esté bien referenciado en los datos
+            manifiesto: item.manifiesto?.numeroManifiesto || 'N/D',
+            conductor: item.conductor?.nombre || 'N/D',
+            estado: item.estadoReporte || 'N/D',
+            horaReporte: fecha.toLocaleTimeString(),
+            fechaReporte: fecha.toLocaleDateString(),
+            descripcion: item.descripcion || 'N/D',
+            ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` }
         });
-        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
+
+        // Establece los hipervínculos para la columna 'Ubicación'
+        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
     });
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+
+    // Genera el archivo Excel
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer]), nombreArchivo);
 }
@@ -418,71 +484,75 @@ async function exportarExcel() {
 
 
 
-
-//Exporta local
+// Exporta datos a CSV desde rawData con columnas según tabla HTML
 function exportarCSVDesdeRawData() {
     const encabezados = [
-        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
-        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+        "Vehículo", "Manifiesto", "Conductor", "Estado",
+        "Hora Reporte", "Fecha Reporte", "Descripción", "Ubicación"
     ];
 
     const filas = rawData.map(item => {
         const fecha = new Date(item.registradoEn);
-        const direccion = item.address || `Ubicación ${item.latitude}, ${item.longitude}`;
+        const lat = item.locationData?.latitude || 'N/D';
+        const lon = item.locationData?.longitude || 'N/D';
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
+
         return [
-            `"${item.serviceCode}"`,
-            `"${item.vehicleStatus || ''}"`,
-            `"${fecha.toLocaleDateString()}"`,
+            `"${item.vehiculo?.placa || 'N/D'}"`,
+            `"${item.manifiesto?.numeroManifiesto || 'N/D'}"`,
+            `"${item.conductor?.nombre || 'N/D'}"`,
+            `"${item.estadoReporte || 'N/D'}"`,
             `"${fecha.toLocaleTimeString()}"`,
-            `"${direccion}"`,
-            `"${formatearTiempoLugar(item.samePlaceMinutes || 0)}"`,
-            `"${item.speed || 0} km/h"`,
-            `"${item.direction}"`,
-            `"${item.latitude}"`,
-            `"${item.longitude}"`
+            `"${fecha.toLocaleDateString()}"`,
+            `"${item.descripcion || ''}"`,
+            `"${direccion}"`
         ].join(",");
     });
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
-    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
 
     saveAs(blob, nombreArchivo);
 }
 
-//Exporta local
+
+
+
+
+
+
+
 function exportarPDFDesdeRawData() {
     const encabezados = [
-        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
-        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+        "Vehículo", "Manifiesto", "Conductor", "Estado",
+        "Hora Reporte", "Fecha Reporte", "Descripción", "Ubicación"
     ];
 
     const cuerpo = rawData.map(item => {
         const fecha = new Date(item.registradoEn);
-        const lat = item.latitude;
-        const lon = item.longitude;
-        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const lat = item.locationData?.latitude || "N/D";
+        const lon = item.locationData?.longitude || "N/D";
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
         const url = `https://www.google.com/maps?q=${lat},${lon}`;
 
         return [
-            item.serviceCode,
-            item.vehicleStatus || '',
-            fecha.toLocaleDateString(),
+            item.vehiculo?.placa || "N/D",
+            item.manifiesto?.numeroManifiesto || "N/D",
+            item.conductor?.nombre || "N/D",
+            item.estadoReporte || "N/D",
             fecha.toLocaleTimeString(),
-            {text: direccion, link: url, color: 'blue', decoration: 'underline'},
-            formatearTiempoLugar(item.samePlaceMinutes || 0),
-            `${item.speed || 0} km/h`,
-            item.direction,
-            lat,
-            lon
+            fecha.toLocaleDateString(),
+            item.descripcion || "",
+            { text: direccion, link: url, color: 'blue', decoration: 'underline' }
         ];
     });
 
     const docDefinition = {
         content: [
-            {text: 'Informe de Recorrido', style: 'header'},
+            { text: 'Informe de reporte', style: 'header' },
             {
                 style: 'tableExample',
                 table: {
@@ -493,16 +563,23 @@ function exportarPDFDesdeRawData() {
             }
         ],
         styles: {
-            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
-            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
+            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
+            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
         }
     };
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
 
     pdfMake.createPdf(docDefinition).download(nombreArchivo);
 }
+
+
+
+
+
+
+
 
 
 async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
@@ -525,6 +602,13 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
 }
 
 
+
+
+
+
+
+
+
 async function generarYEnviarExcel(correo) {
     if (!rawData || rawData.length === 0) {
         mostrarToast("No hay datos para exportar", "error");
@@ -532,41 +616,38 @@ async function generarYEnviarExcel(correo) {
     }
 
     const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Recorrido');
+    const sheet = workbook.addWorksheet('reporte');
 
     sheet.columns = [
-        {header: 'Vehículo', key: 'vehiculo', width: 20},
-        {header: 'Estado', key: 'estado', width: 15},
-        {header: 'Fecha GPS', key: 'fecha', width: 15},
-        {header: 'Hora GPS', key: 'hora', width: 15},
-        {header: 'Ubicación', key: 'ubicacion', width: 40},
-        {header: 'Tiempo Lugar', key: 'tiempo', width: 40},
-        {header: 'Velocidad', key: 'velocidad', width: 15},
-        {header: 'Dirección', key: 'direccion', width: 40},
-        {header: 'Latitud', key: 'latitud', width: 15},
-        {header: 'Longitud', key: 'longitud', width: 15}
+        { header: 'Vehículo', key: 'vehiculo', width: 20 },
+        { header: 'Manifiesto', key: 'manifiesto', width: 15 },
+        { header: 'Conductor', key: 'conductor', width: 20 },
+        { header: 'Estado', key: 'estado', width: 15 },
+        { header: 'Hora Reporte', key: 'hora', width: 15 },
+        { header: 'Fecha Reporte', key: 'fecha', width: 15 },
+        { header: 'Descripción', key: 'descripcion', width: 40 },
+        { header: 'Ubicación', key: 'ubicacion', width: 40 }
     ];
 
     for (const item of rawData) {
         const fecha = new Date(item.registradoEn);
-        const lat = item.latitude;
-        const lon = item.longitude;
-        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const lat = item.locationData?.latitude || "N/D";
+        const lon = item.locationData?.longitude || "N/D";
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
+        const url = `https://www.google.com/maps?q=${lat},${lon}`;
 
         const row = sheet.addRow({
-            vehiculo: item.serviceCode,
-            estado: item.vehicleStatus || '',
-            fecha: fecha.toLocaleDateString(),
+            vehiculo: item.vehiculo?.placa || "N/D",
+            manifiesto: item.manifiesto?.numeroManifiesto || "N/D",
+            conductor: item.conductor?.nombre || "N/D",
+            estado: item.estadoReporte || '',
             hora: fecha.toLocaleTimeString(),
-            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`},
-            velocidad: `${item.speed || 0} km/h`,
-            tiempo: formatearTiempoLugar(item.samePlaceMinutes || 0),
-            direccion: item.direction || '',
-            latitud: lat,
-            longitud: lon
+            fecha: fecha.toLocaleDateString(),
+            descripcion: item.descripcion || '',
+            ubicacion: { text: direccion, hyperlink: url }
         });
 
-        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
+        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
     }
 
     const buffer = await workbook.xlsx.writeBuffer();
@@ -574,11 +655,18 @@ async function generarYEnviarExcel(correo) {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `Reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.xlsx`;
 
     await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
 }
+
+
+
+
+
+
+
 
 
 async function generarYEnviarCSV(correo) {
@@ -588,38 +676,41 @@ async function generarYEnviarCSV(correo) {
     }
 
     const encabezados = [
-        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
-        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+        "Vehículo", "Manifiesto", "Conductor", "Estado", "Hora Reporte",
+        "Fecha Reporte", "Descripción", "Ubicación"
     ];
 
     const filas = rawData.map(item => {
         const fecha = new Date(item.registradoEn);
-        const direccion = item.address || `Ubicación ${item.latitude}, ${item.longitude}`;
+        const lat = item.locationData?.latitude || "";
+        const lon = item.locationData?.longitude || "";
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
+
         return [
-            `"${item.serviceCode}"`,
-            `"${item.vehicleStatus || ''}"`,
-            `"${fecha.toLocaleDateString()}"`,
+            `"${item.vehiculo?.placa || ''}"`,
+            `"${item.manifiesto?.numeroManifiesto || ''}"`,
+            `"${item.conductor?.nombre || ''}"`,
+            `"${item.estadoReporte || ''}"`,
             `"${fecha.toLocaleTimeString()}"`,
-            `"${direccion}"`,
-            `"${formatearTiempoLugar(item.samePlaceMinutes || 0)}"`,
-            `"${item.speed || 0} km/h"`,
-            `"${item.direction || ''}"`,
-            `"${item.latitude}"`,
-            `"${item.longitude}"`
+            `"${fecha.toLocaleDateString()}"`,
+            `"${item.descripcion || ''}"`,
+            `"${direccion}"`
         ].join(",");
     });
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
 
-    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
-    const mimeType = blob.type;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
-
-    console.log("CSV generado:", blob);
-    await subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo);
+    await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
 }
+
+
+
+
+
 
 
 async function generarYEnviarPDF(correo) {
@@ -629,33 +720,32 @@ async function generarYEnviarPDF(correo) {
     }
 
     const encabezados = [
-        "Vehículo", "Estado", "Fecha GPS", "Hora GPS", "Ubicación",
-        "Tiempo Lugar", "Velocidad", "Dirección", "Latitud", "Longitud"
+        "Vehículo", "Manifiesto", "Conductor", "Estado",
+        "Hora Reporte", "Fecha Reporte", "Descripción", "Ubicación"
     ];
 
     const cuerpo = rawData.map(item => {
         const fecha = new Date(item.registradoEn);
-        const lat = item.latitude;
-        const lon = item.longitude;
-        const direccion = item.address || `Ubicación ${lat}, ${lon}`;
+        const lat = item.locationData?.latitude || '';
+        const lon = item.locationData?.longitude || '';
+        const direccion = item.locationData?.address || `Ubicación ${lat}, ${lon}`;
         const url = `https://www.google.com/maps?q=${lat},${lon}`;
+
         return [
-            item.serviceCode,
-            item.vehicleStatus || '',
-            fecha.toLocaleDateString(),
+            item.vehiculo?.placa || '',
+            item.manifiesto?.numeroManifiesto || '',
+            item.conductor?.nombre || '',
+            item.estadoReporte || '',
             fecha.toLocaleTimeString(),
-            {text: direccion, link: url, color: 'blue', decoration: 'underline'},
-            formatearTiempoLugar(item.samePlaceMinutes || 0),
-            `${item.speed || 0} km/h`,
-            item.direction,
-            lat,
-            lon
+            fecha.toLocaleDateString(),
+            item.descripcion || '',
+            { text: direccion, link: url, color: 'blue', decoration: 'underline' }
         ];
     });
 
     const docDefinition = {
         content: [
-            {text: 'Informe de Recorrido', style: 'header'},
+            { text: 'Informe de Reporte', style: 'header' },
             {
                 style: 'tableExample',
                 table: {
@@ -666,13 +756,13 @@ async function generarYEnviarPDF(correo) {
             }
         ],
         styles: {
-            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
-            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
+            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
+            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
         }
     };
 
-    const placa = currentParams.serviceCode === "todos" ? "todos" : currentParams.serviceCode;
-    const nombreArchivo = `Recorrido_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
+    const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
+    const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.pdf`;
 
     pdfMake.createPdf(docDefinition).getBlob(async function (blob) {
         if (!blob || blob.size === 0) {
@@ -684,11 +774,14 @@ async function generarYEnviarPDF(correo) {
 }
 
 
-function mostrarModalInformeGrande(dias, serviceCode) {
-    const mensaje = (dias >= 31 && serviceCode.toLowerCase() === "todos")
-        ? "El rango de fechas supera 30 días y seleccionaste todos los vehículos. El informe puede ser muy grande, así que será generado y enviado a tu correo."
-        : dias >= 31
-            ? "El rango de fechas seleccionado supera 30 días. El informe será generado y enviado a tu correo."
+
+
+
+function mostrarModalInformeGrande(dias, vehiculo) {
+    const mensaje = (dias >= 186&& vehiculo === "0")
+        ? "El rango de fechas supera 180 días y seleccionaste todos los vehículos. El informe puede ser muy grande, así que será generado y enviado a tu correo."
+        : dias >= 365
+            ? "El rango de fechas seleccionado supera 365 días. El informe será generado y enviado a tu correo."
             : "Seleccionaste todos los vehículos. El informe puede ser muy grande y será enviado por correo.";
 
     document.getElementById("mensajeModalGrande").textContent = mensaje;
@@ -714,12 +807,12 @@ async function enviarInformeGrande(correo, formato) {
     mostrarToast("📧 Consultando y generando informe...", "success");
 
     try {
-        const url = currentParams.serviceCode === "todos"
-            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
-            : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+        const url = currentParams.vehiculo === "0"
+            ? `${baseUrl}/api/reporte/reportefecha?startDate=${currentParams.start}&endDate=${currentParams.end}`
+            : `${baseUrl}/api/reporte/reportefecha?vehiculo=${currentParams.vehiculo}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
         const res = await fetch(url);
-        if (!res.ok) throw new Error("Error al consultar datos del recorrido");
+        if (!res.ok) throw new Error("Error al consultar datos del reporte");
 
         rawData = await res.json();
 
@@ -740,10 +833,13 @@ async function enviarInformeGrande(correo, formato) {
 
 
 
+
+
+
 function mostrarModalSoloExcel() {
     const inputInicio = document.getElementById("startDate");
     const inputFin = document.getElementById("endDate");
-    const selectPlaca = document.getElementById("serviceCode");
+    const selectPlaca = document.getElementById("vehiculo");
 
     if (!inputInicio || !inputFin || !selectPlaca) {
         mostrarToast("Error interno: campos no encontrados en el DOM.", "error");
@@ -765,7 +861,7 @@ function mostrarModalSoloExcel() {
     }
 
     currentParams = {
-        serviceCode: placa,
+        vehiculo: placa,
         start: formatearFecha(fechaInicio),
         end: formatearFecha(fechaFin)
     };
@@ -773,6 +869,14 @@ function mostrarModalSoloExcel() {
     document.getElementById("modalSoloExcel").style.display = "flex";
 }
 
+
+
+
+
+
+
+
+//ojo este es  solo para informe gps
 
 async function enviarExcelCorreoBackend() {
     const correo = document.getElementById("correoSoloExcel").value.trim();
@@ -796,8 +900,8 @@ async function enviarExcelCorreoBackend() {
         endDate: currentParams.end
     });
 
-    if (currentParams.serviceCode && currentParams.serviceCode.toLowerCase() !== "todos") {
-        params.append("serviceCode", currentParams.serviceCode);
+    if (currentParams.vehiculo && currentParams.vehiculo !== "0") {
+        params.append("vehiculo", currentParams.vehiculo);
     }
 
     console.log("📤 Enviando al backend:", {
@@ -805,7 +909,7 @@ async function enviarExcelCorreoBackend() {
         formato: "excel",
         startDate: currentParams.start,
         endDate: currentParams.end,
-        serviceCode: currentParams.serviceCode
+        vehiculo: currentParams.vehiculo
     });
 
     console.log("🌐 URL final enviada:", `/api/informes/generar-y-enviar?${params.toString()}`);
@@ -829,11 +933,22 @@ async function enviarExcelCorreoBackend() {
 }
 
 
+
+
+
+
+
+
+
 function cerrarModalSoloExcel() {
     const modal = document.getElementById("modalSoloExcel");
     if (modal) modal.style.display = "none";
 
 }
+
+
+
+
 
 
 // Hacer funciones accesibles desde el HTML

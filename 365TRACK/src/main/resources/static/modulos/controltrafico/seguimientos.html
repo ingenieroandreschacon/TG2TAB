@@ -39,11 +39,11 @@
 
 
 <!-- Formulario de filtros -->
-<div class="recorrido-header">
+<div class="reporte-header">
     <span class="titulo-lateral">Control Trafico</span>
 
 
-    <form class="recorrido-form" onsubmit="fetchReporte(); return false;">
+    <form class="reporte-form" onsubmit="fetchReporte(); return false;">
 
 
 
@@ -51,12 +51,18 @@
 
 
         <div class="form-group">
-            <label for="serviceCode">Vehículo</label>
-            <select id="serviceCode" required>
+            <label>Vehículo</label>
+            <select id="vehiculo">
                 <option value="">Elige un vehículo</option>
-                <option value="todos">Todos</option>
+                <option value="0">Todos</option>
             </select>
         </div>
+
+
+
+
+
+
         <div class="form-group">
             <label for="startDate">Fecha desde</label>
             <div class="date-wrapper">
@@ -89,25 +95,30 @@
 </div>
 
 <!-- Tabla de resultados -->
-<div class="tabla-recorrido" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
-    <table id="tabla-recorrido" class="display" style="width:100%">
+<div class="tabla-reporte" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
+    <table id="tabla-reporte" class="display" style="width:100%">
         <thead>
         <tr>
             <th>Vehículo</th>
+            <th>Manifiesto</th>
+            <th>Conductor</th>
             <th>Estado</th>
-            <th>Fecha GPS</th>
-            <th>Hora GPS</th>
-            <th>Ubicación</th>
-            <th>Tiempo Lugar</th>
-            <th>Velocidad</th>
-            <th>Direccion</th>
-            <th>Latitud</th>
-            <th>Longitud</th>
+            <th>Hora Reporte</th>
+            <th>Dia Reporte</th>
+            <th>Descripcion</th>
+            <th>Ubicacion</th>
+
         </tr>
         </thead>
         <tbody></tbody>
     </table>
 </div>
+
+
+
+
+
+
 
 <!-- archivo: seguimientos.html -->
 <script>
@@ -147,6 +158,57 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- Modal para enviar o descargar informe -->
 <div id="modalCorreo" style="display: none; position: fixed; top: 0; left: 0;
     width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
@@ -178,7 +240,7 @@
     </div>
 </div>
 
-<!-- Modal para informes muy grandes (+30 días) -->
+<!-- Modal para informes muy grandes (+180 días) -->
 <div id="modalInformeGrande" style="display: none; position: fixed; top: 0; left: 0;
     width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
     align-items: center; justify-content: center;">
