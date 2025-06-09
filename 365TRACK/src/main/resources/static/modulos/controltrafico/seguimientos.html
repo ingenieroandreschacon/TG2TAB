@@ -79,14 +79,14 @@
         </div>
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
-            <button id="btnGenerarInforme" type="submit"  title="Generar Informe" class="boton-primario">
+            <button id="btnGenerarInforme2" type="submit"  title="Generar Informe" class="boton-primario">
                 GENERAR INFORME
             </button>
         </div>
 
         <div class="form-group">
             <label style="opacity: 0;">Botón</label>
-            <button id="btnAgregar Reporte" type="submit"  title="Agregar Reporte" class="boton-primario">
+            <button id="btnAgregarReporte" type="submit"  title="Agregar Reporte" class="boton-primario">
                 + NUEVO REPORTE
             </button>
         </div>
@@ -240,6 +240,13 @@
     </div>
 </div>
 
+
+
+
+
+
+
+
 <!-- Modal para informes muy grandes (+180 días) -->
 <div id="modalInformeGrande" style="display: none; position: fixed; top: 0; left: 0;
     width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
@@ -283,35 +290,83 @@
 
 
 
-<!-- Modal exclusivo para exportar Excel desde Backend -->
-<div id="modalSoloExcel" style="display: none; position: fixed; top: 0; left: 0;
-    width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;
-    align-items: center; justify-content: center;">
-    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 420px; width: 90%;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: center; position: relative;">
 
-        <h3 style="margin-bottom: 10px;">Exportar informe Excel</h3>
-        <p style="font-size: 14px; margin-bottom: 20px;">
-            ¿Deseas recibir el archivo Excel por correo electrónico?
-        </p>
 
-        <div style="margin-bottom: 15px; text-align: left;">
-            <label for="correoSoloExcel" style="display: block; margin-bottom: 5px; font-weight: bold;">Correo electrónico:</label>
-            <input type="email" id="correoSoloExcel" placeholder="tucorreo@ejemplo.com"
-                   style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;" />
-            <small id="correoSoloExcelError" style="color: red; display: none;">Correo no válido. Asegúrate de que esté bien escrito.</small>
-        </div>
 
-        <div style="display: flex; justify-content: space-between; gap: 10px;">
-            <button id="btnEnviarExcel" onclick="enviarExcelCorreoBackend()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
-                Enviar
-            </button>
-            <button onclick="cerrarModalSoloExcel()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
-                Cancelar
-            </button>
-        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Modal para crear un nuevo reporte -->
+<div id="modalNuevoReporte" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close" id="cerrarModal">&times;</span>
+        <h2>Crear nuevo reporte</h2>
+
+        <label for="vehiculo">Vehículo</label>
+        <select id="vehiculo2" onchange="cargarManifiestos()">
+            <option value="">Seleccione un vehículo</option>
+            <!-- Las opciones de vehículos se cargarán aquí -->
+        </select>
+
+        <label for="manifiesto">Manifiesto</label>
+        <select id="manifiesto">
+            <option value="">Seleccione un manifiesto</option>
+            <!-- Las opciones de manifiestos se cargarán aquí -->
+        </select>
+
+        <label for="conductor">Conductor</label>
+        <input type="text" id="conductor" disabled />
+
+        <label for="estado">Estado</label>
+        <select id="estado">
+            <option value="EN RUTA">En ruta</option>
+            <option value="ESPERA CLIENTE">Espera cliente</option>
+            <option value="PRECONTABLE">Precontando</option>
+            <option value="ESPERA CARGUE">Espera cargue</option>
+            <option value="ESPERA DESCARGUE">Espera descargue</option>
+        </select>
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion"></textarea>
+
+        <button id="guardarReporte" onclick="guardarReporte()">Guardar Reporte</button>
     </div>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

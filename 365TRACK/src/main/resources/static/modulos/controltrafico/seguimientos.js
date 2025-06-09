@@ -66,6 +66,14 @@ async function fetchReporte() {
     const endDate = document.getElementById("endDate").value;
 
 
+// Validación para asegurarse de que se ha seleccionado una placa
+    if (!vehiculo || vehiculo === " ") {
+        mostrarToast("Por favor, selecciona una placa.", "error", 1000, ["btnGenerarInforme2", "btnAgregarReporte"]);
+        return; // Detenemos la ejecución si no se ha seleccionado una placa
+    }
+
+
+
     if (!startDate || !endDate) {
         return mostrarToast("Debe seleccionar un rango de fechas.", "error");
     }
@@ -86,7 +94,7 @@ async function fetchReporte() {
 
 
     if (dias >= 370 && vehiculo === "0") {
-        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 365 dias. Recuerda que solo se permite consultar un máximo de 365 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnAgregar Reporte"]);
+        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 365 dias. Recuerda que solo se permite consultar un máximo de 365 días con esta opción.", "warning", 5000, ["btnGenerarInforme2", "btnAgregarReporte"]);
         return;
     }
 
@@ -260,7 +268,7 @@ function formatearFecha(fechaInput) {
 function validarFechasYControlarBoton() {
     const startDate = document.getElementById("startDate").value;
     const endDate = document.getElementById("endDate").value;
-    const boton = document.getElementById("btnGenerarInforme");
+    const boton = document.getElementById("btnGenerarInforme2");
 
     if (!startDate || !endDate) return boton.disabled = true;
 
@@ -289,41 +297,6 @@ function setFechaHoy(idInput) {
 }
 
 
-
-
-
-// Inicializador
-document.addEventListener("DOMContentLoaded", async function () {
-    await cargarPlacas();
-
-    const vehiculo = document.getElementById("vehiculo");
-    if (vehiculo) {
-        const selectedValue = vehiculo.value;
-        // Llama a la función de tu lógica aquí
-    } else {
-        console.error("El select con id 'vehiculo' no se encuentra en el DOM.");
-    }
-
-    const filtros = JSON.parse(sessionStorage.getItem("reporteFiltros"));
-    if (filtros && filtros.startDate && filtros.endDate) {
-        document.getElementById("startDate").value = filtros.startDate;
-        document.getElementById("endDate").value = filtros.endDate;
-        // Solo se rellenan las fechas, no se ejecuta el informe automáticamente
-    }
-
-    if (typeof createBreadcrumb === 'function') createBreadcrumb();
-
-    const hoy = new Date(Date.now() - (new Date().getTimezoneOffset() * 60000)).toISOString().split("T")[0];
-    document.getElementById("startDate").setAttribute("max", hoy);
-    document.getElementById("endDate").setAttribute("max", hoy);
-
-    document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
-    document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
-
-    document.getElementById("startDate").addEventListener("change", limpiarTabla);
-    document.getElementById("endDate").addEventListener("change", limpiarTabla);
-
-});
 
 
 
@@ -876,61 +849,6 @@ function mostrarModalSoloExcel() {
 
 
 
-//ojo este es  solo para informe gps
-
-async function enviarExcelCorreoBackend() {
-    const correo = document.getElementById("correoSoloExcel").value.trim();
-
-    if (!correo || !correo.includes("@")) {
-        mostrarToast("Por favor, ingresa un correo electrónico válido.", "error");
-        return;
-    }
-
-// ✅ Cierra el modal primero para evitar congelamiento visual
-    cerrarModalSoloExcel();
-
-
-    mostrarToast("📧 Enviando informe al correo...", "success");
-
-    // Arma los parámetros
-    const params = new URLSearchParams({
-        correo,
-        formato: "excel",
-        startDate: currentParams.start,
-        endDate: currentParams.end
-    });
-
-    if (currentParams.vehiculo && currentParams.vehiculo !== "0") {
-        params.append("vehiculo", currentParams.vehiculo);
-    }
-
-    console.log("📤 Enviando al backend:", {
-        correo,
-        formato: "excel",
-        startDate: currentParams.start,
-        endDate: currentParams.end,
-        vehiculo: currentParams.vehiculo
-    });
-
-    console.log("🌐 URL final enviada:", `/api/informes/generar-y-enviar?${params.toString()}`);
-
-    try {
-        const response = await fetch(`/api/informes/generar-y-enviar?${params.toString()}`, {
-            method: "POST"
-        });
-
-        if (response.ok) {
-            mostrarToast("El informe fue enviado al correo indicado.", "success",5000);
-
-        } else {
-            const error = await response.text();
-            mostrarToast("Error al enviar el informe: " + error, "error");
-        }
-    } catch (e) {
-        console.error(e);
-        mostrarToast("Error de red o del servidor.", "error");
-    }
-}
 
 
 
@@ -955,7 +873,6 @@ function cerrarModalSoloExcel() {
 window.setFechaHoy = setFechaHoy;
 window.fetchReporte = fetchReporte;
 window.mostrarModalSoloExcel = mostrarModalSoloExcel;
-window.enviarExcelCorreoBackend = enviarExcelCorreoBackend;
 window.descargarLocal = descargarLocal;
 window.enviarPorCorreo = enviarPorCorreo;
 window.cerrarModal = cerrarModal;
@@ -980,7 +897,7 @@ const emailRegex = /^[a-zA-Z0-9._%+-]{1,20}@[a-zA-Z0-9.-]{1,20}\.(com|net|org|ed
 // Función para validar el correo ingresado
 function validarCorreo(idCorreo) {
     const correo = document.getElementById(idCorreo).value.trim();
-    const correoError = document.getElementById("correoSoloExcelError");  // Asegúrate de que este ID sea el correcto para el modal de Excel
+
 
     // Si el correo está vacío, no hay error
     if (correo === "") {
@@ -1000,6 +917,11 @@ function validarCorreo(idCorreo) {
 }
 
 
+
+
+
+
+
 // Función para habilitar/deshabilitar los botones según la validación del correo
 function actualizarBotones() {
     const correoValidoCorreo = validarCorreo("correoUsuario");
@@ -1008,16 +930,6 @@ function actualizarBotones() {
     const btnDescargar = document.getElementById("btnDescargar");
     const btnEnviar = document.getElementById("btnEnviar");
     const btnDescargarInforme = document.getElementById("btnDescargarInforme");
-
-
-    const correoValidoExcel = validarCorreo("correoSoloExcel"); // Validar el correo en el modal de Solo Excel
-    const btnEnviarExcel = document.getElementById("btnEnviarExcel");
-
-
-
-
-
-
     if (correoValidoCorreo) {
         // Si el correo es válido, habilitar "Enviar por correo" y deshabilitar "Descargar aquí"
         btnEnviar.disabled = false;
@@ -1027,7 +939,6 @@ function actualizarBotones() {
         btnEnviar.disabled = true;
         btnDescargar.disabled = false;
     }
-
     if (correoValidoGrande) {
         // Si el correo es válido, habilitar "Enviar" en el modal de Informe Grande
         btnDescargarInforme.disabled = false;
@@ -1037,14 +948,57 @@ function actualizarBotones() {
     }
 
 
+}
+
+// Escuchar los cambios en el correo para actualizar los botones
+document.getElementById("correoUsuario").addEventListener("input", actualizarBotones);
+document.getElementById("correoGrande").addEventListener("input", actualizarBotones);
 
 
-    // Si el correo es válido, habilitar el botón "Enviar"
-    if (correoValidoExcel) {
-        btnEnviarExcel.disabled = false;
+
+
+
+// Función para abrir el modal nuevo reporte
+function mostrarModalNuevoReporte() {
+    document.getElementById("modalNuevoReporte").style.display = "flex";
+}
+
+// Cierra el modal
+document.getElementById("cerrarModal").addEventListener("click", function() {
+    document.getElementById("modalNuevoReporte").style.display = "none";
+});
+
+
+
+
+
+
+
+// Inicializador
+document.addEventListener("DOMContentLoaded", async function () {
+
+
+
+    // Verifica que el botón "btnGenerarInforme" existe antes de añadir el event listener
+    const btnGenerarInforme = document.getElementById("btnGenerarInforme2");
+    if (btnGenerarInforme) {
+        btnGenerarInforme.addEventListener("click", function(event) {
+            event.preventDefault();  // Evita que se recargue la página por el formulario
+            fetchReporte();  // Ejecuta la función para generar el informe
+        });
     } else {
-        // Si el correo es inválido, deshabilitar el botón "Enviar"
-        btnEnviarExcel.disabled = true;
+        console.error("El botón 'btnGenerarInforme' no se encuentra en el DOM.");
+    }
+
+    // Verifica que el botón "btnAgregar Reporte" existe antes de añadir el event listener
+    const btnAgregarReporte = document.getElementById("btnAgregarReporte");
+    if (btnAgregarReporte) {
+        btnAgregarReporte.addEventListener("click", function(event) {
+            event.preventDefault();  // Evita que se recargue la página por el formulario
+            mostrarModalNuevoReporte();  // Abre el modal para crear un nuevo reporte
+        });
+    } else {
+        console.error("El botón 'btnAgregar Reporte' no se encuentra en el DOM.");
     }
 
 
@@ -1059,13 +1013,43 @@ function actualizarBotones() {
 
 
 
-}
 
-// Escuchar los cambios en el correo para actualizar los botones
-document.getElementById("correoUsuario").addEventListener("input", actualizarBotones);
-document.getElementById("correoGrande").addEventListener("input", actualizarBotones);
-// Escuchar los cambios en el correo para actualizar los botones
-document.getElementById("correoSoloExcel").addEventListener("input", actualizarBotones);
 
+
+
+    await cargarPlacas();
+
+    const vehiculo = document.getElementById("vehiculo");
+    if (vehiculo) {
+        const selectedValue = vehiculo.value;
+        // Llama a la función de tu lógica aquí
+    } else {
+        console.error("El select con id 'vehiculo' no se encuentra en el DOM.");
+    }
+
+    const filtros = JSON.parse(sessionStorage.getItem("reporteFiltros"));
+    if (filtros && filtros.startDate && filtros.endDate) {
+        document.getElementById("startDate").value = filtros.startDate;
+        document.getElementById("endDate").value = filtros.endDate;
+        // Solo se rellenan las fechas, no se ejecuta el informe automáticamente
+    }
+
+    if (typeof createBreadcrumb === 'function') createBreadcrumb();
+
+    const hoy = new Date(Date.now() - (new Date().getTimezoneOffset() * 60000)).toISOString().split("T")[0];
+    document.getElementById("startDate").setAttribute("max", hoy);
+    document.getElementById("endDate").setAttribute("max", hoy);
+
+    document.getElementById("startDate").addEventListener("change", validarFechasYControlarBoton);
+    document.getElementById("endDate").addEventListener("change", validarFechasYControlarBoton);
+
+    document.getElementById("vehiculo").addEventListener("change", limpiarTabla);
+    document.getElementById("startDate").addEventListener("change", limpiarTabla);
+    document.getElementById("endDate").addEventListener("change", limpiarTabla);
+
+
+
+
+});
 
 
