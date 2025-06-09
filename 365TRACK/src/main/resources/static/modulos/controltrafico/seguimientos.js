@@ -1093,27 +1093,30 @@ function limpiarFormulario() {
 
 
 // Función para guardar el reporte
+// Función para enviar el reporte
 function guardarReporte() {
-    const vehiculoId = localStorage.getItem("vehiculoId");  // Usamos el ID del vehículo desde localStorage
-    const manifiestoId = document.getElementById("manifiestoReporte").value;
-    const conductorId = document.getElementById("conductorReporte").value;
+    const vehiculoId = document.getElementById("vehiculo").value;  // Asegúrate de que sea el ID del vehículo
+    const manifiestoId = document.getElementById("manifiesto").value;  // Asegúrate de que sea el ID del manifiesto
+    const conductorId = document.getElementById("conductor").value;  // Asegúrate de que sea el ID del conductor
     const estadoReporte = document.getElementById("estadoReporte").value;
     const descripcion = document.getElementById("descripcionReporte").value;
 
-    // Validación básica
-    if (!vehiculoId || !manifiestoId || !estadoReporte || !conductorId) {
-        alert("Por favor, completa todos los campos obligatorios.");
+    // Verificar si los valores son válidos y numéricos
+    if (isNaN(vehiculoId) || isNaN(manifiestoId) || isNaN(conductorId)) {
+        alert("Por favor, selecciona un vehículo, manifiesto y conductor válidos.");
         return;
     }
 
     // Crear el objeto de datos para el backend
     const reporteData = {
-        vehiculo: { id: vehiculoId },  // Enviar solo el ID del vehículo
-        manifiesto: { id: manifiestoId },  // Enviar solo el ID del manifiesto
-        conductor: { id: conductorId },  // Enviar solo el ID del conductor
+        vehiculo: { id: parseInt(vehiculoId) },  // Asegúrate de que el ID sea un número
+        manifiesto: { id: parseInt(manifiestoId) },  // Asegúrate de que el ID sea un número
+        conductor: { id: parseInt(conductorId) },  // Asegúrate de que el ID sea un número
         estadoReporte: estadoReporte,
         descripcion: descripcion,
     };
+
+    console.log("Datos del reporte a enviar:", reporteData);
 
     // Enviar los datos al backend
     fetch('http://localhost:8080/api/reporte', {
@@ -1125,11 +1128,10 @@ function guardarReporte() {
     })
         .then(response => response.json())
         .then(data => {
+            console.log("Respuesta del servidor:", data);
             alert("Reporte guardado con éxito!");
-            // Cierra el modal después de guardar el reporte
-            cerrarModalManifiesto();
-            // Opcional: recargar la tabla de reportes si es necesario
-            fetchReporte();
+            cerrarModalManifiesto();  // Cierra el modal
+            fetchReporte();  // Recargar la lista de reportes si es necesario
         })
         .catch(error => {
             console.error("Error al guardar el reporte:", error);
@@ -1138,6 +1140,14 @@ function guardarReporte() {
 }
 
 
+
+// Función para cerrar el modal de manifiesto
+function cerrarModalManifiesto() {
+    const modal = document.getElementById("modalManifiestos");
+    if (modal) {
+        modal.style.display = "none";  // Esto ocultará el modal
+    }
+}
 
 
 
