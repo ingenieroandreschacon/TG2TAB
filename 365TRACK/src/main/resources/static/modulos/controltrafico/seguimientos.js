@@ -85,8 +85,8 @@ async function fetchReporte() {
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
 
-    if (dias >= 365 && vehiculo === "0") {
-        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 1 año. Recuerda que solo se permite consultar un máximo de 365 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnAgregar Reporte"]);
+    if (dias >= 370 && vehiculo === "0") {
+        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 365 dias. Recuerda que solo se permite consultar un máximo de 365 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnAgregar Reporte"]);
         return;
     }
 

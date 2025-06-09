@@ -83,6 +83,9 @@ public class ReporteController {
                 throw new IllegalArgumentException("No se permiten fechas futuras.");
             }
 
+            /*
+
+
             // ⚠️ Validación adicional: TODOS + más de 45 días
             long dias = Duration.between(startInstant, endInstant).toDays();
             if ((vehiculo == null || vehiculo.equals("0")) && dias > 45) {
@@ -90,6 +93,9 @@ public class ReporteController {
                         .status(413) // Payload Too Large
                         .body(Map.of("error", "Informe demasiado grande. El rango supera los 45 días y podría exceder 1.000.000 de registros."));
             }
+*/
+
+
 
             // Si vehiculo es "0" o null (para "todos"), se consultan todos los vehículos
             List<Reporte> data;
