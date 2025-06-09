@@ -54,3 +54,60 @@ git push origin dev_aychacon30
 
 
 
+
+
+
+
+genera 190000 registros
+
+
+
+
+DECLARE @counter INT = 0;
+DECLARE @startDate DATETIME = GETDATE(); -- Fecha y hora de inicio (hoy)
+DECLARE @descripcion NVARCHAR(255) = 'esta tomando tinto';
+DECLARE @estado_reporte NVARCHAR(50) = 'en ruta';
+
+-- Número de vehículos
+DECLARE @vehiculos INT = 38;
+
+-- Número de horas hacia atrás (12,000 horas)
+DECLARE @horas INT = 12000;
+
+-- Total de ciclos (12,000 horas / 3 horas por reporte)
+DECLARE @totalCiclos INT = @horas / 3; -- 4,000 ciclos de 3 horas
+
+-- Generar los reportes para cada vehículo durante 12,000 horas hacia atrás
+WHILE @counter < @totalCiclos
+BEGIN
+    -- Calculamos la fecha y hora del reporte retrocediendo 3 horas por ciclo
+    DECLARE @fechaReporte DATETIME = DATEADD(HOUR, -(@counter * 3), @startDate); -- Retrocedemos 3 horas por ciclo
+
+    -- Insertar el registro para cada vehículo
+    DECLARE @vehiculo INT = 1;
+    WHILE @vehiculo <= @vehiculos
+    BEGIN
+        INSERT INTO [CS2024].[dbo].[reporte] (
+            [descripcion],
+            [estado_reporte],
+            [fecha_reporte],
+            [conductor_id],
+            [location_data_id],
+            [manifiesto_id],
+            [vehiculo_id]
+        )
+        VALUES (
+            @descripcion,
+            @estado_reporte,
+            @fechaReporte,  -- Fecha y hora ajustada
+            @vehiculo,      -- Conductor_id, Location_id, Manifiesto_id y Vehiculo_id de 1 a 38
+            @vehiculo,
+            @vehiculo,
+            @vehiculo
+        );
+        SET @vehiculo = @vehiculo + 1; -- Incrementar vehículo
+    END
+
+    -- Incrementa el contador para el siguiente ciclo de 3 horas
+    SET @counter = @counter + 1;
+END;

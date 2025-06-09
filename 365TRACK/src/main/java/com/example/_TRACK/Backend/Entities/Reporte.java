@@ -10,7 +10,13 @@ public class Reporte {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;  // ID del reporte
 
-    private Instant fechaReporte;  // Fecha del reporte
+
+    @Column(
+            name = "registrado_en"
+
+    )
+
+    private Instant registradoEn;  // Fecha del reporte
 
     @ManyToOne
     @JoinColumn(name = "vehiculo_id")
@@ -34,8 +40,8 @@ public class Reporte {
 
     @PrePersist
     public void prePersist() {
-        if (fechaReporte == null) {
-            fechaReporte = Instant.now();  // Asigna la fecha y hora actual
+        if (registradoEn == null) {
+            registradoEn = Instant.now();  // Asigna la fecha y hora actual
         }
     }
 
@@ -48,12 +54,12 @@ public class Reporte {
         this.id = id;
     }
 
-    public Instant getFechaReporte() {
-        return fechaReporte;
+    public Instant getRegistradoEn() {
+        return registradoEn;
     }
 
-    public void setFechaReporte(Instant fechaReporte) {
-        this.fechaReporte = fechaReporte;
+    public void setRegistradoEn(Instant fechaReporte) {
+        this.registradoEn = fechaReporte;
     }
 
     public Vehiculo getVehiculo() {

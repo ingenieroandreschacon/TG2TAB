@@ -1,10 +1,15 @@
 package com.example._TRACK.Backend.Services;
 
+
+
 import com.example._TRACK.Backend.Entities.Reporte;
 
 import com.example._TRACK.Backend.repositories.ReporteRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.Instant;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,8 +55,17 @@ public class ReporteService {
 
 
 
+    public List<Reporte> getReporteByDateRange(Instant start, Instant end) {
+        return reporteRepository.findByRegistradoEnBetween(start, end);
+    }
 
 
+
+
+    public List<Reporte> getReporteByVehiculoAndDateRange(Long vehiculoId, Instant start, Instant end) {
+        return reporteRepository.findByVehiculo_IdAndRegistradoEnBetween(vehiculoId, start, end);
+
+    }
 
 
 
