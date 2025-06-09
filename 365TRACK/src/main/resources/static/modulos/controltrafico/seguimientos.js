@@ -968,7 +968,7 @@ document.getElementById("cerrarModal").addEventListener("click", function() {
     document.getElementById("modalNuevoReporte").style.display = "none";
 });
 
-
+document.getElementById("btnAgregarReporte").addEventListener("click", mostrarModalNuevoReporte);
 
 
 

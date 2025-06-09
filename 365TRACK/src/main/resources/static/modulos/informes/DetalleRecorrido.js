@@ -1,5 +1,4 @@
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
-// archivo: seguimientos.js
 
 
 
@@ -837,6 +836,8 @@ function cerrarModalSoloExcel() {
 
 
 // Hacer funciones accesibles desde el HTML
+
+window.cerrarModalSoloExcel = cerrarModalSoloExcel;
 window.setFechaHoy = setFechaHoy;
 window.fetchRecorrido = fetchRecorrido;
 window.mostrarModalSoloExcel = mostrarModalSoloExcel;
