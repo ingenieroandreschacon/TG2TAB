@@ -822,7 +822,7 @@ function guardarIdVehiculoEnLocal() {
         cerrarModalSeleccionarVehiculo();  // Cierra el modal después de guardar el vehículo
         cargarManifiestos();  // Cargar los manifiestos relacionados con el vehículo seleccionado
     } else {
-        alert("Por favor, selecciona un vehículo primero.");
+        mostrarToast("Por favor, selecciona un vehículo primero.");
     }
 }
 
@@ -836,7 +836,7 @@ function cargarManifiestos() {
     const vehiculoId = localStorage.getItem("vehiculoId");  // Obtener el ID del vehículo desde localStorage
 
     if (!vehiculoId) {
-        alert("No se ha seleccionado un vehículo.");
+        mostrarToast("No se ha seleccionado un vehículo.");
         return;  // Si no hay vehículo seleccionado, no hacer nada
     }
 
@@ -894,13 +894,24 @@ function cargarConductorPorManifiesto() {
 }
 
 
-// Función para limpiar el formulario
+
+function limpiarFormulario() {
+    vehiculoSeleccionado
+    document.getElementById("manifiestoReporte").value = "";
+    document.getElementById("vehiculoSeleccionado").value = "";
+    document.getElementById("conductorReporte").value = "";
+    document.getElementById("conductorId").value = "";
+    document.getElementById("estadoReporte").value = "";
+    document.getElementById("descripcionReporte").value = "";
+    //document.getElementById("manifiestoReporte").innerHTML = '<option value="">Seleccione un manifiesto</option>';
+}
+/*Función para limpiar el formulario
 function limpiarFormulario() {
     document.getElementById("formNuevoReporte").reset();
     document.getElementById("conductorReporte").value = '';
     document.getElementById("manifiestoReporte").innerHTML = '<option value="">Seleccione un manifiesto</option>';
 }
-
+*/
 
 // Función para guardar el reporte
 // Función para enviar el reporte
@@ -915,7 +926,7 @@ function guardarReporte() {
 
     // Verifica si los valores son válidos y numéricos
     if (isNaN(vehiculoId) || isNaN(manifiestoId) || isNaN(conductorId)) {
-        alert("Por favor, selecciona un vehículo, manifiesto y conductor válidos.");
+        mostrarToast("Por favor, selecciona un vehículo, manifiesto y conductor válidos.");
         return;
     }
 
@@ -941,12 +952,14 @@ function guardarReporte() {
             console.log("Respuesta del servidor:", data);
             mostrarToast("Reporte guardado con éxito!");
             cerrarModalManifiesto();  // Cierra el modal
-            //  fetchReporte();  // Recargar la lista de reportes si es necesario
+
+            //  fetchReporte();  // Recargar la lista de reportes si es neceSsario
         })
         .catch(error => {
             console.error("Error al guardar el reporte:", error);
-            alert("Hubo un error al guardar el reporte.");
+            mostrarToast("Hubo un error al guardar el reporte.");
         });
+    limpiarFormulario();      // ← Esta línea limpia el formulario
 }
 
 
@@ -987,6 +1000,6 @@ window.cargarConductorPorManifiesto = cargarConductorPorManifiesto;
 window.cargarManifiestos = cargarManifiestos;
 window.guardarReporte = guardarReporte;
 window.cerrarModalManifiesto = cerrarModalManifiesto;
-
+window.limpiarFormulario = limpiarFormulario;
 window.cerrarModalSeleccionarVehiculo = cerrarModalSeleccionarVehiculo
 //ok
