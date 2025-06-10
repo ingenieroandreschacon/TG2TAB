@@ -119,3 +119,46 @@ BEGIN
     -- Incrementa el contador para el siguiente ciclo de 3 horas
     SET @counter = @counter + 1;
 END;
+
+
+
+
+CREATE VIEW v_vehiculo_placa AS
+SELECT id AS vehiculo_id, placa AS service_code
+FROM vehiculo;
+
+
+
+
+
+
+SELECT TOP (1000) [vehiculo_id]
+      ,[service_code]
+  FROM [CS2024].[dbo].[v_vehiculo_placa]
+
+
+
+
+
+  CREATE TRIGGER trg_SetLocationDataByPlaca
+ON reporte
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Asocia por placa (service_code) para obtener el último location_data
+    UPDATE r
+    SET r.location_data_id = ld.id
+    FROM reporte r
+    INNER JOIN inserted i ON i.id = r.id
+    INNER JOIN vehiculo v ON i.vehiculo_id = v.id
+    CROSS APPLY (
+        SELECT TOP 1 l.id
+        FROM location_data l
+        WHERE l.service_code = v.placa
+        ORDER BY l.id DESC
+    ) AS ld
+    WHERE r.location_data_id IS NULL;
+END;
+
