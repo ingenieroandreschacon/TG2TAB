@@ -1064,7 +1064,8 @@ function cargarConductorPorManifiesto() {
     const manifiestoId = document.getElementById("manifiestoReporte").value;
 
     if (!manifiestoId) {
-        document.getElementById("conductorReporte").value = '';  // Limpiar el conductor si no hay manifiesto
+        document.getElementById("conductorReporte").value = '';
+        document.getElementById("conductorId").value = '';
         return;
     }
 
@@ -1072,13 +1073,23 @@ function cargarConductorPorManifiesto() {
         .then(res => res.json())
         .then(conductor => {
             if (conductor) {
-                document.getElementById("conductorReporte").value = conductor.nombre;  // Rellenar el nombre del conductor
+                document.getElementById("conductorReporte").value = conductor.nombre;
+                document.getElementById("conductorId").value = conductor.id; // <-- aquí el id
+            } else {
+                document.getElementById("conductorReporte").value = '';
+                document.getElementById("conductorId").value = '';
             }
         })
         .catch(error => {
             console.error("Error al cargar el conductor:", error);
+            document.getElementById("conductorReporte").value = '';
+            document.getElementById("conductorId").value = '';
         });
 }
+
+
+
+
 
 // Función para limpiar el formulario
 function limpiarFormulario() {
@@ -1095,27 +1106,26 @@ function limpiarFormulario() {
 // Función para guardar el reporte
 // Función para enviar el reporte
 function guardarReporte() {
-    const vehiculoId = document.getElementById("vehiculo").value;  // Asegúrate de que sea el ID del vehículo
-    const manifiestoId = document.getElementById("manifiesto").value;  // Asegúrate de que sea el ID del manifiesto
-    const conductorId = document.getElementById("conductor").value;  // Asegúrate de que sea el ID del conductor
+    const vehiculoId = localStorage.getItem("vehiculoId"); // <-- se toma desde sesión
+    //const vehiculoId = document.getElementById("vehiculo").value;
+    const manifiestoId = document.getElementById("manifiestoReporte").value;
+    const conductorId = document.getElementById("conductorId").value;
     const estadoReporte = document.getElementById("estadoReporte").value;
     const descripcion = document.getElementById("descripcionReporte").value;
 
-    // Verificar si los valores son válidos y numéricos
+    // Verifica si los valores son válidos y numéricos
     if (isNaN(vehiculoId) || isNaN(manifiestoId) || isNaN(conductorId)) {
         alert("Por favor, selecciona un vehículo, manifiesto y conductor válidos.");
         return;
     }
 
-    // Crear el objeto de datos para el backend
     const reporteData = {
-        vehiculo: { id: parseInt(vehiculoId) },  // Asegúrate de que el ID sea un número
-        manifiesto: { id: parseInt(manifiestoId) },  // Asegúrate de que el ID sea un número
-        conductor: { id: parseInt(conductorId) },  // Asegúrate de que el ID sea un número
+        vehiculo: { id: parseInt(vehiculoId) },
+        manifiesto: { id: parseInt(manifiestoId) },
+        conductor: { id: parseInt(conductorId) },
         estadoReporte: estadoReporte,
         descripcion: descripcion,
     };
-
     console.log("Datos del reporte a enviar:", reporteData);
 
     // Enviar los datos al backend

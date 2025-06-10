@@ -53,12 +53,20 @@ git commit -m "Cambios realizados desde este PC"
 git push origin dev_aychacon30
 
 
+ ** delete from reporte
 
+ DBCC CHECKIDENT ('reporte', RESEED, 0);
 
 
 
 
 genera 190000 registros
+
+
+
+
+
+
 
 
 
@@ -90,7 +98,7 @@ BEGIN
         INSERT INTO [CS2024].[dbo].[reporte] (
             [descripcion],
             [estado_reporte],
-            [fecha_reporte],
+            [registrado_en],
             [conductor_id],
             [location_data_id],
             [manifiesto_id],
