@@ -91,18 +91,26 @@ public class ReporteService {
 
     // Actualizar un reporte existente
 
+    public Reporte updateReporte(Long id, Reporte reporteParcial) {
+        Reporte reporteExistente = reporteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reporte no encontrado"));
 
-    public Reporte updateReporte(Long id, Reporte reporte) {
-        // Verificar si el reporte existe
-        Optional<Reporte> reporteExistente = reporteRepository.findById(id);
-        if (!reporteExistente.isPresent()) {
-            throw new RuntimeException("Reporte no encontrado");
+        // Solo actualiza los campos permitidos
+        if (reporteParcial.getEstadoReporte() != null) {
+            reporteExistente.setEstadoReporte(reporteParcial.getEstadoReporte());
         }
 
-        // Actualizar el reporte
-        reporte.setId(id);  // Asegurarse de que el ID se mantenga igual
-        return reporteRepository.save(reporte);
+        if (reporteParcial.getDescripcion() != null) {
+            reporteExistente.setDescripcion(reporteParcial.getDescripcion());
+        }
+
+        return reporteRepository.save(reporteExistente);
     }
+
+
+
+
+
 
     // Obtener un reporte por ID
     public Reporte getReporteById(Long id) {

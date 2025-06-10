@@ -125,23 +125,117 @@ async function fetchReporte() {
         data.forEach(item => {
             const fecha = new Date(item.registradoEn);
 
+            // Crear la fila y su contenido
             const tr = document.createElement("tr");
             tr.innerHTML = `
-        <td>${item.vehiculo?.placa || 'N/D'}</td>
-        <td>${item.manifiesto?.numeroManifiesto || 'N/D'}</td>
-        <td>${item.conductor?.nombre || 'N/D'}</td>
-        <td>${item.estadoReporte || ''}</td>
-        <td>${fecha.toLocaleTimeString()}</td>
-        <td>${fecha.toLocaleDateString()}</td>
-        <td>${item.descripcion || ''}</td>
-        <td>
-            <a href="https://www.google.com/maps?q=${item.locationData?.latitude},${item.locationData?.longitude}"
-               target="_blank"
-               style="color:blue; text-decoration:underline;">
-               ${item.locationData?.address || 'Ver mapa'}
-            </a>
-        </td>
+    <td>${item.vehiculo?.placa || 'N/D'}</td>
+    <td>${item.manifiesto?.numeroManifiesto || 'N/D'}</td>
+    <td>${item.conductor?.nombre || 'N/D'}</td>
+    <td class="estado">${item.estadoReporte || ''}</td>
+    <td>${fecha.toLocaleTimeString()}</td>
+    <td>${fecha.toLocaleDateString()}</td>
+    <td class="descripcion">${item.descripcion || ''}</td>
+    <td>
+        <a href="https://www.google.com/maps?q=${item.locationData?.latitude},${item.locationData?.longitude}" 
+           target="_blank" style="color:blue; text-decoration:underline;">
+           ${item.locationData?.address || 'Ver mapa'}
+        </a>
+    </td>
+    <td>
+        <button class="btn-editar" title="Editar"><i class="fas fa-pencil-alt icon-azul"></i></button>
+        <button class="btn-eliminar" title="Eliminar"><i class="fas fa-trash icon-rojo"></i></button>
+        <button class="btn-guardar" style="display:none;" title="Guardar"><i class="fas fa-save icon-verde"></i></button>
+    </td>
+`;
+
+            let editado = false;
+
+            tr.querySelector(".btn-editar").addEventListener("click", () => {
+                if (editado) return;
+
+                const estadoTd = tr.querySelector(".estado");
+                const descripcionTd = tr.querySelector(".descripcion");
+
+                const estadoValor = estadoTd.textContent.trim();
+                const descripcionValor = descripcionTd.textContent.trim();
+
+                estadoTd.innerHTML = `
+        <select>
+            <option>En Ruta</option>
+            <option>Pernoctando</option>
+            <option>Cargue Carbon</option>
+            <option>Descargue Carbon</option>
+            <option>Cargue Grano</option>
+            <option>Descargue Grano</option>
+            <option>Esperando Cita</option>
+            <option>Lavando Tractocamion</option>
+        </select>
     `;
+                estadoTd.querySelector("select").value = estadoValor;
+
+                descripcionTd.innerHTML = `<input type="text" value="${descripcionValor}">`;
+
+                // Mostrar solo botón guardar
+                tr.querySelector(".btn-guardar").style.display = "inline-block";
+                tr.querySelector(".btn-editar").style.display = "none";
+                tr.querySelector(".btn-eliminar").style.display = "none";
+
+                editado = true;
+            });
+
+            tr.querySelector(".btn-guardar").addEventListener("click", async () => {
+                const estadoNuevo = tr.querySelector(".estado select").value;
+                const descripcionNueva = tr.querySelector(".descripcion input").value;
+                const id = item.id;
+
+                try {
+                    const res = await fetch(`${baseUrl}/api/reporte/${id}`, {
+                        method: "PUT",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            estadoReporte: estadoNuevo,
+                            descripcion: descripcionNueva
+                        })
+                    });
+
+                    if (!res.ok) throw new Error("Error al actualizar");
+
+                    tr.querySelector(".estado").textContent = estadoNuevo;
+                    tr.querySelector(".descripcion").textContent = descripcionNueva;
+                    tr.querySelector(".btn-guardar").style.display = "none";
+
+                    mostrarToast("✔️ Reporte actualizado", "success");
+                } catch (err) {
+                    console.error(err);
+                    mostrarToast("❌ Error al actualizar el reporte", "error");
+                }
+            });
+
+            tr.querySelector(".btn-eliminar").addEventListener("click", async () => {
+                if (!confirm("¿Seguro que deseas eliminar este reporte?")) return;
+
+                try {
+                    const res = await fetch(`${baseUrl}/api/reporte/${item.id}`, {method: "DELETE"});
+                    if (!res.ok) throw new Error("Error al eliminar");
+
+                    tr.remove();
+                    mostrarToast("🗑️ Reporte eliminado", "warning");
+                } catch (err) {
+                    console.error(err);
+                    mostrarToast("❌ No se pudo eliminar", "error");
+                }
+            });
+
+
+
+
+
+
+
+
+
+
+
             fragment.appendChild(tr);
         });
 
