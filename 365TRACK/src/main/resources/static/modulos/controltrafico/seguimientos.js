@@ -1191,4 +1191,5 @@ window.cargarManifiestos = cargarManifiestos;
 window.guardarReporte = guardarReporte;
 window.cerrarModalManifiesto = cerrarModalManifiesto;
 
-
+window.cerrarModalSeleccionarVehiculo = cerrarModalSeleccionarVehiculo
+//ok
