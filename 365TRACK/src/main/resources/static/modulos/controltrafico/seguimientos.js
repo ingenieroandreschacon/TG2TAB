@@ -4,9 +4,10 @@ import {mostrarToast} from '/includes/ToastUtils/toastUtils.js';
 const baseUrl =
     location.hostname === "localhost" || location.hostname === "127.0.0.1"
         ? "http://localhost:8080"
-        : "https://186.147.35.72";
+        : "https://365tracklog.ticach.com";
 
-
+console.log("Hostname actual:", location.hostname);
+console.log("Base URL actual:", baseUrl);
 let dataTable = null;
 let rawData = [];
 let currentParams = {};
