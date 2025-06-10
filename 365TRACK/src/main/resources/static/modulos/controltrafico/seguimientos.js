@@ -1,6 +1,4 @@
-import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
-
-
+import {mostrarToast} from '/includes/ToastUtils/toastUtils.js';
 
 
 const baseUrl =
@@ -15,9 +13,8 @@ let currentParams = {};
 let tipoArchivoPendiente = null; // excel, csv, pdf
 
 
-
 function cargarPlacas() {
-    fetch('http://${baseUrl}/api/vehiculos')
+    fetch(`${baseUrl}/api/vehiculos`)
         .then(res => res.json())
         .then(vehiculos => {
             const select = document.getElementById("vehiculo");
@@ -33,21 +30,6 @@ function cargarPlacas() {
             console.error("Error al cargar placas:", error);
         });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Limpia el contenido actual de la tabla
@@ -71,7 +53,6 @@ async function fetchReporte() {
         mostrarToast("Por favor, selecciona una placa.", "error", 1000, ["btnGenerarInforme2", "btnAgregarReporte"]);
         return; // Detenemos la ejecución si no se ha seleccionado una placa
     }
-
 
 
     if (!startDate || !endDate) {
@@ -164,9 +145,6 @@ async function fetchReporte() {
         });
 
 
-
-
-
         tbody.appendChild(fragment);
 
         setTimeout(() => {
@@ -184,9 +162,9 @@ async function fetchReporte() {
                             {
                                 text: '📄 Exportar a Excel',
                                 action: async function (e, dt, node, config) {
-                                        mostrarModalCorreoConOpcion('excel');
-                                        return;
-                                        mostrarSpinner("Exportando a Excel...");
+                                    mostrarModalCorreoConOpcion('excel');
+                                    return;
+                                    mostrarSpinner("Exportando a Excel...");
 
                                 }
                             },
@@ -194,8 +172,8 @@ async function fetchReporte() {
                                 text: '📄 Exportar a CSV',
                                 action: async function (e, dt, node, config) {
 
-                                        mostrarModalCorreoConOpcion('csv');
-                                        return;
+                                    mostrarModalCorreoConOpcion('csv');
+                                    return;
 
 
                                     mostrarSpinner("Exportando a CSV...");
@@ -206,8 +184,8 @@ async function fetchReporte() {
                                 text: '📄 Exportar a PDF',
                                 action: async function (e, dt, node, config) {
 
-                                        mostrarModalCorreoConOpcion('pdf');
-                                        return;
+                                    mostrarModalCorreoConOpcion('pdf');
+                                    return;
 
 
                                     mostrarSpinner("Exportando a PDF...");
@@ -235,33 +213,11 @@ async function fetchReporte() {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Formatea fechas al estilo esperado por el backend
 function formatearFecha(fechaInput) {
     const [yyyy, mm, dd] = fechaInput.split("-");
     return `${dd}/${mm}/${yyyy}`;
 }
-
-
-
 
 
 // Valida fechas para evitar futuras y controla habilitación del botón
@@ -281,11 +237,6 @@ function validarFechasYControlarBoton() {
 }
 
 
-
-
-
-
-
 // Asigna la fecha de hoy a un input
 function setFechaHoy(idInput) {
     const hoy = new Date();
@@ -295,13 +246,6 @@ function setFechaHoy(idInput) {
     document.getElementById(idInput).value = `${yyyy}-${mm}-${dd}`;
     validarFechasYControlarBoton();
 }
-
-
-
-
-
-
-
 
 
 function formatearTiempoLugar(minutosRaw) {
@@ -319,18 +263,11 @@ function formatearTiempoLugar(minutosRaw) {
 }
 
 
-
-
 function calcularRangoDias() {
     const start = new Date(document.getElementById("startDate").value);
     const end = new Date(document.getElementById("endDate").value);
     return Math.floor((end - start) / (1000 * 60 * 60 * 24));
 }
-
-
-
-
-
 
 
 // Esta función muestra el modal y guarda el tipo de archivo seleccionado
@@ -341,18 +278,10 @@ function mostrarModalCorreoConOpcion(tipo) {
 }
 
 
-
-
-
-
-
-
 function cerrarModal() {
     const modal = document.getElementById("modalCorreo");
     if (modal) modal.style.display = "none";
 }
-
-
 
 
 async function descargarLocal() {
@@ -369,12 +298,6 @@ async function descargarLocal() {
 
     mostrarToast("✅ Informe generado correctamente.", "success");
 }
-
-
-
-
-
-
 
 
 async function enviarPorCorreo() {
@@ -396,14 +319,6 @@ async function enviarPorCorreo() {
 }
 
 
-
-
-
-
-
-
-
-
 // Exporta los datos a Excel con hipervínculos
 async function exportarExcel() {
     const workbook = new ExcelJS.Workbook();
@@ -411,14 +326,14 @@ async function exportarExcel() {
 
     // Definición de las columnas para el Excel
     sheet.columns = [
-        { header: 'Vehículo', key: 'vehiculo', width: 20 },
-        { header: 'Manifiesto', key: 'manifiesto', width: 15 },
-        { header: 'Conductor', key: 'conductor', width: 30 },
-        { header: 'Estado', key: 'estado', width: 15 },
-        { header: 'Hora Reporte', key: 'horaReporte', width: 15 },
-        { header: 'Fecha Reporte', key: 'fechaReporte', width: 15 },
-        { header: 'Descripción', key: 'descripcion', width: 40 },
-        { header: 'Ubicación', key: 'ubicacion', width: 40 },
+        {header: 'Vehículo', key: 'vehiculo', width: 20},
+        {header: 'Manifiesto', key: 'manifiesto', width: 15},
+        {header: 'Conductor', key: 'conductor', width: 30},
+        {header: 'Estado', key: 'estado', width: 15},
+        {header: 'Hora Reporte', key: 'horaReporte', width: 15},
+        {header: 'Fecha Reporte', key: 'fechaReporte', width: 15},
+        {header: 'Descripción', key: 'descripcion', width: 40},
+        {header: 'Ubicación', key: 'ubicacion', width: 40},
     ];
 
     rawData.forEach(item => {
@@ -435,11 +350,11 @@ async function exportarExcel() {
             horaReporte: fecha.toLocaleTimeString(),
             fechaReporte: fecha.toLocaleDateString(),
             descripcion: item.descripcion || 'N/D',
-            ubicacion: { text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}` }
+            ubicacion: {text: direccion, hyperlink: `https://www.google.com/maps?q=${lat},${lon}`}
         });
 
         // Establece los hipervínculos para la columna 'Ubicación'
-        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
+        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
     });
 
     const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
@@ -449,12 +364,6 @@ async function exportarExcel() {
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer]), nombreArchivo);
 }
-
-
-
-
-
-
 
 
 // Exporta datos a CSV desde rawData con columnas según tabla HTML
@@ -483,19 +392,13 @@ function exportarCSVDesdeRawData() {
     });
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
-    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
 
     const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
     const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
 
     saveAs(blob, nombreArchivo);
 }
-
-
-
-
-
-
 
 
 function exportarPDFDesdeRawData() {
@@ -519,13 +422,13 @@ function exportarPDFDesdeRawData() {
             fecha.toLocaleTimeString(),
             fecha.toLocaleDateString(),
             item.descripcion || "",
-            { text: direccion, link: url, color: 'blue', decoration: 'underline' }
+            {text: direccion, link: url, color: 'blue', decoration: 'underline'}
         ];
     });
 
     const docDefinition = {
         content: [
-            { text: 'Informe de reporte', style: 'header' },
+            {text: 'Informe de reporte', style: 'header'},
             {
                 style: 'tableExample',
                 table: {
@@ -536,8 +439,8 @@ function exportarPDFDesdeRawData() {
             }
         ],
         styles: {
-            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
-            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
+            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
         }
     };
 
@@ -546,13 +449,6 @@ function exportarPDFDesdeRawData() {
 
     pdfMake.createPdf(docDefinition).download(nombreArchivo);
 }
-
-
-
-
-
-
-
 
 
 async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
@@ -567,19 +463,12 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
         });
 
         if (!response.ok) throw new Error("Error al enviar");
-        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success",5000);
+        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success", 5000);
     } catch (error) {
         console.error(error);
         mostrarToast("No se pudo enviar el informe", "error");
     }
 }
-
-
-
-
-
-
-
 
 
 async function generarYEnviarExcel(correo) {
@@ -592,14 +481,14 @@ async function generarYEnviarExcel(correo) {
     const sheet = workbook.addWorksheet('reporte');
 
     sheet.columns = [
-        { header: 'Vehículo', key: 'vehiculo', width: 20 },
-        { header: 'Manifiesto', key: 'manifiesto', width: 15 },
-        { header: 'Conductor', key: 'conductor', width: 20 },
-        { header: 'Estado', key: 'estado', width: 15 },
-        { header: 'Hora Reporte', key: 'hora', width: 15 },
-        { header: 'Fecha Reporte', key: 'fecha', width: 15 },
-        { header: 'Descripción', key: 'descripcion', width: 40 },
-        { header: 'Ubicación', key: 'ubicacion', width: 40 }
+        {header: 'Vehículo', key: 'vehiculo', width: 20},
+        {header: 'Manifiesto', key: 'manifiesto', width: 15},
+        {header: 'Conductor', key: 'conductor', width: 20},
+        {header: 'Estado', key: 'estado', width: 15},
+        {header: 'Hora Reporte', key: 'hora', width: 15},
+        {header: 'Fecha Reporte', key: 'fecha', width: 15},
+        {header: 'Descripción', key: 'descripcion', width: 40},
+        {header: 'Ubicación', key: 'ubicacion', width: 40}
     ];
 
     for (const item of rawData) {
@@ -617,10 +506,10 @@ async function generarYEnviarExcel(correo) {
             hora: fecha.toLocaleTimeString(),
             fecha: fecha.toLocaleDateString(),
             descripcion: item.descripcion || '',
-            ubicacion: { text: direccion, hyperlink: url }
+            ubicacion: {text: direccion, hyperlink: url}
         });
 
-        row.getCell('ubicacion').font = { color: { argb: 'FF0000FF' }, underline: true };
+        row.getCell('ubicacion').font = {color: {argb: 'FF0000FF'}, underline: true};
     }
 
     const buffer = await workbook.xlsx.writeBuffer();
@@ -633,13 +522,6 @@ async function generarYEnviarExcel(correo) {
 
     await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
 }
-
-
-
-
-
-
-
 
 
 async function generarYEnviarCSV(correo) {
@@ -672,18 +554,13 @@ async function generarYEnviarCSV(correo) {
     });
 
     const contenidoCSV = [encabezados.join(","), ...filas].join("\n");
-    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([contenidoCSV], {type: 'text/csv;charset=utf-8;'});
 
     const placa = currentParams.vehiculo === "0" ? "0" : currentParams.vehiculo;
     const nombreArchivo = `reporte_${placa}_${currentParams.start.replace(/\//g, '-')}_a_${currentParams.end.replace(/\//g, '-')}.csv`;
 
     await subirYEnviarArchivo(blob, nombreArchivo, blob.type, correo);
 }
-
-
-
-
-
 
 
 async function generarYEnviarPDF(correo) {
@@ -712,13 +589,13 @@ async function generarYEnviarPDF(correo) {
             fecha.toLocaleTimeString(),
             fecha.toLocaleDateString(),
             item.descripcion || '',
-            { text: direccion, link: url, color: 'blue', decoration: 'underline' }
+            {text: direccion, link: url, color: 'blue', decoration: 'underline'}
         ];
     });
 
     const docDefinition = {
         content: [
-            { text: 'Informe de Reporte', style: 'header' },
+            {text: 'Informe de Reporte', style: 'header'},
             {
                 style: 'tableExample',
                 table: {
@@ -729,8 +606,8 @@ async function generarYEnviarPDF(correo) {
             }
         ],
         styles: {
-            header: { fontSize: 18, bold: true, margin: [0, 0, 10, 10] },
-            tableExample: { margin: [0, 5, 0, 15], fontSize: 8 }
+            header: {fontSize: 18, bold: true, margin: [0, 0, 10, 10]},
+            tableExample: {margin: [0, 5, 0, 15], fontSize: 8}
         }
     };
 
@@ -747,11 +624,8 @@ async function generarYEnviarPDF(correo) {
 }
 
 
-
-
-
 function mostrarModalInformeGrande(dias, vehiculo) {
-    const mensaje = (dias >= 186&& vehiculo === "0")
+    const mensaje = (dias >= 186 && vehiculo === "0")
         ? "El rango de fechas supera 180 días y seleccionaste todos los vehículos. El informe puede ser muy grande, así que será generado y enviado a tu correo."
         : dias >= 365
             ? "El rango de fechas seleccionado supera 365 días. El informe será generado y enviado a tu correo."
@@ -804,40 +678,6 @@ async function enviarInformeGrande(correo, formato) {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Expresión regular para validar el correo electrónico
 const emailRegex = /^[a-zA-Z0-9._%+-]{1,20}@[a-zA-Z0-9.-]{1,20}\.(com|net|org|edu|gov|co|ai|info|io|us|com\.co|edu\.co|org\.co|net\.co|gov\.co|co\.uk|edu\.uk|de|fr|it|es|pl|br|jp|cn|ca|au|nz|mx|in|ph|ch|se|no|fi|ru|za|cl|ar|pe|com\.mx|org\.mx|edu\.mx|com\.ar|org\.ar|edu\.ar|com\.br|org\.br|edu\.br|com\.pe|org\.pe|edu\.pe|ac\.uk|gov\.uk|co\.nz|gov\.au|com\.au|org\.au|com\.sg|edu\.sg|co\.za|gov\.za|edu\.za|tv|cc|me|co\.in|gov\.in|org\.in|edu\.in|us\.com|ca\.com|gb\.com|eu|asia|cat|tel|coop|museum|co\.jp|or\.jp|net\.jp|co\.kr|or\.kr|kr|com\.cn|net\.cn|org\.cn|gov\.cn)$/i;
 
@@ -862,11 +702,6 @@ function validarCorreo(idCorreo) {
         return false;  // El correo no es válido
     }
 }
-
-
-
-
-
 
 
 // Función para habilitar/deshabilitar los botones según la validación del correo
@@ -902,34 +737,20 @@ document.getElementById("correoUsuario").addEventListener("input", actualizarBot
 document.getElementById("correoGrande").addEventListener("input", actualizarBotones);
 
 
-
-
-
-
-
-
-
-
 // Inicializador
 document.addEventListener("DOMContentLoaded", async function () {
-
 
 
     // Verifica que el botón "btnGenerarInforme" existe antes de añadir el event listener
     const btnGenerarInforme = document.getElementById("btnGenerarInforme2");
     if (btnGenerarInforme) {
-        btnGenerarInforme.addEventListener("click", function(event) {
+        btnGenerarInforme.addEventListener("click", function (event) {
             event.preventDefault();  // Evita que se recargue la página por el formulario
             fetchReporte();  // Ejecuta la función para generar el informe
         });
     } else {
         console.error("El botón 'btnGenerarInforme' no se encuentra en el DOM.");
     }
-
-
-
-
-
 
 
     await cargarPlacas();
@@ -963,36 +784,20 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.getElementById("endDate").addEventListener("change", limpiarTabla);
 
 
-
-
-
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Mostrar el modal para seleccionar vehículo al hacer clic en "Agregar Reporte"
 document.getElementById("btnAgregarReporte").addEventListener("click", function () {
+    limpiarTabla()
     document.getElementById("modalSeleccionarVehiculo").style.display = "flex"; // Muestra el modal
     cargarVehiculos();  // Cargar los vehículos disponibles
 });
 
 // Función para cargar los vehículos disponibles
 function cargarVehiculos() {
-    fetch('http://${baseUrl}/api/vehiculos')
+    fetch(`${baseUrl}/api/vehiculos`)
+
         .then(res => res.json())
         .then(vehiculos => {
             const select = document.getElementById("vehiculoSeleccionado");
@@ -1037,7 +842,7 @@ function cargarManifiestos() {
     // Mostrar el segundo modal para seleccionar manifiesto
     document.getElementById("modalManifiestos").style.display = "flex";
 
-    fetch(`http://localhost:8080/api/manifiestos/vehiculo/${vehiculoId}`)
+    fetch(`${baseUrl}/api/manifiestos/vehiculo/${vehiculoId}`)
         .then(res => res.json())
         .then(manifiestos => {
             const select = document.getElementById("manifiestoReporte");
@@ -1069,7 +874,7 @@ function cargarConductorPorManifiesto() {
         return;
     }
 
-    fetch(`http://localhost:8080/api/manifiestos/conductorMan/${manifiestoId}`)
+    fetch(`${baseUrl}/api/manifiestos/conductorMan/${manifiestoId}`)
         .then(res => res.json())
         .then(conductor => {
             if (conductor) {
@@ -1088,9 +893,6 @@ function cargarConductorPorManifiesto() {
 }
 
 
-
-
-
 // Función para limpiar el formulario
 function limpiarFormulario() {
     document.getElementById("formNuevoReporte").reset();
@@ -1099,13 +901,10 @@ function limpiarFormulario() {
 }
 
 
-
-
-
-
 // Función para guardar el reporte
 // Función para enviar el reporte
 function guardarReporte() {
+
     const vehiculoId = localStorage.getItem("vehiculoId"); // <-- se toma desde sesión
     //const vehiculoId = document.getElementById("vehiculo").value;
     const manifiestoId = document.getElementById("manifiestoReporte").value;
@@ -1120,16 +919,16 @@ function guardarReporte() {
     }
 
     const reporteData = {
-        vehiculo: { id: parseInt(vehiculoId) },
-        manifiesto: { id: parseInt(manifiestoId) },
-        conductor: { id: parseInt(conductorId) },
+        vehiculo: {id: parseInt(vehiculoId)},
+        manifiesto: {id: parseInt(manifiestoId)},
+        conductor: {id: parseInt(conductorId)},
         estadoReporte: estadoReporte,
         descripcion: descripcion,
     };
     console.log("Datos del reporte a enviar:", reporteData);
 
     // Enviar los datos al backend
-    fetch('http://localhost:8080/api/reporte', {
+    fetch(`${baseUrl}/api/reporte`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -1139,16 +938,15 @@ function guardarReporte() {
         .then(response => response.json())
         .then(data => {
             console.log("Respuesta del servidor:", data);
-            alert("Reporte guardado con éxito!");
+            mostrarToast("Reporte guardado con éxito!");
             cerrarModalManifiesto();  // Cierra el modal
-            fetchReporte();  // Recargar la lista de reportes si es necesario
+            //  fetchReporte();  // Recargar la lista de reportes si es necesario
         })
         .catch(error => {
             console.error("Error al guardar el reporte:", error);
             alert("Hubo un error al guardar el reporte.");
         });
 }
-
 
 
 // Función para cerrar el modal de manifiesto
@@ -1160,18 +958,16 @@ function cerrarModalManifiesto() {
 }
 
 
-
-
 // Función para cerrar el modal de nuevo reporte
 function cerrarModalNuevoReporte() {
     document.getElementById("modalNuevoReporte").style.display = "none";
 }
 
 
-
-
-
-
+    window.onload = function () {
+    document.getElementById('modalSeleccionarVehiculo').style.display = 'none';
+    document.getElementById('modalManifiestos').style.display = 'none';
+}
 
 
 
