@@ -6,7 +6,7 @@ import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
 const baseUrl =
     location.hostname === "localhost" || location.hostname === "127.0.0.1"
         ? "http://localhost:8080"
-        : "";
+        : "https://186.147.35.72";
 
 
 let dataTable = null;
@@ -17,7 +17,7 @@ let tipoArchivoPendiente = null; // excel, csv, pdf
 
 
 function cargarPlacas() {
-    fetch('http://localhost:8080/api/vehiculos')
+    fetch('http://${baseUrl}/api/vehiculos')
         .then(res => res.json())
         .then(vehiculos => {
             const select = document.getElementById("vehiculo");
@@ -992,7 +992,7 @@ document.getElementById("btnAgregarReporte").addEventListener("click", function 
 
 // Función para cargar los vehículos disponibles
 function cargarVehiculos() {
-    fetch('http://localhost:8080/api/vehiculos')
+    fetch('http://${baseUrl}/api/vehiculos')
         .then(res => res.json())
         .then(vehiculos => {
             const select = document.getElementById("vehiculoSeleccionado");
