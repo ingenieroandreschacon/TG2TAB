@@ -62,9 +62,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/api/auth/**").permitAll()  // Login libre
-                        .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/icons/**").permitAll()
-
-                        .requestMatchers("/api/location/**").hasAnyRole("ADMIN", "INFORME")
+                        .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
+                        .requestMatchers("/api/location/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
 
                         .requestMatchers("/api/reporte/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/conductor/**").hasAnyRole("ADMIN", "REPORTE")

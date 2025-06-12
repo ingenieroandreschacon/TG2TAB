@@ -48,8 +48,22 @@ function loadVehicleDataFromStorage() {
 
 // Cargar los datos del backend y actualizarlos en el localStorage
 function loadVehicleData() {
-    fetch(`${baseUrl}/api/location/status`)
-        .then(res => res.json())
+    const token = localStorage.getItem("token");
+
+    fetch(`${baseUrl}/api/location/status`, {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error("Token inválido o acceso no autorizado");
+            }
+            return res.json();
+        })
+
+
+
         .then(vehicles => {
             const stateFilter = document.getElementById("state-filter").value;
             const plateFilter = document.getElementById("plate-filter").value.toLowerCase();
@@ -224,10 +238,10 @@ function addVehicleMarker(v) {
 
 // Determina el ícono según estado del vehículo
 function getVehicleIcon(v) {
-    if (v.locationStatus !== "Report") return "icons/no-signal.png";
-    if (v.vehicleStatus === "Movimiento") return "icons/moving.png";
-    if (v.ignition === 1) return "icons/idle.png";
-    return "icons/off.png";
+    if (v.locationStatus !== "Report") return "ICONS/no-signal.png";
+    if (v.vehicleStatus === "Movimiento") return "ICONS/moving.png";
+    if (v.ignition === 1) return "ICONS/idle.png";
+    return "ICONS/off.png";
 }
 
 // Agrupa los marcadores usando MarkerClusterer
@@ -242,7 +256,7 @@ function clusterMarkers(map, markers) {
                 return new google.maps.Marker({
                     position,
                     icon: {
-                        url: "icons/blue-cluster.png",
+                        url: "ICONS/blue-cluster.png",
                         scaledSize: new google.maps.Size(24, 24),
                     },
                     label: {

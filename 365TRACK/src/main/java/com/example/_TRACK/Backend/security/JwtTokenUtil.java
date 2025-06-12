@@ -50,6 +50,9 @@ public class JwtTokenUtil implements Serializable {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
+        //Asume que el primer rol es suficiente (puedes extender a múltiples)
+        String role = userDetails.getAuthorities().iterator().next().getAuthority();
+        claims.put("role", role);
         return doGenerateToken(claims, userDetails.getUsername());
     }
 
