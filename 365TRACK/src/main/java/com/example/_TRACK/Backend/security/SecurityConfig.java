@@ -61,9 +61,9 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()  // Login libre
+                        .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/icons/**").permitAll()
 
-                        .requestMatchers("/api/auth/**").permitAll() // Login libre
                         .requestMatchers("/api/location/**").hasAnyRole("ADMIN", "INFORME")
 
                         .requestMatchers("/api/reporte/**").hasAnyRole("ADMIN", "REPORTE")

@@ -356,3 +356,17 @@ function formatearTiempo(minutosTotales) {
 
     return partes.join(' ');
 }
+
+
+fetch("http://localhost:8080/api/location/status", {
+    headers: { "Authorization": "Bearer " + token }
+})
+    .then(res => {
+        if (!res.ok) {
+            throw new Error("Token inválido o expirado");
+        }
+    })
+    .catch(() => {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+    });
