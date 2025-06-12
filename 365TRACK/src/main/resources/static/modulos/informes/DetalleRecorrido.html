@@ -282,6 +282,39 @@
 
 
 
+<script>
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        // Si no hay token, redirigir a login
+        window.location.href = "/login.html";
+    } else {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+
+        console.log("Rol:", payload.role);
+
+        if (payload.role === "ROLE_REPORTE") {
+            // Mostrar solo lo que reporte puede ver
+            console.log("Usuario con rol REPORTE");
+        } else if (payload.role === "ROLE_INFORME") {
+            // Mostrar solo accesos para INFORME
+            console.log("Usuario con rol INFORME");
+        } else if (payload.role === "ROLE_ADMIN") {
+            // Mostrar todo
+            // 👇 LOG 2: Mostrar el token limpio sin el prefijo Bearer
+            System.out.println("🔐 soy yo: " + jwtToken);
+            console.log("Usuario con rol ADMIN");
+        } else {
+            // Rol desconocido: forzar logout
+            localStorage.removeItem("token");
+            window.location.href = "/login.html";
+        }
+    }
+</script>
+
+
+
+
 
 
 

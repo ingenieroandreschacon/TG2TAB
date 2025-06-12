@@ -61,38 +61,32 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
+                        // 🟢 Rutas públicas
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
 
-                        // Acceso para ADMIN a todo
-                        .requestMatchers("/**").hasRole("ADMIN") // Esto cubre /api/**, /modulos/**, etc.
+                        // 🔐 Vistas según rol
+
+                        .requestMatchers("/modulos/control-trafico/seguimientos.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+
+                        // 🔐 APIs según rol
+                        .requestMatchers(
+                                "/modulos/informes/detallerecorrido.html",
+                                "/modulos/informes/*.js",
+                                "/modulos/informes/*.css"
+                        ).permitAll()
 
 
+                        .requestMatchers("/api/reporte/**", "/api/conductor/**", "/api/vehiculo/**", "/api/manifiesto/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
 
+                        // 🔐 Todo lo demás bajo /modulos y /api es solo para ADMIN
+                        .requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN")
 
-
-                        /*
-
-                        // Primero las rutas más específicas
-                        .requestMatchers("/modulos/informes/detallerecorrido.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
-                        .requestMatchers("/api/location/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
-
-                        // Luego reglas específicas para REPORTE
-                        .requestMatchers("/api/reporte/**").hasAnyRole("ADMIN", "REPORTE")
-                        .requestMatchers("/api/conductor/**").hasAnyRole("ADMIN", "REPORTE")
-                        .requestMatchers("/api/vehiculo/**").hasAnyRole("ADMIN", "REPORTE")
-                        .requestMatchers("/api/manifiesto/**").hasAnyRole("ADMIN", "REPORTE")
-
-                        // Reglas generales
-                        .requestMatchers("/modulos/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/**").hasAuthority("ROLE_ADMIN")
-*/
-
+                        // ✅ Todo lo demás autenticado
                         .anyRequest().authenticated()
                 )
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

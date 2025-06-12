@@ -101,6 +101,8 @@
             console.log("Usuario con rol INFORME");
         } else if (payload.role === "ROLE_ADMIN") {
             // Mostrar todo
+            // 👇 LOG 2: Mostrar el token limpio sin el prefijo Bearer
+            System.out.println("🔐 soy yo: " + jwtToken);
             console.log("Usuario con rol ADMIN");
         } else {
             // Rol desconocido: forzar logout

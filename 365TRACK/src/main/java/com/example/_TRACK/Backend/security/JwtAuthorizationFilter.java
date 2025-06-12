@@ -38,11 +38,21 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         final String requestTokenHeader = request.getHeader("Authorization");
 
+// 👇 LOG 1: Mostrar el header completo recibido
+        System.out.println("📥 Authorization header: " + requestTokenHeader);
+
+
         String username = null;
         String jwtToken = null;
 
         if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
             jwtToken = requestTokenHeader.substring(7);
+
+
+// 👇 LOG 2: Mostrar el token limpio sin el prefijo Bearer
+            System.out.println("🔐 JWT recibido: " + jwtToken);
+
+
             try {
                 username = jwtTokenUtil.getUsernameFromToken(jwtToken);
             } catch (IllegalArgumentException e) {
@@ -52,6 +62,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             }
         } else {
             logger.warn("JWT Token does not begin with Bearer String");
+            logger.warn("JWT Token does not begin with Bearer String");
+
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {

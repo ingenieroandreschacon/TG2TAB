@@ -49,11 +49,13 @@ function loadVehicleDataFromStorage() {
 // Cargar los datos del backend y actualizarlos en el localStorage
 function loadVehicleData() {
     const token = localStorage.getItem("token");
-
+    console.log("TOKENnnnnnnnnnnnnnnnnnnn:", token);
     fetch(`${baseUrl}/api/location/status`, {
         headers: {
             "Authorization": "Bearer " + token
+
         }
+
     })
         .then(res => {
             if (!res.ok) {

@@ -1,5 +1,9 @@
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
+const token = localStorage.getItem("token");
 
+if (!token) {
+    window.location.href = "/login.html";
+}
 
 
 const baseUrl =
@@ -15,8 +19,21 @@ let tipoArchivoPendiente = null; // excel, csv, pdf
 
 
 // Carga las placas disponibles en el selector
+// Carga las placas disponibles en el selector
 async function cargarPlacas() {
-    const res = await fetch(`${baseUrl}/api/location/placas`);
+
+
+    const res = await fetch(`${baseUrl}/api/location/placas`, {
+
+        headers: {
+            "Authorization": "Bearer " + token
+
+        }
+
+
+
+    });console.log("Tokennnnnnnnnnnnnnnnnnn:", token);
+
     const placas = await res.json();
     const select = document.getElementById("serviceCode");
 
@@ -29,7 +46,6 @@ async function cargarPlacas() {
 
     select.addEventListener("change", limpiarTabla);
 }
-
 // Limpia el contenido actual de la tabla
 function limpiarTabla() {
     if ($.fn.DataTable.isDataTable('#tabla-recorrido')) {
@@ -44,6 +60,7 @@ async function fetchRecorrido() {
     const serviceCode = document.getElementById("serviceCode").value;
     const startDate = document.getElementById("startDate").value;
     const endDate = document.getElementById("endDate").value;
+
 
 
     if (!startDate || !endDate) {
@@ -64,17 +81,13 @@ async function fetchRecorrido() {
 
     const dias = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24));
 
-
     if (dias >= 2 && serviceCode.toLowerCase() === "todos") {
-        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 2 días. Recuerda que solo se permite consultar un máximo de 2 días con esta opción.", "warning", 5000, ["btnGenerarInforme", "btnExportarExcel"]);
+        mostrarToast("Has seleccionado 'Todos los vehículos' con un rango superior a 2 días.", "warning", 5000);
         return;
     }
 
-
     if (dias >= 30 || serviceCode.toLowerCase() === "todos") {
-
-
-        tipoArchivoPendiente = 'excel'; // o 'pdf', 'csv', etc.
+        tipoArchivoPendiente = 'excel';
         currentParams = {
             serviceCode,
             start: formatearFecha(startDate),
@@ -85,10 +98,8 @@ async function fetchRecorrido() {
         return;
     }
 
-
     limpiarTabla();
     mostrarSpinner();
-
 
     currentParams = {
         serviceCode,
@@ -96,12 +107,27 @@ async function fetchRecorrido() {
         end: formatearFecha(endDate)
     };
 
+
+
+    if (!token) {
+        // Si no hay token, redirige al login
+        window.location.href = "/login.html";
+    }
+
     const url = serviceCode === "todos"
         ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
         : `${baseUrl}/api/location/recorrido?serviceCode=${serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, {
+
+            headers: {
+                "Authorization": "Bearer " + token
+
+            }
+
+        });
+
         if (!response.ok) {
             const errorData = await response.json();
             return mostrarToast("" + (errorData.error || "Error desconocido del servidor."), "error");
@@ -109,6 +135,7 @@ async function fetchRecorrido() {
 
         const data = await response.json();
         rawData = data;
+
         const tbody = document.querySelector("#tabla-recorrido tbody");
         const fragment = document.createDocumentFragment();
 
@@ -510,17 +537,40 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
     formData.append("correo", correo);
 
     try {
-        const response = await fetch(`${baseUrl}/api/informes/enviar-archivo`, {
-            method: "POST",
-            body: formData
+
+
+        const url = currentParams.serviceCode === "todos"
+            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
+            : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
+
+        const res = await fetch(url, {
+            method: "GET",
+
+            headers: {
+                "Authorization": "Bearer " + token
+
+            }
+
         });
 
-        if (!response.ok) throw new Error("Error al enviar");
-        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success",5000);
+        if (!res.ok) throw new Error("Error al consultar datos del recorrido");
+
+        rawData = await res.json();
+
+        if (formato === "excel") {
+            await generarYEnviarExcel(correo);
+        } else if (formato === "csv") {
+            await generarYEnviarCSV(correo);
+        } else if (formato === "pdf") {
+            await generarYEnviarPDF(correo);
+        }
+
     } catch (error) {
         console.error(error);
-        mostrarToast("No se pudo enviar el informe", "error");
+        mostrarToast("No se pudo generar ni enviar el informe", "error");
     }
+
+
 }
 
 
@@ -711,13 +761,23 @@ async function enviarInformeGrande(correo, formato) {
 
     cerrarModalGrande();
     mostrarToast("📧 Consultando y generando informe...", "success");
-
     try {
+
+
         const url = currentParams.serviceCode === "todos"
             ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
             : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
-        const res = await fetch(url);
+        const res = await fetch(url, {
+            method: "GET",
+
+            headers: {
+                "Authorization": "Bearer " + token
+
+            }
+
+        });
+
         if (!res.ok) throw new Error("Error al consultar datos del recorrido");
 
         rawData = await res.json();
@@ -734,6 +794,7 @@ async function enviarInformeGrande(correo, formato) {
         console.error(error);
         mostrarToast("No se pudo generar ni enviar el informe", "error");
     }
+
 }
 
 
@@ -781,13 +842,9 @@ async function enviarExcelCorreoBackend() {
         return;
     }
 
-// ✅ Cierra el modal primero para evitar congelamiento visual
     cerrarModalSoloExcel();
-
-
     mostrarToast("📧 Enviando informe al correo...", "success");
 
-    // Arma los parámetros
     const params = new URLSearchParams({
         correo,
         formato: "excel",
@@ -799,24 +856,21 @@ async function enviarExcelCorreoBackend() {
         params.append("serviceCode", currentParams.serviceCode);
     }
 
-    console.log("📤 Enviando al backend:", {
-        correo,
-        formato: "excel",
-        startDate: currentParams.start,
-        endDate: currentParams.end,
-        serviceCode: currentParams.serviceCode
-    });
 
-    console.log("🌐 URL final enviada:", `/api/informes/generar-y-enviar?${params.toString()}`);
 
     try {
         const response = await fetch(`/api/informes/generar-y-enviar?${params.toString()}`, {
-            method: "POST"
+            method: "POST",
+
+            headers: {
+                "Authorization": "Bearer " + token
+
+            }
+
         });
 
         if (response.ok) {
-            mostrarToast("El informe fue enviado al correo indicado.", "success",5000);
-
+            mostrarToast("El informe fue enviado al correo indicado.", "success", 5000);
         } else {
             const error = await response.text();
             mostrarToast("Error al enviar el informe: " + error, "error");
@@ -955,3 +1009,13 @@ document.getElementById("correoSoloExcel").addEventListener("input", actualizarB
 
 
 
+if (!token) {
+    window.location.href = "/login.html";
+} else {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const role = payload.role;
+
+    if (role !== "ROLE_ADMIN" && role !== "ROLE_INFORME") {
+        window.location.href = "/login.html";
+    }
+}
