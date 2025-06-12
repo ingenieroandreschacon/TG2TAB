@@ -65,6 +65,10 @@ public class SecurityConfig {
                         .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
                         .requestMatchers("/api/location/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
 
+                        .requestMatchers("/modulos/informes/detallerecorrido.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
+                        .requestMatchers("/modulos/**").hasAnyAuthority("ROLE_ADMIN")
+
+
                         .requestMatchers("/api/reporte/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/conductor/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/vehiculo/**").hasAnyRole("ADMIN", "REPORTE")

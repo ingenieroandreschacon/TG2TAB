@@ -237,12 +237,72 @@
             <button id="btnEnviarExcel" onclick="enviarExcelCorreoBackend()" style="flex: 1; background: #2ecc71; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;" disabled>
                 Enviar
             </button>
+
+
+
+
+
+            <script>
+                const token = localStorage.getItem("token");
+
+                if (!token) {
+                    // Si no hay token, redirigir a login
+                    window.location.href = "/login.html";
+                } else {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+
+                    console.log("Rol:", payload.role);
+
+                    if (payload.role === "ROLE_REPORTE") {
+                        // Mostrar solo lo que reporte puede ver
+                        console.log("Usuario con rol REPORTE");
+                    } else if (payload.role === "ROLE_INFORME") {
+                        // Mostrar solo accesos para INFORME
+                        console.log("Usuario con rol INFORME");
+                    } else if (payload.role === "ROLE_ADMIN") {
+                        // Mostrar todo
+                        console.log("Usuario con rol ADMIN");
+                    } else {
+                        // Rol desconocido: forzar logout
+                        localStorage.removeItem("token");
+                        window.location.href = "/login.html";
+                    }
+                }
+            </script>
+
+
             <button onclick="cerrarModalSoloExcel()" style="flex: 1; background: #e74c3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
                 Cancelar
             </button>
         </div>
     </div>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

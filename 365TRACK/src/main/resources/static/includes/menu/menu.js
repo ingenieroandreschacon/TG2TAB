@@ -76,3 +76,24 @@ window.setupHamburgerMenu = setupHamburgerMenu;
 window.updateClock = updateClock;
 
 
+function cerrarSesion() {
+    localStorage.removeItem("token");
+    window.location.href = "/login.html";
+}
+
+
+
+
+const btnUsuario = document.getElementById("btnUsuario");
+const menuUsuario = document.getElementById("menuUsuario");
+
+btnUsuario.addEventListener("click", function (e) {
+    e.stopPropagation();
+    menuUsuario.style.display = menuUsuario.style.display === "block" ? "none" : "block";
+});
+
+document.addEventListener("click", function (e) {
+    if (!btnUsuario.contains(e.target)) {
+        menuUsuario.style.display = "none";
+    }
+});
