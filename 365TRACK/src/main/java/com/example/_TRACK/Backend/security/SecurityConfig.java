@@ -61,22 +61,32 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/api/auth/**").permitAll()  // Login libre
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
+
+                        // Acceso para ADMIN a todo
+                        .requestMatchers("/**").hasRole("ADMIN") // Esto cubre /api/**, /modulos/**, etc.
+
+
+
+
+
+                        /*
+
+                        // Primero las rutas más específicas
+                        .requestMatchers("/modulos/informes/detallerecorrido.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
                         .requestMatchers("/api/location/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
 
-                        .requestMatchers("/modulos/informes/detallerecorrido.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
-                        .requestMatchers("/modulos/**").hasAnyAuthority("ROLE_ADMIN")
-
-
+                        // Luego reglas específicas para REPORTE
                         .requestMatchers("/api/reporte/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/conductor/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/vehiculo/**").hasAnyRole("ADMIN", "REPORTE")
                         .requestMatchers("/api/manifiesto/**").hasAnyRole("ADMIN", "REPORTE")
 
-
-
-
+                        // Reglas generales
+                        .requestMatchers("/modulos/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/**").hasAuthority("ROLE_ADMIN")
+*/
 
                         .anyRequest().authenticated()
                 )

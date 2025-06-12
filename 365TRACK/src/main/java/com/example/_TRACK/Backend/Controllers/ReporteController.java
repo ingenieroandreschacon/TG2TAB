@@ -44,9 +44,6 @@ public class ReporteController {
 
 
 
-    // ✅ SOLO para ADMIN o INFORME
-    @PreAuthorize("hasAnyRole('ADMIN', 'INFORME')")
-
     // Endpoint para obtener todos los reportes
     @GetMapping
     public ResponseEntity<List<Reporte>> getAllReportes() {

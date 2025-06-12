@@ -13,6 +13,17 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            font-size: 16px;
+        }
+
+        #loginModal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
         }
 
         .login-container {
@@ -46,6 +57,11 @@
             margin-bottom: 1rem;
             border: 1px solid #dcdde1;
             border-radius: 4px;
+            font-size: 16px;
+        }
+
+        input::placeholder {
+            font-size: 16px;
         }
 
         button.login {
@@ -58,6 +74,7 @@
             font-weight: bold;
             cursor: pointer;
             margin-bottom: 1rem;
+            font-size: 16px;
         }
 
         .social-btns {
@@ -73,7 +90,7 @@
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .google-btn {
@@ -97,34 +114,37 @@
         .captcha span {
             margin-bottom: 0.5rem;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .captcha input {
             width: 100%;
             padding: 0.5rem;
-            font-size: 14px;
+            font-size: 16px;
             text-align: center;
         }
     </style>
 </head>
 <body>
-<div class="login-container">
-    <div class="close-btn" onclick="window.close()">&times;</div>
-    <h2>Iniciar Sesión</h2>
-    <input type="text" placeholder="Usuario" id="username" />
-    <input type="password" placeholder="Contraseña" id="password" />
 
-    <div class="captcha">
-        <span id="captcha-text"></span>
-        <input type="text" placeholder="Escribe el texto al derecho (captcha)" id="captcha" />
-    </div>
+<div id="loginModal">
+    <div class="login-container">
+        <div class="close-btn" onclick="cerrarModal()">&times;</div>
+        <h2>Iniciar Sesión</h2>
+        <input type="text" placeholder="Usuario" id="username" />
+        <input type="password" placeholder="Contraseña" id="password" />
 
-    <button class="login" onclick="login()">Ingresar</button>
+        <div class="captcha">
+            <span id="captcha-text"></span>
+            <input type="text" placeholder="Escribe el texto al derecho (captcha)" id="captcha" />
+        </div>
 
-    <div class="social-btns">
-        <button class="google-btn">Google</button>
-        <button class="facebook-btn">Facebook</button>
+        <button class="login" onclick="login()">Ingresar</button>
+
+        <div class="social-btns">
+            <button class="google-btn">Google</button>
+            <button class="facebook-btn">Facebook</button>
+        </div>
     </div>
 </div>
 
@@ -133,7 +153,7 @@
         return str.split("").reverse().join("");
     }
 
-    const palabras = ["login", "seguro", "usuario", "captcha", "clave"];
+    const palabras = ["amor", "reconciliacion", "perdon", "respeto", "humildad"];
     let palabraOriginal = palabras[Math.floor(Math.random() * palabras.length)];
     let palabraInvertida = reverseString(palabraOriginal);
     document.getElementById("captcha-text").textContent = `Escribe esta palabra al derecho: ${palabraInvertida}`;
@@ -141,7 +161,7 @@
     async function login() {
         const respuesta = document.getElementById("captcha").value.trim().toLowerCase();
         if (respuesta !== palabraOriginal) {
-            alert("Captcha incorrecto");
+            mostrarToast("Captcha incorrecto");
             return;
         }
 
@@ -150,9 +170,7 @@
 
         const response = await fetch("http://localhost:8080/api/auth/login", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password })
         });
 
@@ -161,17 +179,20 @@
             localStorage.setItem("token", data.token);
             window.location.href = "index.html";
         } else {
-            alert("Error al iniciar sesión");
+            mostrarToast("Error al iniciar sesión");
         }
     }
 
-    // Verificar token al cargar
+    function cerrarModal() {
+        window.location.href = "https://ticach.com";
+    }
+
+
     window.addEventListener("load", () => {
         const token = localStorage.getItem("token");
-        if (token) {
-            window.location.href = "index.html";
-        }
+        if (token) window.location.href = "index.html";
     });
 </script>
+
 </body>
 </html>
