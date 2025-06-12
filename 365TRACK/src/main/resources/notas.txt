@@ -170,3 +170,18 @@ GO
 ALTER DATABASE CS2024 MODIFY NAME = CS2024X2;
 GO
 ALTER DATABASE CS2024X2 SET MULTI_USER;
+
+
+
+| **Método de autorización**        | **Descripción**                                                            | **Ejemplo**                                                             |
+| --------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `hasRole('ROL')`                  | Permite acceso solo si el usuario tiene un **rol específico**              | `@PreAuthorize("hasRole('ADMIN')")`                                     |
+| `hasAnyRole('ROL1','ROL2')`       | Permite si el usuario tiene **al menos uno** de los roles                  | `@PreAuthorize("hasAnyRole('ADMIN','REPORTE')")`                        |
+| `hasAuthority('PERMISO')`         | Permite si el usuario tiene un **permiso/autorización específica**         | `@PreAuthorize("hasAuthority('ACCESS_REPORTE')")`                       |
+| `hasAnyAuthority('P1','P2')`      | Permite si el usuario tiene alguna de las **autoridades dadas**            | `@PreAuthorize("hasAnyAuthority('ACCESS_REPORTE','ACCESS_UBICACION')")` |
+| `permitAll()`                     | Permite acceso a **todos**, incluso sin autenticarse                       | `@PreAuthorize("permitAll()")`                                          |
+| `denyAll()`                       | Deniega acceso a **todos**, útil para desactivar temporalmente un endpoint | `@PreAuthorize("denyAll()")`                                            |
+| `isAuthenticated()`               | Solo usuarios **autenticados**, sin importar rol                           | `@PreAuthorize("isAuthenticated()")`                                    |
+| `isAnonymous()`                   | Solo usuarios **no autenticados**                                          | `@PreAuthorize("isAnonymous()")`                                        |
+| `principal.username == #username` | Control de acceso por propiedad (por ejemplo, ver solo tus datos)          | `@PreAuthorize("principal.username == #username")`                      |
+| `authentication.name == 'admin'`  | Permite solo al usuario con ese nombre de usuario                          | `@PreAuthorize("authentication.name == 'admin'")`                       |

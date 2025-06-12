@@ -5,6 +5,7 @@ import com.example._TRACK.Backend.Entities.Reporte;
 import com.example._TRACK.Backend.Services.ReporteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.*;
@@ -39,6 +40,12 @@ public class ReporteController {
         Reporte reporte = reporteService.getReporteById(id);
         return ResponseEntity.ok(reporte);
     }
+
+
+
+
+    // ✅ SOLO para ADMIN o INFORME
+    @PreAuthorize("hasAnyRole('ADMIN', 'INFORME')")
 
     // Endpoint para obtener todos los reportes
     @GetMapping
