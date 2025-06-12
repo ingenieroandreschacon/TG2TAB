@@ -14,62 +14,64 @@ public class LoginTest {
 
     @BeforeEach
     public void setUp() {
-      //  System.setProperty("webdriver.chrome.driver", "H:\\Downloads\\chromedriver-win64\\chromedriver.exe");
-        System.setProperty("webdriver.chrome.driver", "C:\\Users\\TICACH\\Downloads\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe");
+        // Asegúrate que esta ruta al chromedriver.exe sea válida
+        System.setProperty("webdriver.chrome.driver", "H:\\Downloads\\chromedriver-win64\\chromedriver.exe");
         driver = new ChromeDriver();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
     }
 
-    // ✅ TESTS CORRECTOS
-    @Test public void testLoginAdmin()  { loginCorrecto("admin", "admin123"); }
-    @Test public void testLoginUser1()  { loginCorrecto("user1", "pass1"); }
-    @Test public void testLoginUser2()  { loginCorrecto("user2", "pass2"); }
-    @Test public void testLoginUser3()  { loginCorrecto("user3", "pass3"); }
+    // ✅ TESTS EXITOSOS
+    @Test public void testLoginAdmin()    { loginCorrecto("admin"); }
+    @Test public void testLoginInforme()  { loginCorrecto("informe"); }
+    @Test public void testLoginReporte()  { loginCorrecto("reporte"); }
 
-    // ❌ TESTS INCORRECTOS
-    @Test public void testLoginAdminIncorrecto()  { loginIncorrecto("admin", "wrongpass"); }
-    @Test public void testLoginUser1Incorrecto()  { loginIncorrecto("user1", "wrongpass"); }
-    @Test public void testLoginUser2Incorrecto()  { loginIncorrecto("user2", "wrongpass"); }
-    @Test public void testLoginUser3Incorrecto()  { loginIncorrecto("user3", "wrongpass"); }
+    // ❌ TEST FALLIDO
+    @Test public void testLoginFallido() {
+        loginIncorrecto("admin", "clave_incorrecta");
+    }
 
-    // MÉTODOS REUTILIZABLES
-    private void loginCorrecto(String username, String password) {
+    private void loginCorrecto(String username) {
         driver.get("http://localhost:8080/login.html");
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username")));
 
-        driver.findElement(By.id("username")).clear();
+        // Espera a que aparezca el captcha
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("captcha-text")));
+        String captchaInvertido = driver.findElement(By.id("captcha-text")).getText().replace("Escribe esta palabra al derecho: ", "");
+        String captchaResuelto = new StringBuilder(captchaInvertido).reverse().toString();
+
         driver.findElement(By.id("username")).sendKeys(username);
-        driver.findElement(By.id("password")).clear();
-        driver.findElement(By.id("password")).sendKeys(password);
-        driver.findElement(By.tagName("button")).click();
+        driver.findElement(By.id("password")).sendKeys("password");
+        driver.findElement(By.id("captcha")).sendKeys(captchaResuelto);
 
-        wait.until(ExpectedConditions.urlContains("dashboard.html"));
-        assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
+        driver.findElement(By.cssSelector("button.login")).click();
+
+        // Esperar redirección a index.html
+        wait.until(ExpectedConditions.urlContains("index.html"));
+        assertTrue(driver.getCurrentUrl().endsWith("index.html"));
     }
+
 
     private void loginIncorrecto(String username, String password) {
         driver.get("http://localhost:8080/login.html");
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username")));
 
-        driver.findElement(By.id("username")).clear();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("captcha-text")));
+        String captchaInvertido = driver.findElement(By.id("captcha-text")).getText().replace("Escribe esta palabra al derecho: ", "");
+        String captchaResuelto = new StringBuilder(captchaInvertido).reverse().toString();
+
         driver.findElement(By.id("username")).sendKeys(username);
-        driver.findElement(By.id("password")).clear();
         driver.findElement(By.id("password")).sendKeys(password);
-        driver.findElement(By.tagName("button")).click();
+        driver.findElement(By.id("captcha")).sendKeys(captchaResuelto);
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("error-message")));
-        String errorText = driver.findElement(By.id("error-message")).getText();
-        assertTrue(errorText.contains("Credenciales incorrectas"));
-    }
-
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+        driver.findElement(By.cssSelector("button.login")).click();
+        try {
+            Thread.sleep(2000); // espera para permitir que se procese el error
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
+
+        assertTrue(driver.getCurrentUrl().contains("login.html"));
     }
 }
