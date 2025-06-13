@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <title>Login</title>
     <style>
         body {
@@ -55,9 +57,10 @@
             width: 100%;
             padding: 0.75rem;
             margin-bottom: 1rem;
-            border: 1px solid #dcdde1;
+            border: 1px solid #a8b9d5;
             border-radius: 4px;
             font-size: 16px;
+            box-sizing: border-box;
         }
 
         input::placeholder {
@@ -77,12 +80,12 @@
             font-size: 16px;
         }
 
-        .social-btns {
+        .extra-buttons {
             display: flex;
             justify-content: space-between;
         }
 
-        .social-btns button {
+        .extra-buttons button {
             flex: 1;
             margin: 0 5px;
             padding: 0.5rem;
@@ -90,16 +93,16 @@
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 14px;
         }
 
-        .google-btn {
-            background-color: #db4437;
+        .forgot-btn {
+            background-color: #e67e22;
             color: white;
         }
 
-        .facebook-btn {
-            background-color: #3b5998;
+        .register-btn {
+            background-color: #2980b9;
             color: white;
         }
 
@@ -123,6 +126,26 @@
             font-size: 16px;
             text-align: center;
         }
+
+        .password-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-container input[type="password"],
+        .password-container input[type="text"] {
+            padding-right: 2.5rem;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right:5px;
+            top: 33%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+            color: #555;
+        }
     </style>
 </head>
 <body>
@@ -132,29 +155,32 @@
         <div class="close-btn" onclick="cerrarModal()">&times;</div>
         <h2>Iniciar Sesión</h2>
         <input type="text" placeholder="Usuario" id="username" />
-        <input type="password" placeholder="Contraseña" id="password" />
+
+        <div class="password-container">
+            <input type="password" placeholder="Contraseña" id="password" />
+            <span class="toggle-password" onclick="togglePassword()">👁️</span>
+        </div>
 
         <div class="captcha">
             <span id="captcha-text"></span>
-            <input type="text" placeholder="Escribe el texto al derecho (captcha)" id="captcha" />
+            <input type="text" placeholder="Escribe el texto al derecho ej:roma - amor" id="captcha" />
         </div>
 
         <button class="login" onclick="login()">Ingresar</button>
 
-        <div class="social-btns">
-            <button class="google-btn">Google</button>
-            <button class="facebook-btn">Facebook</button>
+        <div class="extra-buttons">
+            <button class="forgot-btn" onclick="recuperar()">Olvidó su contraseña</button>
+            <button class="register-btn" onclick="registrar()">Registrarse</button>
         </div>
     </div>
 </div>
 
 <script type="module">
     import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
+
     function reverseString(str) {
         return str.split("").reverse().join("");
     }
-
-
 
     const baseUrl =
         location.hostname === "localhost" || location.hostname === "127.0.0.1"
@@ -173,8 +199,6 @@
         "benevolencia", "motivacion", "cooperacion", "decision", "prudencia",
         "tacto", "respiracion", "voluntad", "consistencia", "claridad"
     ];
-
-
 
     let palabraOriginal = palabras[Math.floor(Math.random() * palabras.length)];
     let palabraInvertida = reverseString(palabraOriginal);
@@ -203,10 +227,43 @@
         } else {
             mostrarToast("Error al iniciar sesión");
         }
+        if (response.ok) {
+            const data = await response.json();
+            localStorage.setItem("token", data.token);
+            limpiarCampos(); // ✅ limpiar también si fue exitoso
+            window.location.href = "index.html";
+        } else {
+            mostrarToast("Error al iniciar sesión");
+            limpiarCampos();
+        }
+
+
+
     }
 
     function cerrarModal() {
         window.location.href = "https://ticach.com";
+    }
+
+    function togglePassword() {
+        const input = document.getElementById("password");
+        const icon = document.querySelector(".toggle-password");
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.textContent = "🙈";
+        } else {
+            input.type = "password";
+            icon.textContent = "👁️";
+        }
+    }
+
+    function recuperar() {
+        mostrarToast("Funcionalidad de recuperación no implementada.");
+    }
+
+    function registrar() {
+        mostrarToast("Funcionalidad de registro no implementada.");
     }
 
     window.addEventListener("load", () => {
@@ -214,11 +271,33 @@
         if (token) window.location.href = "index.html";
     });
 
-    // ✅ Exponer funciones globales
+    function limpiarCampos() {
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("captcha").value = "";
+
+        // Generar nuevo captcha
+        palabraOriginal = palabras[Math.floor(Math.random() * palabras.length)];
+        palabraInvertida = reverseString(palabraOriginal);
+        document.getElementById("captcha-text").textContent = `Escribe esta palabra al derecho: ${palabraInvertida}`;
+    }
+
+
+
+
+
+
+
     window.login = login;
     window.cerrarModal = cerrarModal;
-
+    window.togglePassword = togglePassword;
 </script>
+
+
+
+
+
+
 
 </body>
 </html>

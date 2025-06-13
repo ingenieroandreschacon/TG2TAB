@@ -27,6 +27,7 @@ public class JwtTokenUtil implements Serializable {
     @Value("${jwt.secret}")
     private String secret;
 
+
     private SecretKey secretKey;
 
     @PostConstruct
