@@ -12,22 +12,22 @@ public class JwtUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        if ("admin".equals(username)) {
+        if ("Mantenimiento".equals(username)) {
             return new User(
-                    "admin",
-                    "$2a$10$slYQmyNdGzTn7ZLBXBChFOC9f6kFjAqPhccnP6DxlWXx2lPk1C3G6",
+                    "Mantenimiento",
+                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
                     AuthorityUtils.createAuthorityList("ROLE_ADMIN")
             );
-        } else if ("informe".equals(username)) {
+        } else if ("Control".equals(username)) {
             return new User(
-                    "informe",
-                    "$2a$10$slYQmyNdGzTn7ZLBXBChFOC9f6kFjAqPhccnP6DxlWXx2lPk1C3G6",
+                    "Control",
+                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
                     AuthorityUtils.createAuthorityList("ROLE_INFORME")
             );
-        } else if ("reporte".equals(username)) {
+        } else if ("Reporte".equals(username)) {
             return new User(
-                    "reporte",
-                    "$2a$10$slYQmyNdGzTn7ZLBXBChFOC9f6kFjAqPhccnP6DxlWXx2lPk1C3G6",
+                    "Reporte",
+                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
                     AuthorityUtils.createAuthorityList("ROLE_REPORTE")
             );
         } else {
