@@ -2,13 +2,13 @@ package com.example._TRACK.Backend.security;
 
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import io.jsonwebtoken.Claims;
@@ -26,7 +26,6 @@ public class JwtTokenUtil implements Serializable {
 
     @Value("${jwt.secret}")
     private String secret;
-
 
     private SecretKey secretKey;
 
@@ -48,13 +47,26 @@ public class JwtTokenUtil implements Serializable {
         return claimsResolver.apply(claims);
     }
 
-    private Claims getAllClaimsFromToken(String token) {
+    public Claims getAllClaimsFromToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(secretKey)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
     }
+
+    public List<String> getRolesFromToken(String token) {
+        Claims claims = getAllClaimsFromToken(token);
+        return claims.get("roles", List.class);
+    }
+
+
+
+
+
+
+
+
 
     private Boolean isTokenExpired(String token) {
         final Date expiration = getExpirationDateFromToken(token);
@@ -63,10 +75,26 @@ public class JwtTokenUtil implements Serializable {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        String role = userDetails.getAuthorities().iterator().next().getAuthority();
-        claims.put("role", role);
+
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
+        String firstRole = roles.isEmpty() ? null : roles.get(0);
+        claims.put("roles", roles);
+        claims.put("role", firstRole);
+
+        // 🔥 Agregar módulos directamente al token
+        Set<String> modulos = new HashSet<>();
+        for (String rol : roles) {
+            List<String> permisos = RolePermissionMap.ROLE_PERMISSIONS.getOrDefault(rol, List.of());
+            modulos.addAll(permisos);
+        }
+        claims.put("modulos", modulos);
+
         return doGenerateToken(claims, userDetails.getUsername());
     }
+
 
     private String doGenerateToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()

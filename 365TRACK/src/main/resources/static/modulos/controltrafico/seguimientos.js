@@ -1,4 +1,10 @@
 import {mostrarToast} from '/includes/ToastUtils/toastUtils.js';
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/login.html";
+}
+
 
 
 const baseUrl =

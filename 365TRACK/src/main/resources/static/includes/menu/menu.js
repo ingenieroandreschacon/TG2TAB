@@ -10,7 +10,6 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-
 // Menú hamburguesa
 function setupHamburgerMenu() {
     const hamburger = document.getElementById("hamburger");
@@ -18,7 +17,6 @@ function setupHamburgerMenu() {
     const menuItems = document.querySelectorAll(".menu-item-with-submenu");
 
     if (hamburger && navbarCenter) {
-        // Toggle del menú principal
         hamburger.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -26,7 +24,6 @@ function setupHamburgerMenu() {
             navbarCenter.classList.toggle("active");
         });
 
-        // Cerrar menú al hacer clic fuera
         document.addEventListener("click", function (e) {
             if (!navbarCenter.contains(e.target) && !hamburger.contains(e.target)) {
                 hamburger.classList.remove("active");
@@ -34,7 +31,6 @@ function setupHamburgerMenu() {
             }
         });
 
-        // Manejar submenús en móvil
         menuItems.forEach(item => {
             const link = item.querySelector("a");
             if (link) {
@@ -42,8 +38,6 @@ function setupHamburgerMenu() {
                     if (window.innerWidth <= 1024) {
                         e.preventDefault();
                         item.classList.toggle("active");
-
-                        // Cerrar otros submenús abiertos
                         menuItems.forEach(otherItem => {
                             if (otherItem !== item) {
                                 otherItem.classList.remove("active");
@@ -54,7 +48,6 @@ function setupHamburgerMenu() {
             }
         });
 
-        // Cerrar todos los menús al redimensionar a desktop
         window.addEventListener("resize", function () {
             if (window.innerWidth > 1024) {
                 hamburger.classList.remove("active");
@@ -67,23 +60,93 @@ function setupHamburgerMenu() {
     }
 }
 
-// Inicializar el reloj inmediatamente
+
+
+
+(function () {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const modulos = payload.modulos || [];
+
+        const permisos = {
+            "MODULO_GPS": [
+                'a[href="/index.html"]',
+                'a[href="/modulos/gps/odometro.html"]',
+                'a[href="/modulos/gps/alarmas.html"]'
+            ],
+            "MODULO_MANTENIMIENTO": [
+                'a[href="/modulos/mantenimiento/ordentrabajo.html"]',
+                'a[href="/modulos/mantenimiento/trabajos.html"]',
+                'a[href="/modulos/mantenimiento/repuestos.html"]',
+                'a[href="/modulos/mantenimiento/rutinas.html"]',
+                'a[href="/modulos/mantenimiento/programacion.html"]'
+            ],
+            "MODULO_SERVICIOS": [
+                'a[href="/modulos/servicios/camaras.html"]'
+            ],
+            "MODULO_CONTROL": [
+                'a[href="/modulos/controltrafico/rutas.html"]',
+                'a[href="/modulos/controltrafico/seguimientos.html"]'
+            ],
+            "MODULO_PESV": [
+                'a[href="/modulos/pesv/checklist.html"]',
+                'a[href="/modulos/pesv/habitosconduccion.html"]'
+            ],
+            "MODULO_INFORME": [
+                'a[href="/modulos/informes/detallerecorrido.html"]'
+            ]
+        };
+
+        // 1. Eliminar enlaces no permitidos
+        for (const [modulo, rutas] of Object.entries(permisos)) {
+            if (!modulos.includes(modulo)) {
+                rutas.forEach(selector => {
+                    const enlace = document.querySelector(selector);
+                    enlace?.remove();
+                });
+            }
+        }
+
+        // 2. Eliminar contenedores de menú sin enlaces visibles
+        document.querySelectorAll(".menu-item-with-submenu").forEach(menu => {
+            const enlacesVisibles = menu.querySelectorAll(".submenu a");
+            if (enlacesVisibles.length === 0) {
+                menu.remove();
+            }
+        });
+
+    } catch (e) {
+        console.error("❌ Error al procesar el token:", e);
+        localStorage.removeItem("token");
+        window.location.href = "/login.html";
+    }
+})();
+
+
+
+
+
+
+
+
+
+// ⏱️ Inicializar reloj
 updateClock();
 setInterval(updateClock, 1000);
 
-// Exportar funciones para acceso global
+// 🌍 Exportar funciones
 window.setupHamburgerMenu = setupHamburgerMenu;
 window.updateClock = updateClock;
-
 
 function cerrarSesion() {
     localStorage.removeItem("token");
     window.location.href = "/login.html";
 }
 
-
-
-
+// 👤 Dropdown de usuario
 const btnUsuario = document.getElementById("btnUsuario");
 const menuUsuario = document.getElementById("menuUsuario");
 
@@ -97,3 +160,4 @@ document.addEventListener("click", function (e) {
         menuUsuario.style.display = "none";
     }
 });
+

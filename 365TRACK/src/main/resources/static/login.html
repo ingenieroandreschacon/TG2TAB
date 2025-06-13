@@ -223,19 +223,20 @@
         if (response.ok) {
             const data = await response.json();
             localStorage.setItem("token", data.token);
-            window.location.href = "index.html";
-        } else {
-            mostrarToast("Error al iniciar sesión");
-        }
-        if (response.ok) {
-            const data = await response.json();
-            localStorage.setItem("token", data.token);
-            limpiarCampos(); // ✅ limpiar también si fue exitoso
+
+            // Extraer roles del JWT
+            const payload = JSON.parse(atob(data.token.split('.')[1]));
+            const roles = payload.roles || [payload.role];
+
+            console.log("✅ Roles del usuario:", roles);
+
+            limpiarCampos();
             window.location.href = "index.html";
         } else {
             mostrarToast("Error al iniciar sesión");
             limpiarCampos();
         }
+
 
 
 

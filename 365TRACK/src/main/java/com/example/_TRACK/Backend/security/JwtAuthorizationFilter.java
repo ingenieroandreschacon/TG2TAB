@@ -2,6 +2,7 @@ package com.example._TRACK.Backend.security;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,6 +18,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 
 @Component
@@ -37,21 +39,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         final String requestTokenHeader = request.getHeader("Authorization");
-
-// 👇 LOG 1: Mostrar el header completo recibido
         System.out.println("📥 Authorization header: " + requestTokenHeader);
-
 
         String username = null;
         String jwtToken = null;
 
         if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
             jwtToken = requestTokenHeader.substring(7);
-
-
-// 👇 LOG 2: Mostrar el token limpio sin el prefijo Bearer
             System.out.println("🔐 JWT recibido: " + jwtToken);
-
 
             try {
                 username = jwtTokenUtil.getUsernameFromToken(jwtToken);
@@ -62,19 +57,18 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             }
         } else {
             logger.warn("JWT Token does not begin with Bearer String");
-            logger.warn("JWT Token does not begin with Bearer String");
-
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
             if (jwtTokenUtil.validateToken(jwtToken, userDetails)) {
-                // ✅ Extraer el rol del token
-                String role = jwtTokenUtil.getClaimFromToken(jwtToken, claims -> claims.get("role", String.class));
+                Claims claims = jwtTokenUtil.getAllClaimsFromToken(jwtToken);
+                List<String> roles = claims.get("roles", List.class);
 
-                // ✅ Convertirlo en autoridad
-                List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
+                List<SimpleGrantedAuthority> authorities = roles.stream()
+                        .map(SimpleGrantedAuthority::new)
+                        .collect(Collectors.toList());
 
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null, authorities);

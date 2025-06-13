@@ -12,26 +12,46 @@ public class JwtUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        if ("Mantenimiento".equals(username)) {
-            return new User(
-                    "Mantenimiento",
-                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
-                    AuthorityUtils.createAuthorityList("ROLE_ADMIN")
-            );
-        } else if ("Control".equals(username)) {
-            return new User(
-                    "Control",
-                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
-                    AuthorityUtils.createAuthorityList("ROLE_INFORME")
-            );
-        } else if ("Reporte".equals(username)) {
-            return new User(
-                    "Reporte",
-                    "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm",
-                    AuthorityUtils.createAuthorityList("ROLE_REPORTE")
-            );
-        } else {
-            throw new UsernameNotFoundException("Usuario no encontrado: " + username);
+        String encodedPassword = "$2y$10$ecyFBHNDjGCjy373EjGat.zRiUhA8nF3qEFmnHuXHRqrQPzgsDVKm"; // "password"
+
+        switch (username) {
+
+
+            case "Admin":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
+
+            case "Auditor":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_AUDITOR","ROLE_MANTENIMIENTO","ROLE_CONTROL","ROLE_INFORME"));
+
+
+            case "Mantenimiento":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_MANTENIMIENTO","ROLE_CONTROL","ROLE_SERVICIOS"));
+
+            case "Control":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_CONTROL"));
+
+            case "Informe":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_INFORME"));
+
+            case "Pesv":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_PESV"));
+
+            case "Servicios":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_SERVICIOS"));
+
+            case "Gps":
+                return new User(username, encodedPassword,
+                        AuthorityUtils.createAuthorityList("ROLE_GPS"));
+
+            default:
+                throw new UsernameNotFoundException("Usuario no encontrado: " + username);
         }
     }
 }

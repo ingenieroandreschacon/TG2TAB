@@ -1,5 +1,7 @@
 package com.example._TRACK.Backend.security;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -14,13 +16,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import org.springframework.security.core.userdetails.UserDetailsService; // Esta es la importación que falta
 
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.bind.annotation.RequestBody;
-
-import org.springframework.web.bind.annotation.RequestMapping;
-
-import org.springframework.web.bind.annotation.RestController;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @RestController
 
@@ -49,20 +50,66 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-
     public ResponseEntity<?> createAuthenticationToken(@RequestBody JwtRequest authenticationRequest) throws Exception {
-
         authenticate(authenticationRequest.getUsername(), authenticationRequest.getPassword());
 
         final UserDetails userDetails = userDetailsService
-
                 .loadUserByUsername(authenticationRequest.getUsername());
 
         final String token = jwtTokenUtil.generateToken(userDetails);
 
-        return ResponseEntity.ok(new JwtResponse(token));
+        // Obtener roles
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(auth -> auth.getAuthority())
+                .toList();
 
+        // Obtener módulos permitidos desde RolePermissionMap
+        Set<String> modulos = new HashSet<>();
+        for (String rol : roles) {
+            List<String> mod = RolePermissionMap.ROLE_PERMISSIONS.getOrDefault(rol, List.of());
+            modulos.addAll(mod);
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "roles", roles,
+                "modulos", modulos
+        ));
     }
+
+
+
+    @GetMapping("/permisos")
+    public ResponseEntity<?> getPermisosUsuario(HttpServletRequest request) {
+        final String tokenHeader = request.getHeader("Authorization");
+        if (tokenHeader == null || !tokenHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Token faltante o inválido");
+        }
+
+        String token = tokenHeader.substring(7);
+        String username = jwtTokenUtil.getUsernameFromToken(token);
+        List<String> roles = jwtTokenUtil.getRolesFromToken(token); // ✅ Asegúrate de que devuelves todos los roles
+
+        Set<String> permisos = new HashSet<>();
+        for (String rol : roles) {
+            List<String> modulos = RolePermissionMap.ROLE_PERMISSIONS.getOrDefault(rol, List.of());
+            permisos.addAll(modulos);
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "usuario", username,
+                "roles", roles,
+                "modulos", permisos
+        ));
+    }
+
+
+
+
+
+
+
+
 
     private void authenticate(String username, String password) throws Exception {
 

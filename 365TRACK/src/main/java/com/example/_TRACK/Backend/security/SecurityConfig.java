@@ -65,25 +65,33 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
 
-                        // 🔐 Vistas según rol
+                        // 🔐 Módulos individuales según rol
 
-                        .requestMatchers("/modulos/control-trafico/seguimientos.html").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+                        // GPS
+                        .requestMatchers("/modulos/gps/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_GPS")
 
-                        // 🔐 APIs según rol
-                        .requestMatchers(
-                                "/modulos/informes/detallerecorrido.html",
-                                "/modulos/informes/*.js",
-                                "/modulos/informes/*.css"
-                        ).permitAll()
+                        // Mantenimiento
+                        .requestMatchers("/modulos/mantenimiento/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANTENIMIENTO")
 
+                        // Servicios
+                        .requestMatchers("/modulos/servicios/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SERVICIOS")
 
-                        .requestMatchers("/api/reporte/**", "/api/conductor/**", "/api/vehiculo/**", "/api/manifiesto/**")
-                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+                        // Control Tráfico
+                        .requestMatchers("/modulos/controltrafico/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_CONTROL")
 
-                        // 🔐 Todo lo demás bajo /modulos y /api es solo para ADMIN
+                        // Pesv
+                        .requestMatchers("/modulos/pesv/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_PESV")
+
+                        // Informes
+                        .requestMatchers("/modulos/informes/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
+
+                        // 🔐 APIs específicas (ejemplo para reporte)
+                        .requestMatchers("/api/reporte/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+
+                        // 🔒 Cualquier otro acceso a /modulos o /api solo lo puede ver el admin
                         .requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN")
 
-                        // ✅ Todo lo demás autenticado
+                        // ✅ Todo lo demás debe estar autenticado
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -91,6 +99,8 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+
 
     @Bean
 
