@@ -6,7 +6,7 @@
     <title>365TrackLog</title>
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/menu/menu.css" />
-
+    <link rel="icon" type="image/x-icon" href="/ICONS/favicon.ico">
     <script>
 
         (function validarToken() {
@@ -27,13 +27,13 @@
                     window.location.href = "login.html"; // Token expirado
                 }
 
-                // ✅ Aquí podrías filtrar por rol si lo necesitas:
+                /*// ✅ Aquí podrías filtrar por rol si lo necesitas:
                 const roles = payload.roles || [payload.role];
                 if (!roles.includes("ROLE_GPS") && !roles.includes("ROLE_ADMIN")) {
                     alert("No tienes permiso para acceder a esta vista.");
                     localStorage.removeItem("token");
                     window.location.href = "login.html";
-                }
+                }*/
 
             } catch (e) {
                 console.error("Token inválido o corrupto");

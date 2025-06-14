@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="/CSS/styles.css" />
     <link rel="stylesheet" href="/includes/spinner/spinner.css" />
     <link rel="stylesheet" href="/includes/menu/menu.css" />
-    <link rel="stylesheet" href="DetalleRecorrido.css" />
+    <link rel="stylesheet" href="detallerecorrido.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
-
+    <link rel="icon" type="image/x-icon" href="/ICONS/favicon.ico">
     <!-- Scripts externos -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
@@ -29,6 +29,40 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+
+        (function validarToken() {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                window.location.href = "login.html"; // No hay token → redirigir
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const exp = payload.exp * 1000;
+                const ahora = Date.now();
+
+                if (exp < ahora) {
+                    localStorage.removeItem("token");
+                    window.location.href = "login.html"; // Token expirado
+                }
+/*
+
+*/
+            } catch (e) {
+                console.error("Token inválido o corrupto");
+                localStorage.removeItem("token");
+                window.location.href = "login.html";
+            }
+        })();
+
+
+
+
+
+    </script>
 </head>
 
 <body>
@@ -131,7 +165,7 @@
     });
 </script>
 
-<script type="module" src="DetalleRecorrido.js"></script>
+<script type="module" src="detallerecorrido.js"></script>
 
 
 

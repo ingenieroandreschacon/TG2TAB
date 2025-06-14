@@ -61,37 +61,32 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
-                        // 🟢 Rutas públicas
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
+                                // 🔓 Públicos
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
 
-                        // 🔐 Módulos individuales según rol
 
-                        // GPS
-                        .requestMatchers("/modulos/gps/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_GPS")
 
-                        // Mantenimiento
-                        .requestMatchers("/modulos/mantenimiento/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANTENIMIENTO")
 
-                        // Servicios
-                        .requestMatchers("/modulos/servicios/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SERVICIOS")
+                                // 🔐 Módulos con rol específico
+                                .requestMatchers("/modulos/informes/detallerecorrido.html").permitAll()
+                                .requestMatchers("/modulos/informes/detallerecorrido.js").permitAll()
+                                .requestMatchers("/modulos/informes/detallerecorrido.css").permitAll()
+                                .requestMatchers("/modulos/informes/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
+                                .requestMatchers("/modulos/gps/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_GPS")
+                                .requestMatchers("/modulos/mantenimiento/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANTENIMIENTO")
+                                .requestMatchers("/modulos/servicios/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SERVICIOS")
+                                .requestMatchers("/modulos/controltrafico/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_CONTROL")
+                                .requestMatchers("/modulos/pesv/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_PESV")
+                                .requestMatchers("/api/reporte/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
 
-                        // Control Tráfico
-                        .requestMatchers("/modulos/controltrafico/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_CONTROL")
 
-                        // Pesv
-                        .requestMatchers("/modulos/pesv/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_PESV")
 
-                        // Informes
-                        .requestMatchers("/modulos/informes/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
 
-                        // 🔐 APIs específicas (ejemplo para reporte)
-                        .requestMatchers("/api/reporte/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+                                  // ⛔ Esta al final
+                                .requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN")
 
-                        // 🔒 Cualquier otro acceso a /modulos o /api solo lo puede ver el admin
-                        .requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN")
-
-                        // ✅ Todo lo demás debe estar autenticado
+                                // ✅ Todo lo demás debe estar autenticado
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
