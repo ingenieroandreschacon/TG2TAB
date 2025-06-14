@@ -185,3 +185,4 @@ ALTER DATABASE CS2024X2 SET MULTI_USER;
 | `isAnonymous()`                   | Solo usuarios **no autenticados**                                          | `@PreAuthorize("isAnonymous()")`                                        |
 | `principal.username == #username` | Control de acceso por propiedad (por ejemplo, ver solo tus datos)          | `@PreAuthorize("principal.username == #username")`                      |
 | `authentication.name == 'admin'`  | Permite solo al usuario con ese nombre de usuario                          | `@PreAuthorize("authentication.name == 'admin'")`                       |
+ok
