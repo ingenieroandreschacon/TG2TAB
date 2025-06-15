@@ -10,7 +10,7 @@ if (!token) {
 const baseUrl =
     location.hostname === "localhost" || location.hostname === "127.0.0.1"
         ? "http://localhost:8080"
-        : "https://365tracklog.ticach.com";
+        : "";
 
 console.log("Hostname actual:", location.hostname);
 console.log("Base URL actual:", baseUrl);
@@ -19,17 +19,27 @@ let rawData = [];
 let currentParams = {};
 let tipoArchivoPendiente = null; // excel, csv, pdf
 
-
 function cargarPlacas() {
-    fetch(`${baseUrl}/api/vehiculos`)
-        .then(res => res.json())
+    const token = localStorage.getItem("token");
+
+    fetch(`${baseUrl}/api/vehiculos`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        }
+    })
+        .then(res => {
+            if (!res.ok) throw new Error("Error al obtener placas");
+            return res.json();
+        })
         .then(vehiculos => {
             const select = document.getElementById("vehiculo");
 
             vehiculos.forEach(v => {
                 const option = document.createElement("option");
-                option.value = v.id;           // se envía el ID al backend
-                option.textContent = v.placa;  // se muestra la placa al usuario
+                option.value = v.id;
+                option.textContent = v.placa;
                 select.appendChild(option);
             });
         })
@@ -37,6 +47,7 @@ function cargarPlacas() {
             console.error("Error al cargar placas:", error);
         });
 }
+
 
 
 // Limpia el contenido actual de la tabla

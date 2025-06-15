@@ -1,71 +1,44 @@
 package com.example._TRACK.Backend.security;
 
-
-
 import org.springframework.context.annotation.Bean;
-
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.security.authentication.AuthenticationManager;
-
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.core.userdetails.UserDetailsService;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import org.springframework.security.web.SecurityFilterChain;
-
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-
 @EnableWebSecurity
-
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
-
     private final JwtAuthorizationFilter jwtAuthorizationFilter;
 
     public SecurityConfig(UserDetailsService userDetailsService, JwtAuthorizationFilter jwtAuthorizationFilter) {
-
         this.userDetailsService = userDetailsService;
-
         this.jwtAuthorizationFilter = jwtAuthorizationFilter;
-
     }
 
     @Bean
-
     public AuthenticationManager authenticationManager(HttpSecurity http, PasswordEncoder passwordEncoder) throws Exception {
-
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
-
         authenticationManagerBuilder.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
-
         return authenticationManagerBuilder.build();
-
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(authz ->
-                     //   .authorizeHttpRequests(authz -> authz
+                .authorizeHttpRequests(authz -> {
 
-                {
-
-                    // 🔓 Archivos públicos
+                    // 🔓 Archivos públicos (nota: quita /modulos/** en producción)
                     authz.requestMatchers(
                             "/api/auth/**",
                             "/login.html",
@@ -73,13 +46,11 @@ public class SecurityConfig {
                             "/CSS/**",
                             "/JS/**",
                             "/ICONS/**",
+                            "/modulos/**",//se debe anular para produccion
                             "/includes/**"
-
                     ).permitAll();
 
-
-
-                    // 🔐 Cargar rutas protegidas dinámicamente según rol → módulo
+                    // 🔐 Permitir acceso a archivos HTML por módulo según rol
                     RolePermissionMap.ROLE_PERMISSIONS.forEach((role, modules) -> {
                         modules.forEach(module -> {
                             String path = ModuleRouteMap.MODULE_ROUTE_PREFIXES.get(module);
@@ -89,11 +60,19 @@ public class SecurityConfig {
                         });
                     });
 
+                    // 🔐 Protección por endpoint API según módulo y rol
+                    ModuleEndpointMap.MODULE_ENDPOINTS.forEach((modulo, endpoints) -> {
+                        RolePermissionMap.ROLE_PERMISSIONS.forEach((rol, modulos) -> {
+                            if (modulos.contains(modulo)) {
+                                endpoints.forEach(endpoint -> {
+                                    authz.requestMatchers(endpoint.path).hasAuthority(rol);
+                                });
+                            }
+                        });
+                    });
 
-
-
-                    // ⛔ Protege todo lo que no esté mapeado (fallback para seguridad fuerte)
-                    authz.requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN");
+                    // ⛔ Fallback: protege cualquier /api/** no definido arriba
+                    authz.requestMatchers("/api/**").hasAuthority("ROLE_ADMIN");
 
                     // ✅ Todo lo demás requiere autenticación
                     authz.anyRequest().authenticated();
@@ -104,14 +83,8 @@ public class SecurityConfig {
         return http.build();
     }
 
-
-
     @Bean
-
     public PasswordEncoder passwordEncoder() {
-
         return new BCryptPasswordEncoder();
-
     }
-
 }

@@ -860,7 +860,7 @@ async function enviarExcelCorreoBackend() {
 
 
     try {
-        const response = await fetch(`/api/informes/generar-y-enviar?${params.toString()}`, {
+        const response = await fetch(`${baseUrl}/api/informes/generar-y-enviar?${params.toString()}`, {
             method: "POST",
 
             headers: {
