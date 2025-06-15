@@ -1,6 +1,7 @@
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
 const token = localStorage.getItem("token");
 
+
 if (!token) {
     window.location.href = "/login.html";
 }
@@ -32,7 +33,7 @@ async function cargarPlacas() {
 
 
 
-    });console.log("Tokennnnnnnnnnnnnnnnnnn:", token);
+    });console.log("Tokehhhhhhhhhhh:", token);
 
     const placas = await res.json();
     const select = document.getElementById("serviceCode");

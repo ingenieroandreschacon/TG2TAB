@@ -60,35 +60,44 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(authz -> authz
-                                // 🔓 Públicos
-                                .requestMatchers("/api/auth/**").permitAll()
-                                .requestMatchers("/login.html", "/index.html", "/CSS/**", "/includes/**", "/JS/**", "/ICONS/**").permitAll()
+                .authorizeHttpRequests(authz ->
+                     //   .authorizeHttpRequests(authz -> authz
+
+                {
+
+                    // 🔓 Archivos públicos
+                    authz.requestMatchers(
+                            "/api/auth/**",
+                            "/login.html",
+                            "/index.html",
+                            "/CSS/**",
+                            "/JS/**",
+                            "/ICONS/**",
+                            "/includes/**"
+
+                    ).permitAll();
+
+
+
+                    // 🔐 Cargar rutas protegidas dinámicamente según rol → módulo
+                    RolePermissionMap.ROLE_PERMISSIONS.forEach((role, modules) -> {
+                        modules.forEach(module -> {
+                            String path = ModuleRouteMap.MODULE_ROUTE_PREFIXES.get(module);
+                            if (path != null) {
+                                authz.requestMatchers(path).hasAuthority(role);
+                            }
+                        });
+                    });
 
 
 
 
-                                // 🔐 Módulos con rol específico
-                                .requestMatchers("/modulos/informes/detallerecorrido.html").permitAll()
-                                .requestMatchers("/modulos/informes/detallerecorrido.js").permitAll()
-                                .requestMatchers("/modulos/informes/detallerecorrido.css").permitAll()
-                                .requestMatchers("/modulos/informes/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_INFORME")
-                                .requestMatchers("/modulos/gps/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_GPS")
-                                .requestMatchers("/modulos/mantenimiento/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANTENIMIENTO")
-                                .requestMatchers("/modulos/servicios/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_SERVICIOS")
-                                .requestMatchers("/modulos/controltrafico/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_CONTROL")
-                                .requestMatchers("/modulos/pesv/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_PESV")
-                                .requestMatchers("/api/reporte/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_REPORTE")
+                    // ⛔ Protege todo lo que no esté mapeado (fallback para seguridad fuerte)
+                    authz.requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN");
 
-
-
-
-                                  // ⛔ Esta al final
-                                .requestMatchers("/modulos/**", "/api/**").hasAuthority("ROLE_ADMIN")
-
-                                // ✅ Todo lo demás debe estar autenticado
-                        .anyRequest().authenticated()
-                )
+                    // ✅ Todo lo demás requiere autenticación
+                    authz.anyRequest().authenticated();
+                })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class);
 

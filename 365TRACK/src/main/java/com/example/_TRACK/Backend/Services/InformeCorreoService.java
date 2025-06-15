@@ -66,7 +66,7 @@ public class InformeCorreoService {
         envioCorreoBackendService.enviarConAdjunto(
                 correo,
                 "Informe solicitado Detallado a 365TrackLog ",
-                "Adjunto encontrarás el informe ,gracias por tu confianza , cualquier duda no dudes en Contactarnos  https://365tracklog.ticach.com",
+                "Adjunto encontrarás el informe ,gracias por tu confianza , cualquier duda no dudes en Contactarnos  https://365tracklog.ticach.com" ,
                 archivo,
                 nombre
         );

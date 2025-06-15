@@ -7,6 +7,40 @@
   <!-- ✅ RUTAS ABSOLUTAS -->
   <link rel="stylesheet" href="/CSS/styles.css" />
   <link rel="stylesheet" href="/includes/menu/menu.css" />
+
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        window.location.href = "/login.html";
+        return;
+      }
+
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const modulos = payload.modulos || [];
+
+        // 🚩 Verificar si el módulo actual está permitido
+        const moduloActual = "MODULO_GPS"; // cambia según el archivo
+
+        if (!modulos.includes(moduloActual)) {
+          MostrarToast("No tienes permiso para acceder a este módulo.", "error");
+          window.location.href = "/index.html"; // o login.html si prefieres
+        }
+
+      } catch (e) {
+        console.error("Token inválido o corrupto");
+        localStorage.removeItem("token");
+        window.location.href = "/login.html";
+      }
+    });
+  </script>
+
+
+
 </head>
 <body>
 <div id="menu-container"></div>

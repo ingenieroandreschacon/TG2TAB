@@ -1,5 +1,6 @@
 package com.example._TRACK.Backend.security;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -75,6 +76,18 @@ public class AuthController {
                 "roles", roles,
                 "modulos", modulos
         ));
+    }
+
+    @GetMapping("/perfil")
+    public Map<String, Object> perfil(@RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        Claims claims = jwtTokenUtil.getAllClaimsFromToken(token);
+
+        return Map.of(
+                "usuario", claims.getSubject(),
+                "roles", claims.get("roles"),
+                "modulos", claims.get("modulos")
+        );
     }
 
 
