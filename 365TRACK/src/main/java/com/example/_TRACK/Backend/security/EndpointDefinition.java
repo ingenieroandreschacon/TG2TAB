@@ -10,4 +10,23 @@ public class EndpointDefinition {
         this.method = method;
         this.action = action;
     }
+
+
+    public String getPath() {
+        return path;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+
+
+
+
+
 }

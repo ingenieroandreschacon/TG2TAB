@@ -98,6 +98,15 @@ function loadVehicleData() {
 }
 
 
+
+
+
+
+
+
+
+
+
 // Elimina todos los marcadores del mapa
 function clearMarkers() {
     markers.forEach(m => m.setMap(null));

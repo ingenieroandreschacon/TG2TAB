@@ -7,6 +7,7 @@ public class ModuleEndpointMap {
     public static final Map<String, List<EndpointDefinition>> MODULE_ENDPOINTS = Map.of(
             "MODULO_INFORME", List.of(
                     new EndpointDefinition("/api/informes/generar-y-enviar", "POST", "EXPORTAR_EXCEL_POR_CORREO"),
+                    new EndpointDefinition("/api/location/status", "GET", "VER_PLACAS"),
                     new EndpointDefinition("/api/location/placas", "GET", "VER_PLACAS"),
                     new EndpointDefinition("/api/location/recorrido", "GET", "VER_RECORRIDO")
             ),

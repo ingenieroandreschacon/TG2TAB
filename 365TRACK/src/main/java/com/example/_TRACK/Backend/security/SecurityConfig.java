@@ -1,5 +1,6 @@
 package com.example._TRACK.Backend.security;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -87,4 +88,15 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    @PostConstruct
+    public void printModuleEndpoints() {
+        ModuleEndpointMap.MODULE_ENDPOINTS.forEach((modulo, endpoints) -> {
+            System.out.println("Módulo: " + modulo);
+            endpoints.forEach(e ->
+                    System.out.println("  " + e.getMethod() + " -> " + e.getPath() + " (" + e.getAction() + ")")
+            );
+        });
+    }
+
 }
