@@ -233,7 +233,7 @@ async function fetchRecorrido() {
                 ],
 
                 language: {
-                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+                    url: "https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"
                 }
             });
         }, 10);
@@ -531,20 +531,26 @@ function exportarPDFDesdeRawData() {
     pdfMake.createPdf(docDefinition).download(nombreArchivo);
 }
 
-
 async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
     const formData = new FormData();
     formData.append("archivo", blob, nombreArchivo);
     formData.append("correo", correo);
 
+    const token = localStorage.getItem("token"); // 🔐 Obtener el token
+
     try {
         const response = await fetch(`${baseUrl}/api/informes/enviar-archivo`, {
             method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token
+                // ❗ No pongas "Content-Type" cuando usas FormData, se genera automáticamente
+            },
             body: formData
         });
 
         if (!response.ok) throw new Error("Error al enviar");
-        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success",5000);
+
+        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success", 5000);
     } catch (error) {
         console.error(error);
         mostrarToast("No se pudo enviar el informe", "error");
@@ -731,7 +737,6 @@ function cerrarModalGrande() {
 async function enviarInformeGrande(correo, formato) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    // Validar correo electrónico
     if (!emailRegex.test(correo)) {
         mostrarToast("Correo inválido. Intenta de nuevo.", "error");
         return;
@@ -741,11 +746,18 @@ async function enviarInformeGrande(correo, formato) {
     mostrarToast("📧 Consultando y generando informe...", "success");
 
     try {
+        const token = localStorage.getItem("token");
+        const headers = {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/json"
+        };
+
         const url = currentParams.serviceCode === "todos"
             ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
             : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
-        const res = await fetch(url);
+        const res = await fetch(url, { headers });
+
         if (!res.ok) throw new Error("Error al consultar datos del recorrido");
 
         rawData = await res.json();
@@ -763,7 +775,6 @@ async function enviarInformeGrande(correo, formato) {
         mostrarToast("No se pudo generar ni enviar el informe", "error");
     }
 }
-
 
 
 

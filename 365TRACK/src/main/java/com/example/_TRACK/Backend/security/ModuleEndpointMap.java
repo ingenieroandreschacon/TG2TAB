@@ -9,7 +9,8 @@ public class ModuleEndpointMap {
                     new EndpointDefinition("/api/informes/generar-y-enviar", "POST", "EXPORTAR_EXCEL_POR_CORREO"),
                     new EndpointDefinition("/api/location/status", "GET", "VER_PLACAS"),
                     new EndpointDefinition("/api/location/placas", "GET", "VER_PLACAS"),
-                    new EndpointDefinition("/api/location/recorrido", "GET", "VER_RECORRIDO")
+                    new EndpointDefinition("/api/location/recorrido", "GET", "VER_RECORRIDO"),
+                    new EndpointDefinition("/api/informes/enviar-archivo", "POST", "ENVIAR_INFORME_POR_CORREO")
             ),
             "MODULO_CONTROL", List.of(
                     new EndpointDefinition("/api/informes/generar-y-enviar", "POST", "EXPORTAR_EXCEL_POR_CORREO"),

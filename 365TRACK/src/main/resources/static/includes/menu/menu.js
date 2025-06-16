@@ -141,11 +141,35 @@ setInterval(updateClock, 1000);
 window.setupHamburgerMenu = setupHamburgerMenu;
 window.updateClock = updateClock;
 
+
+function cerrarSesion() {
+    // Borrar almacenamiento local y de sesión
+    localStorage.clear();
+    sessionStorage.clear();
+
+    // Borrar todas las cookies del dominio actual
+    document.cookie.split(";").forEach(cookie => {
+        const nombre = cookie.split("=")[0].trim();
+        document.cookie = `${nombre}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+    });
+
+    // Redirigir con parámetro para forzar "no caché"
+    const noCacheUrl = `/login.html?nocache=${Date.now()}`;
+    window.location.href = noCacheUrl;
+}
+
+
+
+
+
+
+
+/*
 function cerrarSesion() {
     localStorage.removeItem("token");
     window.location.href = "/login.html";
 }
-
+*/
 // 👤 Dropdown de usuario
 const btnUsuario = document.getElementById("btnUsuario");
 const menuUsuario = document.getElementById("menuUsuario");
