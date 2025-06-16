@@ -45,6 +45,7 @@ public class SecurityConfig {
                             "/login.html",
                             "/index.html",
                             "/CSS/**",
+                            ("/api/**"),
                             "/JS/**",
                             "/ICONS/**",
                             "/modulos/**",//se debe anular para produccion

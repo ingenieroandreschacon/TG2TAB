@@ -538,40 +538,17 @@ async function subirYEnviarArchivo(blob, nombreArchivo, mimeType, correo) {
     formData.append("correo", correo);
 
     try {
-
-
-        const url = currentParams.serviceCode === "todos"
-            ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
-            : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
-
-        const res = await fetch(url, {
-            method: "GET",
-
-            headers: {
-                "Authorization": "Bearer " + token
-
-            }
-
+        const response = await fetch(`${baseUrl}/api/informes/enviar-archivo`, {
+            method: "POST",
+            body: formData
         });
 
-        if (!res.ok) throw new Error("Error al consultar datos del recorrido");
-
-        rawData = await res.json();
-
-        if (formato === "excel") {
-            await generarYEnviarExcel(correo);
-        } else if (formato === "csv") {
-            await generarYEnviarCSV(correo);
-        } else if (formato === "pdf") {
-            await generarYEnviarPDF(correo);
-        }
-
+        if (!response.ok) throw new Error("Error al enviar");
+        mostrarToast("Su informe fue enviado exitosamente al correo indicado", "success",5000);
     } catch (error) {
         console.error(error);
-        mostrarToast("No se pudo generar ni enviar el informe", "error");
+        mostrarToast("No se pudo enviar el informe", "error");
     }
-
-
 }
 
 
@@ -762,23 +739,13 @@ async function enviarInformeGrande(correo, formato) {
 
     cerrarModalGrande();
     mostrarToast("📧 Consultando y generando informe...", "success");
+
     try {
-
-
         const url = currentParams.serviceCode === "todos"
             ? `${baseUrl}/api/location/recorrido?startDate=${currentParams.start}&endDate=${currentParams.end}`
             : `${baseUrl}/api/location/recorrido?serviceCode=${currentParams.serviceCode}&startDate=${currentParams.start}&endDate=${currentParams.end}`;
 
-        const res = await fetch(url, {
-            method: "GET",
-
-            headers: {
-                "Authorization": "Bearer " + token
-
-            }
-
-        });
-
+        const res = await fetch(url);
         if (!res.ok) throw new Error("Error al consultar datos del recorrido");
 
         rawData = await res.json();
@@ -795,7 +762,6 @@ async function enviarInformeGrande(correo, formato) {
         console.error(error);
         mostrarToast("No se pudo generar ni enviar el informe", "error");
     }
-
 }
 
 
