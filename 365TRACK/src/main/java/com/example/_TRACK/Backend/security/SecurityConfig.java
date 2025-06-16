@@ -3,6 +3,7 @@ package com.example._TRACK.Backend.security;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -45,7 +46,7 @@ public class SecurityConfig {
                             "/login.html",
                             "/index.html",
                             "/CSS/**",
-                            ("/api/**"),
+                         // ("/api/**"),
                             "/JS/**",
                             "/ICONS/**",
                             "/modulos/**",//se debe anular para produccion
@@ -67,14 +68,16 @@ public class SecurityConfig {
                         RolePermissionMap.ROLE_PERMISSIONS.forEach((rol, modulos) -> {
                             if (modulos.contains(modulo)) {
                                 endpoints.forEach(endpoint -> {
-                                    authz.requestMatchers(endpoint.path).hasAuthority(rol);
+                                    authz.requestMatchers(HttpMethod.valueOf(endpoint.method), endpoint.path).hasAuthority(rol);
+                                   // authz.requestMatchers(endpoint.path).hasAuthority(rol);// permite los 4 metodos
+
                                 });
                             }
                         });
                     });
 
                     // ⛔ Fallback: protege cualquier /api/** no definido arriba
-                    authz.requestMatchers("/api/**").hasAuthority("ROLE_ADMIN");
+                 // authz.requestMatchers("/api/**").hasAuthority("ROLE_ADMIN");
 
                     // ✅ Todo lo demás requiere autenticación
                     authz.anyRequest().authenticated();

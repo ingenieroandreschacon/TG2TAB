@@ -51,9 +51,10 @@ function loadVehicleData() {
     const token = localStorage.getItem("token");
     console.log("TOKENnnnnnnnnnnnnnnnnnnn:", token);
     fetch(`${baseUrl}/api/location/status`, {
+        method: "GET",
         headers: {
-            "Authorization": "Bearer " + token
-
+            "Authorization": "Bearer " + token,
+            "Accept": "application/json"
         }
 
     })
