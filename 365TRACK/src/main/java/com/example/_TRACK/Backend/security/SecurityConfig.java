@@ -63,6 +63,43 @@ public class SecurityConfig {
                         });
                     });
 
+
+                    // 🔐 Protección por endpoint API según módulo y rol (versión segura)
+                    ModuleEndpointMap.MODULE_ENDPOINTS.forEach((modulo, endpoints) -> {
+                        RolePermissionMap.ROLE_PERMISSIONS.forEach((rol, modulos) -> {
+                            if (modulos.contains(modulo)) {
+                                endpoints.forEach(endpoint -> {
+                                    try {
+                                        HttpMethod method = HttpMethod.valueOf(endpoint.method.toUpperCase());
+                                        authz.requestMatchers(method, endpoint.path).hasAuthority(rol);
+                                    } catch (IllegalArgumentException e) {
+                                        System.err.println("⚠️ Método HTTP inválido: " + endpoint.method + " en " + endpoint.path);
+                                    }
+                                });
+                            }
+                        });
+                    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        /*
                     // 🔐 Protección por endpoint API según módulo y rol
                     ModuleEndpointMap.MODULE_ENDPOINTS.forEach((modulo, endpoints) -> {
                         RolePermissionMap.ROLE_PERMISSIONS.forEach((rol, modulos) -> {
@@ -75,6 +112,11 @@ public class SecurityConfig {
                             }
                         });
                     });
+
+ */
+
+
+
 
                     // ⛔ Fallback: protege cualquier /api/** no definido arriba
                  // authz.requestMatchers("/api/**").hasAuthority("ROLE_ADMIN");

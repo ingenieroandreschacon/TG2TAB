@@ -39,6 +39,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         final String requestTokenHeader = request.getHeader("Authorization");
+        final String uri = request.getRequestURI();
+        final String method = request.getMethod();
+
+        System.out.println("🌐 Petición entrante: " + method + " " + uri);
         System.out.println("📥 Authorization header: " + requestTokenHeader);
 
         String username = null;
@@ -51,12 +55,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             try {
                 username = jwtTokenUtil.getUsernameFromToken(jwtToken);
             } catch (IllegalArgumentException e) {
-                System.out.println("Unable to get JWT Token");
+                System.out.println("❌ No se pudo obtener el token JWT");
             } catch (ExpiredJwtException e) {
-                System.out.println("JWT Token has expired");
+                System.out.println("⏰ Token JWT expirado");
             }
         } else {
-            logger.warn("JWT Token does not begin with Bearer String");
+            logger.warn("⚠️ JWT Token does not begin with Bearer String");
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -80,4 +84,5 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         chain.doFilter(request, response);
     }
+
 }
