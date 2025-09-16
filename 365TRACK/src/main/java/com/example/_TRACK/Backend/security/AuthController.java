@@ -36,17 +36,20 @@ public class AuthController {
 
     private final UserDetailsService userDetailsService; // Aquí se usa UserDetailsService
 
+    private final InMemoryTokenStore tokenStore;
     public AuthController(AuthenticationManager authenticationManager,
 
                           JwtTokenUtil jwtTokenUtil,
 
-                          UserDetailsService userDetailsService) {
+                          UserDetailsService userDetailsService,
+                          InMemoryTokenStore tokenStore) {
 
         this.authenticationManager = authenticationManager;
 
         this.jwtTokenUtil = jwtTokenUtil;
 
         this.userDetailsService = userDetailsService;
+        this.tokenStore = tokenStore;
 
     }
 
@@ -54,29 +57,57 @@ public class AuthController {
     public ResponseEntity<?> createAuthenticationToken(@RequestBody JwtRequest authenticationRequest) throws Exception {
         authenticate(authenticationRequest.getUsername(), authenticationRequest.getPassword());
 
-        final UserDetails userDetails = userDetailsService
-                .loadUserByUsername(authenticationRequest.getUsername());
+        final UserDetails userDetails =
+                userDetailsService.loadUserByUsername(authenticationRequest.getUsername());
 
-        final String token = jwtTokenUtil.generateToken(userDetails);
-
-        // Obtener roles
+        // 1) Roles del usuario
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(auth -> auth.getAuthority())
                 .toList();
 
-        // Obtener módulos permitidos desde RolePermissionMap
+        // 2) Resolver rol efectivo (si el front no envía selectedRole, usa el primero ROLE_*)
+        String selectedRole = authenticationRequest.getSelectedRole();
+        String effectiveRole = roles.stream()
+                .filter(r -> r.equals(selectedRole))
+                .findFirst()
+                .orElseGet(() -> roles.stream()
+                        .filter(r -> r.startsWith("ROLE_"))
+                        .findFirst().orElse("ROLE_USER"));
+
+        // 3) Revocar tokens previos de este usuario+rol
+        tokenStore.revokeAll(authenticationRequest.getUsername(), effectiveRole);
+
+        // 4) Generar nuevo token (asegúrate que JwtTokenUtil ponga .setId(jti))
+        final String token = jwtTokenUtil.generateToken(userDetails);
+
+        // 5) Obtener jti y exp del token y registrarlo como vigente
+        final String jti = jwtTokenUtil.getJtiFromToken(token); // <-- método helper agregado
+        final var exp = jwtTokenUtil.getExpirationDateFromToken(token);
+
+        tokenStore.save(
+                authenticationRequest.getUsername(),
+                effectiveRole,
+                jti,
+                exp.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
+        );
+
+        // 6) Obtener módulos (como ya hacías)
         Set<String> modulos = new HashSet<>();
         for (String rol : roles) {
             List<String> mod = RolePermissionMap.ROLE_PERMISSIONS.getOrDefault(rol, List.of());
             modulos.addAll(mod);
         }
 
+        // 7) Respuesta
         return ResponseEntity.ok(Map.of(
                 "token", token,
                 "roles", roles,
-                "modulos", modulos
+                "role", effectiveRole,  // 👈 útil para el front
+                "modulos", modulos,
+                "expiresAt", exp
         ));
     }
+
 
     @GetMapping("/perfil")
     public Map<String, Object> perfil(@RequestHeader("Authorization") String authHeader) {

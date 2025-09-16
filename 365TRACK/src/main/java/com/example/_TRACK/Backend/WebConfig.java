@@ -13,6 +13,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
                 .allowedOrigins(
+                        "http://365tracklog.ticach.com:8080", // ¡incluye el puerto!
                         "https://365tracklog.ticach.com",
                         "http://localhost:8080"
                 )

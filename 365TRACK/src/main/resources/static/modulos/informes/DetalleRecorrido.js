@@ -25,7 +25,7 @@ async function cargarPlacas() {
 
 
     const res = await fetch(`${baseUrl}/api/location/placas`, {
-
+        method: "GET",   // 👈 implícito
         headers: {
             "Authorization": "Bearer " + token
 
@@ -33,7 +33,7 @@ async function cargarPlacas() {
 
 
 
-    });console.log("Tokehhhhhhhhhhh:", token);
+    });console.log("TOKEN:", token);
 
     const placas = await res.json();
     const select = document.getElementById("serviceCode");

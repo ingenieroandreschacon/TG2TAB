@@ -1,6 +1,6 @@
 import {mostrarToast} from '/includes/ToastUtils/toastUtils.js';
 const token = localStorage.getItem("token");
-
+console.log("TokenTokenseg:", token);
 if (!token) {
     window.location.href = "/login.html";
 }
@@ -18,12 +18,11 @@ let dataTable = null;
 let rawData = [];
 let currentParams = {};
 let tipoArchivoPendiente = null; // excel, csv, pdf
-
 function cargarPlacas() {
-    const token = localStorage.getItem("token");
+  //  const token = localStorage.getItem("token");
 
     fetch(`${baseUrl}/api/vehiculos`, {
-        method: "POST",
+        method: "GET",
         headers: {
             "Content-Type": "application/json",
             "Authorization": "Bearer " + token
@@ -38,7 +37,7 @@ function cargarPlacas() {
 
             vehiculos.forEach(v => {
                 const option = document.createElement("option");
-                option.value = v.id;
+                option.value = v.placa;
                 option.textContent = v.placa;
                 select.appendChild(option);
             });

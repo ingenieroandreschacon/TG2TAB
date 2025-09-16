@@ -8,14 +8,16 @@ public class JwtRequest implements Serializable {
 
     private String username;
     private String password;
+    private String selectedRole; // 👈 campo nuevo
 
     // necesita constructor por defecto para JSON parsing
     public JwtRequest() {
     }
 
-    public JwtRequest(String username, String password) {
-        this.setUsername(username);
-        this.setPassword(password);
+    public JwtRequest(String username, String password, String selectedRole) {
+        this.username = username;
+        this.password = password;
+        this.selectedRole = selectedRole;
     }
 
     public String getUsername() {
@@ -32,5 +34,13 @@ public class JwtRequest implements Serializable {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getSelectedRole() {
+        return selectedRole;
+    }
+
+    public void setSelectedRole(String selectedRole) {
+        this.selectedRole = selectedRole;
     }
 }

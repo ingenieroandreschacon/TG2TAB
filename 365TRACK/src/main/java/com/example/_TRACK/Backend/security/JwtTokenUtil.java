@@ -63,6 +63,23 @@ public class JwtTokenUtil implements Serializable {
 
 
 
+    // === Helpers nuevos ===
+    public String getJtiFromToken(String token) {
+        return getAllClaimsFromToken(token).getId();
+    }
+
+    public boolean isExpired(String token) {
+        return getExpirationDateFromToken(token).before(new Date());
+    }
+
+    public boolean willExpireWithin(String token, long minutes) {
+        long msLeft = getExpirationDateFromToken(token).getTime() - System.currentTimeMillis();
+        return msLeft <= minutes * 60_000L;
+    }
+
+
+
+
 
 
 
@@ -92,19 +109,26 @@ public class JwtTokenUtil implements Serializable {
         }
         claims.put("modulos", modulos);
 
-        return doGenerateToken(claims, userDetails.getUsername());
+        // ➕ Generar un jti único
+        String jti = java.util.UUID.randomUUID().toString();
+
+        // Usar la versión de doGenerateToken que ponga el jti
+        return doGenerateToken(claims, userDetails.getUsername(), jti, JWT_TOKEN_VALIDITY);
     }
 
 
-    private String doGenerateToken(Map<String, Object> claims, String subject) {
+    // Nueva versión con jti y validez en segundos
+    private String doGenerateToken(Map<String, Object> claims, String subject, String jti, long secondsValidity) {
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(subject)
+                .setId(UUID.randomUUID().toString()) // 👈 aquí agregas el jti
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + secondsValidity * 1000))
                 .signWith(secretKey, SignatureAlgorithm.HS512)
                 .compact();
     }
+
 
     public Boolean validateToken(String token, UserDetails userDetails) {
         final String username = getUsernameFromToken(token);

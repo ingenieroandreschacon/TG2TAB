@@ -42,7 +42,7 @@ public class SecurityConfig {
 
                     // 🔓 Archivos públicos (nota: quita /modulos/** en producción)
                     authz.requestMatchers(
-                            "/api/auth/**",
+                         "/api/auth/**",
                             "/login.html",
                             "/index.html",
                             "/CSS/**",
@@ -81,45 +81,6 @@ public class SecurityConfig {
                     });
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /*
-                    // 🔐 Protección por endpoint API según módulo y rol
-                    ModuleEndpointMap.MODULE_ENDPOINTS.forEach((modulo, endpoints) -> {
-                        RolePermissionMap.ROLE_PERMISSIONS.forEach((rol, modulos) -> {
-                            if (modulos.contains(modulo)) {
-                                endpoints.forEach(endpoint -> {
-                                    authz.requestMatchers(HttpMethod.valueOf(endpoint.method), endpoint.path).hasAuthority(rol);
-                                   // authz.requestMatchers(endpoint.path).hasAuthority(rol);// permite los 4 metodos
-
-                                });
-                            }
-                        });
-                    });
-
- */
-
-
-
-
-                    // ⛔ Fallback: protege cualquier /api/** no definido arriba
-                 // authz.requestMatchers("/api/**").hasAuthority("ROLE_ADMIN");
 
                     // ✅ Todo lo demás requiere autenticación
                     authz.anyRequest().authenticated();

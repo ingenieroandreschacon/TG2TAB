@@ -1,6 +1,7 @@
 package com.example._TRACK.Backend.security;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,10 +27,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private final UserDetailsService userDetailsService;
     private final JwtTokenUtil jwtTokenUtil;
-
-    public JwtAuthorizationFilter(UserDetailsService userDetailsService, JwtTokenUtil jwtTokenUtil) {
+    private final InMemoryTokenStore tokenStore ; // 👈 aquí
+    public JwtAuthorizationFilter(UserDetailsService userDetailsService, JwtTokenUtil jwtTokenUtil,
+                                  InMemoryTokenStore tokenStore) {
         this.userDetailsService = userDetailsService;
         this.jwtTokenUtil = jwtTokenUtil;
+        this.tokenStore = tokenStore; // 👈
     }
 
     @Override
@@ -68,18 +71,27 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
             if (jwtTokenUtil.validateToken(jwtToken, userDetails)) {
                 Claims claims = jwtTokenUtil.getAllClaimsFromToken(jwtToken);
-                List<String> roles = claims.get("roles", List.class);
 
-                List<SimpleGrantedAuthority> authorities = roles.stream()
-                        .map(SimpleGrantedAuthority::new)
-                        .collect(Collectors.toList());
+                String jti = claims.getId();
+                if (jti == null || !tokenStore.isValid(jti)) {
+                    System.out.println("⛔ Token revocado o no válido: " + jti);
+                    chain.doFilter(request, response);
+                    return;
+                }
+
+                List<String> roles   = claims.get("roles", List.class);
+                List<String> modulos = claims.get("modulos", List.class);
+
+                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+                if (roles != null)   roles.forEach(r -> authorities.add(new SimpleGrantedAuthority(r)));
+                if (modulos != null) modulos.forEach(m -> authorities.add(new SimpleGrantedAuthority(m)));
 
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null, authorities);
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
+
         }
 
         chain.doFilter(request, response);
