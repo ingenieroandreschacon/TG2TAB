@@ -43,15 +43,19 @@ public class SecurityConfig {
                     // 🔓 Archivos públicos (nota: quita /modulos/** en producción)
                     authz.requestMatchers(
                          "/api/auth/**",
+                            "/api/**",//ojo ojo
                             "/login.html",
                             "/index.html",
                             "/CSS/**",
-                         // ("/api/**"),
                             "/JS/**",
                             "/ICONS/**",
                             "/modulos/**",//se debe anular para produccion
                             "/includes/**"
                     ).permitAll();
+
+
+                    // 3) EXCEPCIÓN: cualquier usuario autenticado puede ver el status
+                    authz.requestMatchers(HttpMethod.GET, "/api/location/status").authenticated();
 
                     // 🔐 Permitir acceso a archivos HTML por módulo según rol
                     RolePermissionMap.ROLE_PERMISSIONS.forEach((role, modules) -> {

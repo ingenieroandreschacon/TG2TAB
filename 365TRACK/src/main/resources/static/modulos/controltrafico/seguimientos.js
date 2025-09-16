@@ -19,7 +19,7 @@ let rawData = [];
 let currentParams = {};
 let tipoArchivoPendiente = null; // excel, csv, pdf
 function cargarPlacas() {
-  //  const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     fetch(`${baseUrl}/api/vehiculos`, {
         method: "GET",
@@ -37,7 +37,7 @@ function cargarPlacas() {
 
             vehiculos.forEach(v => {
                 const option = document.createElement("option");
-                option.value = v.placa;
+                option.value = v.id;
                 option.textContent = v.placa;
                 select.appendChild(option);
             });
