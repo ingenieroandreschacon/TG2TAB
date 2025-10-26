@@ -28,7 +28,8 @@ public class JwtUserDetailsService implements UserDetailsService {
 
             case "Mantenimiento":
                 return new User(username, encodedPassword,
-                        AuthorityUtils.createAuthorityList("ROLE_MANTENIMIENTO","ROLE_CONTROL","ROLE_SERVICIOS"));
+                     //   AuthorityUtils.createAuthorityList("ROLE_MANTENIMIENTO","ROLE_CONTROL","ROLE_SERVICIOS"));
+                        AuthorityUtils.createAuthorityList("ROLE_MANTENIMIENTO"));
 
             case "Control":
                 return new User(username, encodedPassword,

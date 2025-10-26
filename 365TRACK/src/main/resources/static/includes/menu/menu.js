@@ -88,7 +88,7 @@ function setupHamburgerMenu() {
                 'a[href="/modulos/servicios/camaras.html"]'
             ],
             "MODULO_CONTROL": [
-                'a[href="/modulos/controltrafico/rutas.html"]',
+                'a[href="/modulos/controltrafico/estado vehiculos.html"]',
                 'a[href="/modulos/controltrafico/seguimientos.html"]'
             ],
             "MODULO_PESV": [
@@ -96,7 +96,9 @@ function setupHamburgerMenu() {
                 'a[href="/modulos/pesv/habitosconduccion.html"]'
             ],
             "MODULO_INFORME": [
-                'a[href="/modulos/informes/detallerecorrido.html"]'
+                'a[href="/modulos/informes/detallerecorrido.html"]',
+                'a[href="/modulos/informes/ultimo manifiesto.html"]',
+                'a[href="/modulos/informes/trabajos y repuestos.html"]',
             ]
         };
 
