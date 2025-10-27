@@ -1,0 +1,202 @@
+<!-- archivo: detallerecorrido.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ultimos Manifiestos - 365TrackLog</title>
+
+    <!-- Estilos y librerías externas -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/spinner/spinner.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
+    <link rel="stylesheet" href="ultimomanifiesto.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
+    <link rel="icon" type="image/x-icon" href="/ICONS/favicon.ico">
+    <!-- Scripts externos -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                window.location.href = "/login.html";
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const modulos = payload.modulos || [];
+
+                // 🚩 Verificar si el módulo actual está permitido
+                const moduloActual = "MODULO_INFORME"; // cambia según el archivo
+
+                if (!modulos.includes(moduloActual)) {
+                    MostrarToast("No tienes permiso para acceder a este módulo.", "error");
+                    window.location.href = "/index.html"; // o login.html si prefieres
+                }
+
+            } catch (e) {
+                console.error("Token inválido o corrupto");
+                localStorage.removeItem("token");
+                window.location.href = "/login.html";
+            }
+        });
+    </script>
+
+
+
+
+
+</head>
+
+<body>
+<!-- Menú superior -->
+<div id="menu-container"></div>
+<div id="spinner-container"></div>
+
+
+
+<!-- Formulario de filtros -->
+<div class="rmanifiesto-header">
+    <span class="titulo-lateral">Ultimo Manifiesto</span>
+    <form class="manifiesto-form" onsubmit="fetchManifiesto(); return false;">
+        <div class="form-group">
+            <label for="Filtro">Filtro</label>
+            <select id="Filtro" required>
+                <option value="todos" selected>TODOS</option>
+                <option value="vancosta">VANCOSTA</option>
+                <option value="vienencosta">VIENENCOSTA</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label style="opacity: 0;">Botón</label>
+            <button id="btnGenerarInforme" type="submit"  title="Generar Informe" class="boton-primario">
+                GENERAR INFORME
+            </button>
+        </div>
+
+
+
+
+    </form>
+</div>
+
+<!-- Tabla de resultados -->
+<div class="tabla-manifiesto" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
+    <table id="tabla-manifiesto" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Trailer</th>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Conductor</th>
+            <th>DNI</th>
+            <th>Celular</th>
+            <th>Destinatario</th>
+            <th>Descarga en</th>
+            <th>GPS</th>
+            <th>Coordenadas</th>
+            <th>Punto cliente</th>
+            <th>Último KM</th>
+            <th>Último cambio</th>
+            <th>Fecha cambio</th>
+            <th>Última fecha leg</th>
+            <th>Manifiesto</th>
+            <th>Fecha expedición</th>
+            <th>Hora actualización</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- archivo: detalleRecorrido.html -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cargar menú
+        fetch('/includes/menu/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/menu/menu.js';
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
+                };
+                document.body.appendChild(script);
+            });
+
+        // Cargar spinner
+        fetch('/includes/spinner/spinner.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('spinner-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/spinner/spinner.js';
+                document.body.appendChild(script);
+            });
+    });
+</script>
+
+<script type="module" src="ultimomanifiesto.js"></script>
+
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

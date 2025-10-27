@@ -97,7 +97,7 @@ function setupHamburgerMenu() {
             ],
             "MODULO_INFORME": [
                 'a[href="/modulos/informes/detallerecorrido.html"]',
-                'a[href="/modulos/informes/ultimo manifiesto.html"]',
+                'a[href="/modulos/informes/ultimomanifiesto.js2"]',
                 'a[href="/modulos/informes/trabajos y repuestos.html"]',
             ]
         };

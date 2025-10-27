@@ -1,5 +1,6 @@
 package com.example._TRACK.Backend.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ public class UltimoManifiestoDto {
     @JsonProperty("ManNumero")          private Integer manNumero;
     @JsonProperty("ManFechExped")       private LocalDate manFechExped;
     @JsonProperty("VEHICULO")           private String vehiculo;
+    @JsonProperty("TRAILER")            private String trailer;
     @JsonProperty("CIUDAD_ORIGEN")      private String ciudadOrigen;
     @JsonProperty("CIUDAD_DESTINO")     private String ciudadDestino;
     @JsonProperty("DNI_CONDUCTOR")      private String dniConductor;
@@ -17,25 +19,29 @@ public class UltimoManifiestoDto {
     @JsonProperty("CELULAR")            private String celular;
     @JsonProperty("DESTINATARIO")       private String destinatario;
     @JsonProperty("DESCARGA_EN")        private String descargaEn;
-    @JsonProperty("MANIFIESTO")         private Integer manifiesto;
+    @JsonIgnore private Integer manifiesto;
     @JsonProperty("HoraActualizacion")  private LocalDateTime horaActualizacion;
-    @JsonProperty("PLACA")              private String placa;
+
+    // 🔒 Estos campos no aparecerán en el JSON
+    @JsonIgnore private String placa;
     @JsonProperty("GPS")                private String gps;
     @JsonProperty("CORDENADAS")         private String cordenadas;
     @JsonProperty("PUNTO_CLIENTE")      private String puntoCliente;
-    @JsonProperty("DIRECCION")          private String direccion;
-    @JsonProperty("KMULTIMO")           private Integer kmultimo;
+    @JsonIgnore private String direccion;
+    @JsonIgnore private Integer kmultimo;
+    @JsonProperty("ULTIMOKM")           private Integer ultimokm;
     @JsonProperty("ULTIMO_CAMBIO")      private Integer ultimoCambio;
     @JsonProperty("FECHA_CAMBIO")       private LocalDate fechaCambio;
-    @JsonProperty("FALTA")              private Integer falta;
-    @JsonProperty("ESTADO")             private String estado;
-    @JsonProperty("FALTAV")             private Integer faltav;
+    @JsonIgnore private Integer falta;
+    @JsonIgnore private String estado;
+    @JsonIgnore private Integer faltav;
     @JsonProperty("ULTIMA_FECHA_LEG")   private LocalDate ultimaFechaLeg;
-    @JsonProperty("ULTIMOKM")           private Integer ultimokm;
-    @JsonProperty("TRAILER")            private String trailer;
-    @JsonProperty("ESTADO_IGNICION")    private Integer estadoIgnicion;
-    @JsonProperty("ESTADO_VEHICULO")    private String estadoVehiculo;
-    @JsonProperty("TIEMPO_LUGAR")       private BigDecimal tiempoLugar;
+
+
+    @JsonIgnore private Integer estadoIgnicion;
+    @JsonIgnore private String estadoVehiculo;
+    @JsonIgnore
+    private BigDecimal tiempoLugar;
 
     public UltimoManifiestoDto() {}
 
