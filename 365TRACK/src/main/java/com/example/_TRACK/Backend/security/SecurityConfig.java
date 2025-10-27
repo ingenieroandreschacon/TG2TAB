@@ -57,6 +57,9 @@ public class SecurityConfig {
                     // 3) EXCEPCIÓN: cualquier usuario autenticado puede ver el status
                     authz.requestMatchers(HttpMethod.GET, "/api/location/status").authenticated();
 
+                    // 👉 Permite acceder sin token
+                    authz.requestMatchers(HttpMethod.GET, "/api/ultimosmanifiestos", "/api/ultimosmanifiestos/**").permitAll();
+
                     // 🔐 Permitir acceso a archivos HTML por módulo según rol
                     RolePermissionMap.ROLE_PERMISSIONS.forEach((role, modules) -> {
                         modules.forEach(module -> {
