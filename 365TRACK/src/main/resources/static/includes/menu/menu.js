@@ -88,7 +88,7 @@ function setupHamburgerMenu() {
                 'a[href="/modulos/servicios/camaras.html"]'
             ],
             "MODULO_CONTROL": [
-                'a[href="/modulos/controltrafico/estado vehiculos.html"]',
+                'a[href="/modulos/controltrafico/Reporte logistica.html"]',
                 'a[href="/modulos/controltrafico/seguimientos.html"]'
             ],
             "MODULO_PESV": [

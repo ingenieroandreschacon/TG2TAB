@@ -106,7 +106,7 @@
 }
 
 /* Tabla de recorrido */
-#tabla-recorrido {
+#tabla-manifiesto {
     font-family: 'Segoe UI', sans-serif;
     font-size: 14px;
     border-collapse: collapse;
@@ -114,31 +114,31 @@
 }
 
 /* Cabecera de la tabla */
-#tabla-recorrido thead {
+#tabla-manifiesto thead {
     background-color: #007bff;
     color: white;
 }
 
 /* Celdas de la tabla */
-#tabla-recorrido th,
-#tabla-recorrido td {
+#tabla-manifiesto th,
+#tabla-manifiesto td {
     padding: 10px;
     text-align: left;
 }
 
 /* Fila alterna en color claro */
-#tabla-recorrido tr:nth-child(even) {
+#tabla-manifiesto tr:nth-child(even) {
     background-color: #f9f9f9;
 }
 
 /* Hover en fila */
-#tabla-recorrido tr:hover {
+#tabla-manifiesto tr:hover {
     background-color: #e9f3ff;
     cursor: pointer;
 }
 
 /* Contenedor de tabla con scroll */
-.tabla-recorrido {
+.tabla-manifiesto {
     padding: 0 20px;
     max-height: none;
     overflow-x: auto;
@@ -162,12 +162,12 @@
 }
 
 /* Cabecera fija de DataTables */
-#tabla-recorrido thead th {
+#tabla-manifiesto thead th {
     background-color: #007bff !important;
     color: white !important;
 }
 
-#tabla-recorrido thead th:hover {
+#tabla-manifiesto thead th:hover {
     background-color: #007bff !important;
     color: white !important;
     cursor: default;
@@ -175,7 +175,7 @@
 
 /* Estilos responsivos para tablets */
 @media (max-width: 1024px) {
-    .recorrido-header {
+    .manifiesto-header {
         flex-wrap: wrap;
         gap: 16px;
         align-items: center;
@@ -190,7 +190,7 @@
         text-align: left;
     }
 
-    .recorrido-form {
+    .manifiesto-form {
         flex: 1 1 100%;
         display: flex;
         flex-wrap: wrap;
@@ -203,14 +203,14 @@
         min-width: 160px;
     }
 
-    .recorrido-form button {
+    .manifiesto-form button {
         flex: 1 1 100%;
     }
 }
 
 /* Estilos responsivos para celulares */
 @media (max-width: 768px) {
-    .recorrido-header {
+    .manifiesto-header {
         flex-direction: column;
         align-items: stretch;
         padding: 10px 12px;
@@ -221,7 +221,7 @@
         font-size: 17px;
     }
 
-    .recorrido-form {
+    .manifiesto-form {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
@@ -231,18 +231,18 @@
         width: 100%;
     }
 
-    .recorrido-form button {
+    .manifiesto-form button {
         width: 100%;
     }
 
-    .tabla-recorrido {
+    .tabla-manifiesto {
         padding: 0 20px;
         overflow-x: auto;
         overflow-y: visible;
     }
 
-    #tabla-recorrido th,
-    #tabla-recorrido td {
+    #tabla-manifiesto th,
+    #tabla-manifiesto td {
         font-size: 13px;
         padding: 8px 10px;
     }
