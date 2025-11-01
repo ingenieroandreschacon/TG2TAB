@@ -51,7 +51,7 @@ function limpiarTabla() {
 }
 
 function generarFila(item) {
-    // Coordenadas
+    // --- Coordenadas ---
     let lat = '', lng = '';
     if (typeof item.CORDENADAS === 'string') {
         const parts = item.CORDENADAS.split(',').map(s => s.trim());
@@ -61,25 +61,66 @@ function generarFila(item) {
         }
     }
 
-    // Punto cliente "null" (string) -> vacío
+    // --- Punto cliente ---
     const puntoCliente = (item.PUNTO_CLIENTE && item.PUNTO_CLIENTE.toLowerCase() !== 'null')
         ? item.PUNTO_CLIENTE
         : '';
 
-    // Hora actualización legible
-    const horaAct = item.HoraActualizacion
-        ? new Date(item.HoraActualizacion).toLocaleString()
-        : '';
+    // --- Formatos de fecha ---
+    const formatearFecha = (fechaStr) => {
+        if (!fechaStr) return '';
+        const f = new Date(fechaStr);
+        if (isNaN(f)) return fechaStr;
+        const d = String(f.getDate()).padStart(2, '0');
+        const m = String(f.getMonth() + 1).padStart(2, '0');
+        const y = f.getFullYear();
+        return `${d}/${m}/${y}`;
+    };
+    const formatearFechaHora = (fechaStr) => {
+        if (!fechaStr) return '';
+        const f = new Date(fechaStr);
+        if (isNaN(f)) return fechaStr;
+        const d = String(f.getDate()).padStart(2, '0');
+        const m = String(f.getMonth() + 1).padStart(2, '0');
+        const y = f.getFullYear();
+        const hh = String(f.getHours()).padStart(2, '0');
+        const mm = String(f.getMinutes()).padStart(2, '0');
+        const ss = String(f.getSeconds()).padStart(2, '0');
+        return `${d}/${m}/${y} ${hh}:${mm}:${ss}`;
+    };
 
-    // Hipervínculo GPS usando coordenadas
+    const fechaExped      = formatearFecha(item.ManFechExped);
+    const horaAct         = formatearFechaHora(item.HoraActualizacion);
+    const fechaCambio     = formatearFecha(item.FECHA_CAMBIO);
+    const ultimaFechaLeg  = formatearFecha(item.ULTIMA_FECHA_LEG);
+
+    // --- Hipervínculo GPS ---
     const gpsCelda = (lat && lng)
         ? `<a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" style="color:blue;text-decoration:underline;">${item.GPS || 'Ver en mapa'}</a>`
         : (item.GPS || '');
 
-    // EXACTAMENTE 19 <td> en el mismo orden del <thead>
+
+    let numeroViajes = 0;
+    const km = Number(item.ULTIMOKM);
+    const cambio = Number(item.ULTIMO_CAMBIO);
+
+    if (Number.isFinite(km) && Number.isFinite(cambio)) {
+        const diff = km - cambio;
+        numeroViajes = diff > 0 ? Math.floor(diff / 2000) : 0; // 1 viaje cada 2000 km
+    }
+
+// clase condicional
+    const colorViaje = numeroViajes > 5 ? "viaje-alto" : "";
+
+
+
+
+
+    // --- Fila completa (20 columnas exactas, orden del thead) ---
     return `
+    <td class="${colorViaje}">${numeroViajes}</td>       
     <td>${item.ManNumero ?? ''}</td>
-    <td>${item.ManFechExped ?? ''}</td>
+    <td>${fechaExped}</td>
     <td>${item.VEHICULO ?? ''}</td>
     <td>${item.TRAILER ?? ''}</td>
     <td>${item.CIUDAD_ORIGEN ?? ''}</td>
@@ -93,12 +134,16 @@ function generarFila(item) {
     <td>${gpsCelda}</td>
     <td>${(lat && lng) ? `${lat}, ${lng}` : ''}</td>
     <td>${puntoCliente}</td>
-    <td>${item.ULTIMOKM ?? ''}</td>
-    <td>${item.ULTIMO_CAMBIO ?? ''}</td>
-    <td>${item.FECHA_CAMBIO ?? ''}</td>
-    <td>${item.ULTIMA_FECHA_LEG ?? ''}</td>
+    <td>${Number.isFinite(km) ? km : ''}</td>
+    <td>${Number.isFinite(cambio) ? cambio : ''}</td>    
+    <td>${fechaCambio}</td>
+    <td>${ultimaFechaLeg}</td>
   `;
 }
+
+
+
+
 
 function renderizarTabla(data) {
     const tbody = document.querySelector("#tabla-manifiesto tbody");
@@ -147,7 +192,7 @@ async function fetchManifiesto() {
     }
 
     limpiarTabla();
-    mostrarSpinner("Consultando manifiestos...");
+    mostrarSpinner("Consultando ultimo manifiesto por vehiculo...");
 
     // Verificar token
     if (!token) {

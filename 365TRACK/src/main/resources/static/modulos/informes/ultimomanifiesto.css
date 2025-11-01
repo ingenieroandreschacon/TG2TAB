@@ -423,3 +423,81 @@ div.dt-button-background {
     right: 10px;
     cursor: pointer;
 }
+
+
+
+
+
+
+
+
+
+/* === Tabla general === */
+#tabla-manifiesto {
+    table-layout: auto !important; /* permite que las columnas crezcan según su contenido */
+    width: 100%;
+    font-size: 13px !important;
+    border-collapse: collapse;
+}
+
+/* === Filas compactas === */
+#tabla-manifiesto td,
+#tabla-manifiesto th {
+    padding: 4px 8px !important;
+    line-height: 1.2em !important;
+    vertical-align: middle;
+}
+
+/* === Encabezado === */
+#tabla-manifiesto thead th {
+    text-align: center;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* === Filas alternas === */
+#tabla-manifiesto tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* === Columnas que deben mostrar hasta 2 líneas (Conductor, Destinatario, GPS) === */
+/* Conductor → 8, Destinatario → 10, GPS → 13 */
+#tabla-manifiesto td:nth-child(8),
+#tabla-manifiesto td:nth-child(10),
+#tabla-manifiesto td:nth-child(13) {
+    white-space: normal !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;       /* máximo 2 líneas visibles */
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    min-width: 180px;            /* ancho mínimo razonable */
+    max-width: 280px;            /* ancho máximo flexible */
+}
+
+/* === Evita que las demás columnas se aplasten === */
+#tabla-manifiesto td:not(:nth-child(8)):not(:nth-child(10)):not(:nth-child(13)) {
+    white-space: nowrap !important;
+}
+
+/* === Centrar datos numéricos y fechas === */
+#tabla-manifiesto td:nth-child(2),
+#tabla-manifiesto td:nth-child(16),
+#tabla-manifiesto td:nth-child(18),
+#tabla-manifiesto td:nth-child(19),
+#tabla-manifiesto td:nth-child(20) {
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+
+/* 🔸 Fondo naranja si supera el límite */
+.viaje-alto {
+    background-color: #ffcc80 !important;  /* naranja suave */
+    font-weight: bold;
+    color: #000;
+}
+
+
