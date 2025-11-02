@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movimientos Proveedor - 365TrackLog</title>
+
+    <!-- Estilos y librerías externas -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="/CSS/styles.css" />
+    <link rel="stylesheet" href="/includes/spinner/spinner.css" />
+    <link rel="stylesheet" href="/includes/menu/menu.css" />
+    <link rel="stylesheet" href="movimientosproveedor.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
+    <link rel="icon" type="image/x-icon" href="/ICONS/favicon.ico">
+    <!-- Scripts externos -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                window.location.href = "/login.html";
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const modulos = payload.modulos || [];
+
+                // 🚩 Verificar si el módulo actual está permitido
+                const moduloActual = "MODULO_INFORME"; // cambia según el archivo
+
+                if (!modulos.includes(moduloActual)) {
+                    MostrarToast("No tienes permiso para acceder a este módulo.", "error");
+                    window.location.href = "/index.html"; // o login.html si prefieres
+                }
+
+            } catch (e) {
+                console.error("Token inválido o corrupto");
+                localStorage.removeItem("token");
+                window.location.href = "/login.html";
+            }
+        });
+    </script>
+
+
+
+
+
+</head>
+
+<body>
+<!-- Menú superior -->
+<div id="menu-container"></div>
+<div id="spinner-container"></div>
+
+
+<!-- Encabezado completo -->
+<div class="movimientosproveedor-header"
+     style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+
+    <!-- Fila principal (todo en línea) -->
+    <form class="movimientosproveedor-form"
+          onsubmit="fetchMovimientosProveedor(); return false;"
+          style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; width:100%; justify-content:flex-start;">
+
+        <!-- Título -->
+        <div class="form-group" style="margin-bottom:0;">
+            <label style="opacity:0;">Título</label>
+            <span class="titulo-lateral" style="font-size:20px; font-weight:bold;">Movimientos Proveedor</span>
+        </div>
+
+        <!-- Vehículo -->
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="serviceCode">Vehículo</label>
+            <select id="serviceCode" required>
+                <option value="">Elige un vehículo</option>
+                <option value="todos">Todos</option>
+            </select>
+        </div>
+
+        <!-- Fecha desde -->
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="startDate">Fecha desde</label>
+            <div class="date-wrapper" style="display:flex; align-items:center;">
+                <input type="date" id="startDate" required />
+                <button type="button" onclick="setFechaHoy('startDate')" style="margin-left:5px;">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Hasta -->
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="endDate">Hasta</label>
+            <div class="date-wrapper" style="display:flex; align-items:center;">
+                <input type="date" id="endDate" required />
+                <button type="button" onclick="setFechaHoy('endDate')" style="margin-left:5px;">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- GENERAR + (+) -->
+        <div class="form-group" style="margin-bottom:0;">
+            <label style="opacity:0;">Acción</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button id="btnGenerarInforme"
+                        type="submit"
+                        title="Generar Informe"
+                        class="boton-primario"
+                        style="white-space:nowrap;">
+                    GENERAR INFORME
+                </button>
+
+                <!-- Botón + (reemplaza tu botón actual) -->
+                <button id="btnToggleBusquedas"
+                        type="button"
+                        title="Mostrar búsquedas"
+                        style="background:#1677ff; color:#fff; border:none; border-radius:6px; width:38px; height:38px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span class="sr-only">Más filtros</span>
+                </button>
+
+
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Contenedor de búsquedas (añade clase 'oculto') -->
+<div id="busquedasContainer" class="oculto" style="justify-content:center; flex-wrap:wrap; gap:15px; margin-top:10px;">
+    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+        <label for="busqueda1">Búsqueda 1 (opcional)</label>
+        <input id="busqueda1" placeholder="Proveedor / concepto / etc.">
+    </div>
+    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+        <label for="busqueda2">Búsqueda 2 (opcional)</label>
+        <input id="busqueda2" placeholder="Otro criterio">
+    </div>
+    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+        <label for="busqueda3">Búsqueda 3 (opcional)</label>
+        <input id="busqueda3" placeholder="Otro criterio">
+    </div>
+</div>
+
+<script>
+    (function () {
+        var btn  = document.getElementById('btnToggleBusquedas');
+        var cont = document.getElementById('busquedasContainer');
+        if (!btn || !cont) return;
+
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // Alterna clase oculto
+            var nowHidden = cont.classList.toggle('oculto');
+            var nowOpen   = !nowHidden;
+
+            // Actualiza icono o texto del botón
+            var icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = nowOpen ? 'fas fa-minus' : 'fas fa-plus';
+            } else {
+                btn.textContent = nowOpen ? '−' : '+';
+            }
+
+            // Accesibilidad
+            btn.setAttribute('aria-expanded', String(nowOpen));
+        });
+    })();
+</script>
+
+
+
+<style>
+    /* Oculta/ muestra el bloque de búsquedas */
+    .oculto { display: none !important; }
+
+    /* (opcional) transición suave */
+    #busquedasContainer { transition: opacity .2s ease; }
+    #busquedasContainer.oculto { opacity: 0; }
+    #busquedasContainer:not(.oculto) { opacity: 1; }
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    // Mostrar/ocultar los 3 campos de búsqueda
+    document.getElementById("btnToggleBusquedas").addEventListener("click", function() {
+        const cont = document.getElementById("busquedasContainer");
+        const icon = this.querySelector("i");
+        if (cont.style.display === "none" || cont.style.display === "") {
+            cont.style.display = "flex";
+            icon.classList.remove("fa-plus");
+            icon.classList.add("fa-minus");
+        } else {
+            cont.style.display = "none";
+            icon.classList.remove("fa-minus");
+            icon.classList.add("fa-plus");
+        }
+    });
+</script>
+
+
+
+<!-- Tabla de resultados -->
+<div class="tabla-movimientosproveedor" id="tabla-container" style="padding: 20px; overflow-y: auto; max-height: calc(100vh - 250px);">
+    <table id="tabla-movimientosproveedor" class="display" style="width:100%">
+        <thead>
+        <tr>
+            <th>Vehículo</th>
+            <th>Estado</th>
+            <th>Fecha GPS</th>
+            <th>Hora GPS</th>
+            <th>Ubicación</th>
+            <th>Tiempo Lugar</th>
+            <th>Velocidad</th>
+            <th>Direccion</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- archivo: detallemovimientosproveedor.html -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cargar menú
+        fetch('/includes/menu/menu.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('menu-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/menu/menu.js';
+                script.onload = () => {
+                    if (typeof setupHamburgerMenu === 'function') setupHamburgerMenu();
+                    if (typeof updateClock === 'function') updateClock();
+                };
+                document.body.appendChild(script);
+            });
+
+        // Cargar spinner
+        fetch('/includes/spinner/spinner.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('spinner-container').innerHTML = html;
+                const script = document.createElement('script');
+                script.src = '/includes/spinner/spinner.js';
+                document.body.appendChild(script);
+            });
+    });
+</script>
+
+<script type="module" src="movimientosproveedor.js"></script>
+
+
+
+
+
+
+</body>
+</html>
