@@ -215,6 +215,17 @@ function renderizarTabla(data) {
 
 
     }, 0);
+
+// --- Selección de fila con clic ---
+    $('#tabla-manifiesto tbody').off('click').on('click', 'tr', function () {
+        // Quitar selección previa
+        $('#tabla-manifiesto tbody tr').removeClass('selected');
+        // Agregar selección a la fila clicada
+        $(this).addClass('selected');
+    });
+
+
+
 }
 
 /* ------------------ Fetch principal ------------------ */

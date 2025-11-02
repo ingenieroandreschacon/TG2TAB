@@ -525,3 +525,18 @@ div.dt-button-background {
 
 
 
+
+
+
+
+/* Efecto al pasar el mouse */
+#tabla-manifiesto tbody tr:hover {
+    background-color: #e8f0fe; /* azul claro suave */
+    cursor: pointer;
+}
+
+/* Fila seleccionada al hacer click */
+#tabla-manifiesto tbody tr.selected {
+    background-color: #ffe082 !important; /* amarillo suave */
+    font-weight: bold;
+}
