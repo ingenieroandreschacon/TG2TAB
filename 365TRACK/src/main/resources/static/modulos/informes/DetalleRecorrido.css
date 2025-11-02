@@ -423,3 +423,21 @@ div.dt-button-background {
     right: 10px;
     cursor: pointer;
 }
+
+/* Todas las celdas en una sola línea + elipsis */
+#tabla-recorrido th,
+#tabla-recorrido td {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2em;
+    vertical-align: middle;
+    padding: 4px 8px;
+}
+
+/* Contenedor con scroll horizontal (barra abajo) */
+.tabla-recorrido {
+    overflow-x: auto;   /* ← scroll en X */
+    overflow-y: auto;   /* Y si hace falta */
+    min-height: 83vh;   /* empuja la barra hacia el fondo visual */
+}

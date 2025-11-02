@@ -103,6 +103,7 @@ function renderizarTablaMovimientos(data) {
     const frag  = document.createDocumentFragment();
 
     data.forEach(mov => {
+        const oneLine = s => String(s ?? '').replace(/[\r\n]+/g, ' ').trim();
         const tr = document.createElement('tr');
         // Tooltip con el vehículo (como en ultimomanifiesto)
         tr.setAttribute('title', mov.vehiculo ?? '');
@@ -135,6 +136,7 @@ function renderizarTablaMovimientos(data) {
         dataTable = $('#tabla-movimientosproveedor').DataTable({
             responsive: true,
             pageLength: 20,
+            lengthMenu: [ [10, 20, 50, 100], [10, 20, 50, 100] ], // opciones del desplegable
             dom: 'Blfrtip',
             language: {
                 url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
