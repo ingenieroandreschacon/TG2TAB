@@ -1,3 +1,4 @@
+// movimientosproveedor.js (estilo igual a ultimomanifiesto, sin colorear filas)
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
 
 const token = localStorage.getItem('token');
@@ -14,10 +15,12 @@ let dataTable = null;
    Utilidades básicas
 ========================= */
 function limpiarTabla() {
+    // Destruir DataTable (jQuery plugin) si existe
     if (window.jQuery && $.fn.DataTable && $.fn.DataTable.isDataTable('#tabla-movimientosproveedor')) {
         $('#tabla-movimientosproveedor').DataTable().clear().destroy();
     }
-    const tbody = document.querySelector('#tabla-movimientosproveedor');
+    // Limpiar solo el TBODY
+    const tbody = document.querySelector('#tabla-movimientosproveedor tbody');
     if (tbody) tbody.innerHTML = '';
 }
 
@@ -78,14 +81,79 @@ async function cargarPlacas() {
 }
 
 /* =========================
+   Helpers spinner (opcionales)
+========================= */
+function mostrarSpinner(msg = 'Procesando...') {
+    if (typeof window.mostrarSpinner === 'function') window.mostrarSpinner(msg);
+}
+function ocultarSpinner() {
+    if (typeof window.ocultarSpinner === 'function') window.ocultarSpinner();
+}
+
+/* =========================
+   Render de tabla (igual a ultimomanifiesto)
+========================= */
+function renderizarTablaMovimientos(data) {
+    const tbody = document.querySelector('#tabla-movimientosproveedor tbody');
+    if (!tbody) {
+        console.error('No se encontró <tbody> de #tabla-movimientosproveedor');
+        return;
+    }
+
+    const frag  = document.createDocumentFragment();
+
+    data.forEach(mov => {
+        const tr = document.createElement('tr');
+        // Tooltip con el vehículo (como en ultimomanifiesto)
+        tr.setAttribute('title', mov.vehiculo ?? '');
+
+        tr.innerHTML = `
+            <td>${mov.movTip ?? ''}</td>
+            <td>${mov.movNum ?? ''}</td>
+            <td>${mov.movFec ?? ''}</td>
+            <td>${mov.movCue ?? ''}</td>
+            <td>${mov.movDet ?? ''}</td>
+            <td>${mov.movDeb ?? ''}</td>
+            <td>${mov.movCre ?? ''}</td>
+            <td>${mov.nitProveedor ?? ''}</td>
+            <td>${mov.nomProveedor ?? ''}</td>
+            <td>${mov.centroCosto ?? ''}</td>
+            <td>${mov.vehiculo ?? ''}</td>
+            <td>${mov.movUsu ?? ''}</td>
+            <td>${mov.causadoPor ?? ''}</td>
+        `;
+        frag.appendChild(tr);
+    });
+
+    tbody.appendChild(frag);
+
+    // (Re)inicializar DataTable con mismos parámetros que ultimomanifiesto
+    setTimeout(() => {
+        if ($.fn.DataTable.isDataTable('#tabla-movimientosproveedor')) {
+            $('#tabla-movimientosproveedor').DataTable().destroy();
+        }
+        dataTable = $('#tabla-movimientosproveedor').DataTable({
+            responsive: true,
+            pageLength: 50,
+            dom: 'Blfrtip',
+            language: {
+                url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+            }
+        });
+
+        // Selección de fila con clic (igual)
+        $('#tabla-movimientosproveedor tbody').off('click').on('click', 'tr', function () {
+            $('#tabla-movimientosproveedor tbody tr').removeClass('selected');
+            $(this).addClass('selected');
+        });
+    }, 0);
+}
+
+/* =========================
    Fetch Movimientos Proveedor
-   Controller:
-   GET /api/movimientos-proveedor
-   Params: fechaDesde (ISO), fechaHasta (ISO),
-           vehiculo?, busqueda1?, busqueda2?, busqueda3?
 ========================= */
 async function fetchMovimientosProveedor() {
-    const vehiculo  = document.getElementById('serviceCode')?.value || '';
+    const vehiculo   = document.getElementById('serviceCode')?.value || '';
     const fechaDesde = document.getElementById('startDate')?.value;
     const fechaHasta = document.getElementById('endDate')?.value;
 
@@ -94,21 +162,13 @@ async function fetchMovimientosProveedor() {
     const busqueda2 = (document.getElementById('busqueda2')?.value || '').trim();
     const busqueda3 = (document.getElementById('busqueda3')?.value || '').trim();
 
-    console.log("🟦 Parámetros seleccionados:");
-    console.log("  Vehículo:", vehiculo);
-    console.log("  Fecha desde:", fechaDesde);
-    console.log("  Fecha hasta:", fechaHasta);
-    console.log("  Búsqueda 1:", busqueda1);
-    console.log("  Búsqueda 2:", busqueda2);
-    console.log("  Búsqueda 3:", busqueda3);
-
-
-
-
-
-
-
-
+    console.log('🟦 Parámetros seleccionados:');
+    console.log('  Vehículo:', vehiculo);
+    console.log('  Fecha desde:', fechaDesde);
+    console.log('  Fecha hasta:', fechaHasta);
+    console.log('  Búsqueda 1:', busqueda1);
+    console.log('  Búsqueda 2:', busqueda2);
+    console.log('  Búsqueda 3:', busqueda3);
 
     if (!fechaDesde || !fechaHasta) {
         return mostrarToast?.('Debe seleccionar un rango de fechas.', 'error');
@@ -123,8 +183,8 @@ async function fetchMovimientosProveedor() {
 
     // Construir query
     const qs = new URLSearchParams();
-    qs.set('fechaDesde', fechaDesde);     // LocalDate ISO (yyyy-MM-dd)
-    qs.set('fechaHasta', fechaHasta);     // LocalDate ISO (yyyy-MM-dd)
+    qs.set('fechaDesde', fechaDesde);
+    qs.set('fechaHasta', fechaHasta);
     if (vehiculo && vehiculo.toLowerCase() !== 'todos') qs.set('vehiculo', vehiculo);
     if (busqueda1) qs.set('busqueda1', busqueda1);
     if (busqueda2) qs.set('busqueda2', busqueda2);
@@ -145,41 +205,8 @@ async function fetchMovimientosProveedor() {
             return;
         }
 
-        // Si tu tabla ya tiene THEAD fijo (según tu JSON de movimientos)
-        // llenamos TBODY en ese orden. Si prefieres dinámico, avísame.
-        const tbody = document.querySelector('#tabla-movimientosproveedor');
-        const frag  = document.createDocumentFragment();
-
-        data.forEach(mov => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-        <td>${mov.movTip ?? ''}</td>
-        <td>${mov.movNum ?? ''}</td>
-        <td>${mov.movFec ?? ''}</td>
-        <td>${mov.movCue ?? ''}</td>
-        <td>${mov.movDet ?? ''}</td>
-        <td>${mov.movDeb ?? ''}</td>
-        <td>${mov.movCre ?? ''}</td>
-        <td>${mov.nitProveedor ?? ''}</td>
-        <td>${mov.nomProveedor ?? ''}</td>
-        <td>${mov.centroCosto ?? ''}</td>
-        <td>${mov.vehiculo ?? ''}</td>
-        <td>${mov.movUsu ?? ''}</td>
-        <td>${mov.causadoPor ?? ''}</td>
-      `;
-            frag.appendChild(tr);
-        });
-        tbody.appendChild(frag);
-
-        // Inicializa DataTables si lo usas
-        if (window.DataTable) {
-            // eslint-disable-next-line no-undef
-            dataTable = new DataTable('#tabla-movimientosproveedor', {
-                responsive: true,
-                pageLength: 25,
-                language: { url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
-            });
-        }
+        // Pintar tabla (mismo estilo que ultimomanifiesto)
+        renderizarTablaMovimientos(data);
 
         mostrarToast?.('Informe generado correctamente.', 'success');
     } catch (e) {
@@ -213,6 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
    Exponer funciones al HTML
 ========================= */
 window.fetchMovimientosProveedor = fetchMovimientosProveedor;
-window.setFechaHoy = setFechaHoy;
-window.limpiarTabla = limpiarTabla;
-window.cargarPlacas = cargarPlacas;
+window.setFechaHoy               = setFechaHoy;
+window.limpiarTabla              = limpiarTabla;
+window.cargarPlacas              = cargarPlacas;

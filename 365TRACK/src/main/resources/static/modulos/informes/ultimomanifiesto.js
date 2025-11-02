@@ -144,7 +144,6 @@ function generarFila(item) {
     <td>${item.DNI_CONDUCTOR ?? ''}</td>
     <td>${item.CONDUCTOR ?? ''}</td>
    <td>${linkWhatsApp(item.CELULAR, 'Hola, le escribo del area de Mantenimiento')}</td>
-
     <td>${item.DESTINATARIO ?? ''}</td>
     <td>${item.DESCARGA_EN ?? ''}</td>
     <td>${horaAct}</td>
