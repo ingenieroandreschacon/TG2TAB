@@ -74,90 +74,87 @@
 <div id="spinner-container"></div>
 
 
-<!-- Encabezado completo -->
-<div class="movimientosproveedor-header"
-     style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px;">
 
-    <!-- Fila principal (todo en línea) -->
-    <form class="movimientosproveedor-form"
+
+<!-- Encabezado igual al de Recorrido -->
+<div class="recorrido-header" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+
+    <!-- Título a la izquierda -->
+    <span class="titulo-lateral" style="font-size:20px; font-weight:700;">Movimientos Proveedor</span>
+
+    <!-- Fila de filtros (alineada como Recorrido) -->
+    <form class="recorrido-form"
           onsubmit="fetchMovimientosProveedor(); return false;"
-          style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; width:100%; justify-content:flex-start;">
-
-        <!-- Título -->
-        <div class="form-group" style="margin-bottom:0;">
-            <label style="opacity:0;">Título</label>
-            <span class="titulo-lateral" style="font-size:20px; font-weight:bold;">Movimientos Proveedor</span>
-        </div>
+          style="display:flex; align-items:flex-end; gap:16px;">
 
         <!-- Vehículo -->
-        <div class="form-group" style="margin-bottom:0;">
-            <label for="serviceCode">Vehículo</label>
-            <select id="serviceCode" required>
+        <div class="form-group" style="margin:0;">
+            <label for="serviceCode" style="display:block; font-weight:700; font-size:12px; margin-bottom:4px;">Vehículo</label>
+            <select id="serviceCode" required style="min-width:220px;">
                 <option value="">Elige un vehículo</option>
                 <option value="todos">Todos</option>
             </select>
         </div>
 
         <!-- Fecha desde -->
-        <div class="form-group" style="margin-bottom:0;">
-            <label for="startDate">Fecha desde</label>
-            <div class="date-wrapper" style="display:flex; align-items:center;">
+        <div class="form-group" style="margin:0;">
+            <label for="startDate" style="display:block; font-weight:700; font-size:12px; margin-bottom:4px;">Fecha desde</label>
+            <div class="date-wrapper" style="display:flex; align-items:center; gap:6px;">
                 <input type="date" id="startDate" required />
-                <button type="button" onclick="setFechaHoy('startDate')" style="margin-left:5px;">
+                <button type="button" onclick="setFechaHoy('startDate')" title="Hoy"
+                        style="border:1px solid #ccc; background:#f5f5f7; border-radius:6px; width:34px; height:34px;">
                     <i class="fas fa-sync-alt"></i>
                 </button>
             </div>
         </div>
 
         <!-- Hasta -->
-        <div class="form-group" style="margin-bottom:0;">
-            <label for="endDate">Hasta</label>
-            <div class="date-wrapper" style="display:flex; align-items:center;">
+        <div class="form-group" style="margin:0;">
+            <label for="endDate" style="display:block; font-weight:700; font-size:12px; margin-bottom:4px;">Hasta</label>
+            <div class="date-wrapper" style="display:flex; align-items:center; gap:6px;">
                 <input type="date" id="endDate" required />
-                <button type="button" onclick="setFechaHoy('endDate')" style="margin-left:5px;">
+                <button type="button" onclick="setFechaHoy('endDate')" title="Hoy"
+                        style="border:1px solid #ccc; background:#f5f5f7; border-radius:6px; width:34px; height:34px;">
                     <i class="fas fa-sync-alt"></i>
                 </button>
             </div>
         </div>
 
-        <!-- GENERAR + (+) -->
-        <div class="form-group" style="margin-bottom:0;">
+        <!-- Generar -->
+        <div class="form-group" style="margin:0;">
             <label style="opacity:0;">Acción</label>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <button id="btnGenerarInforme"
-                        type="submit"
-                        title="Generar Informe"
-                        class="boton-primario"
-                        style="white-space:nowrap;">
-                    GENERAR INFORME
-                </button>
+            <button id="btnGenerarInforme" type="submit" class="boton-primario" style="white-space:nowrap;">
+                GENERAR INFORME
+            </button>
+        </div>
 
-                <!-- Botón + (reemplaza tu botón actual) -->
-                <button id="btnToggleBusquedas"
-                        type="button"
-                        title="Mostrar búsquedas"
-                        style="background:#1677ff; color:#fff; border:none; border-radius:6px; width:38px; height:38px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-                    <i class="fas fa-plus" aria-hidden="true"></i>
-                    <span class="sr-only">Más filtros</span>
-                </button>
+        <!-- + azul sin recuadro -->
+        <div class="form-group" style="margin:0;">
+            <label style="opacity:0;">Más</label>
+            <!-- Botón + sin recuadro -->
+            <button id="btnToggleBusquedas"
+                    type="button"
+                    title="Mostrar búsquedas"
+                    style="background:none; border:none; color:#1677ff; font-size:32px; font-weight:bold; cursor:pointer; padding:0; line-height:1;">
+                +
+            </button>
 
-
-            </div>
         </div>
     </form>
 </div>
 
-<!-- Contenedor de búsquedas (añade clase 'oculto') -->
-<div id="busquedasContainer" class="oculto" style="justify-content:center; flex-wrap:wrap; gap:15px; margin-top:10px;">
-    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+<!-- Bloque de búsquedas (muestra/oculta con el +) -->
+<div id="busquedasContainer" class="oculto"
+     style="display:none; justify-content:center; flex-wrap:wrap; gap:15px; margin-top:10px;">
+    <div class="form-group" style="margin:0; min-width:220px;">
         <label for="busqueda1">Búsqueda 1 (opcional)</label>
         <input id="busqueda1" placeholder="Proveedor / concepto / etc.">
     </div>
-    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+    <div class="form-group" style="margin:0; min-width:220px;">
         <label for="busqueda2">Búsqueda 2 (opcional)</label>
         <input id="busqueda2" placeholder="Otro criterio">
     </div>
-    <div class="form-group" style="margin-bottom:0; min-width:220px;">
+    <div class="form-group" style="margin:0; min-width:220px;">
         <label for="busqueda3">Búsqueda 3 (opcional)</label>
         <input id="busqueda3" placeholder="Otro criterio">
     </div>
@@ -189,6 +186,11 @@
         });
     })();
 </script>
+
+
+
+
+
 
 
 
