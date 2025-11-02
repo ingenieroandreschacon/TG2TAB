@@ -143,7 +143,8 @@ function generarFila(item) {
     <td>${item.CIUDAD_DESTINO ?? ''}</td>
     <td>${item.DNI_CONDUCTOR ?? ''}</td>
     <td>${item.CONDUCTOR ?? ''}</td>
-    <td>${item.CELULAR ?? ''}</td>
+   <td>${linkWhatsApp(item.CELULAR, 'Hola, le escribo del area de Mantenimiento')}</td>
+
     <td>${item.DESTINATARIO ?? ''}</td>
     <td>${item.DESCARGA_EN ?? ''}</td>
     <td>${horaAct}</td>
@@ -227,6 +228,59 @@ function renderizarTabla(data) {
 
 
 }
+
+
+
+
+
+
+
+
+
+
+
+// Limpia y lleva el número a formato e.164 básico para wa.me
+function normalizarCelAWhatsApp(raw, paisPorDefecto = '57') { // 57 = Colombia
+    const s = String(raw || '').replace(/\D/g, '');  // solo dígitos
+
+    if (!s) return '';
+
+    // +57XXXXXXXXXX  ->  57XXXXXXXXXX
+    // 0057XXXXXXXXXX ->  57XXXXXXXXXX
+    if (s.startsWith('00')) return s.slice(2);
+    if (s.length === 12 && s.startsWith(paisPorDefecto)) return s;
+
+    // Cel colombianos típicos: 10 dígitos y arrancan con 3
+    if (s.length === 10 && s[0] === '3') return paisPorDefecto + s;
+
+    // Si ya viene con 11-15 dígitos, lo dejamos (último recurso)
+    return s.length >= 11 ? s : (paisPorDefecto + s);
+}
+
+// Construye el <a> a WhatsApp (con mensaje opcional)
+function linkWhatsApp(celular, mensaje = '') {
+    const e164 = normalizarCelAWhatsApp(celular);
+    if (!e164) return ''; // sin número, celda vacía
+
+    const msg = mensaje ? `?text=${encodeURIComponent(mensaje)}` : '';
+    const href = `https://wa.me/${e164}${msg}`;
+
+    // Muestra el número original y abre en pestaña nueva
+    return `<a class="wa-link" href="${href}" target="_blank" rel="noopener" title="Enviar WhatsApp">${celular}</a>`;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ------------------ Fetch principal ------------------ */
 async function fetchManifiesto() {

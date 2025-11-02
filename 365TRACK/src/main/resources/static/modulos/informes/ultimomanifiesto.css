@@ -540,3 +540,18 @@ div.dt-button-background {
     background-color: #ffe082 !important; /* amarillo suave */
     font-weight: bold;
 }
+
+
+
+
+/* --- Enlace tipo GPS (azul elegante) --- */
+.wa-link {
+    color: #0d6efd;          /* Azul como el del GPS */
+    font-weight: bold;       /* Negrita para resaltar */
+    text-decoration: none;   /* Sin subrayado por defecto */
+}
+
+.wa-link:hover {
+    text-decoration: underline; /* Subrayado al pasar el mouse */
+    color: #084298;             /* Azul un poco más oscuro */
+}
