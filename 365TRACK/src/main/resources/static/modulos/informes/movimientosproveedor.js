@@ -134,7 +134,7 @@ function renderizarTablaMovimientos(data) {
         }
         dataTable = $('#tabla-movimientosproveedor').DataTable({
             responsive: true,
-            pageLength: 25,
+            pageLength: 20,
             dom: 'Blfrtip',
             language: {
                 url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'

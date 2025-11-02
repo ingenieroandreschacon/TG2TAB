@@ -162,7 +162,7 @@ async function fetchRecorrido() {
         setTimeout(() => {
             dataTable = new DataTable('#tabla-recorrido', {
                 responsive: true,
-                pageLength: 25,
+                pageLength: 10,
                 dom: 'Blfrtip',
                 buttons: [
                     {
