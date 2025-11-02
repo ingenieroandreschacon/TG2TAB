@@ -76,14 +76,14 @@
 
 
 
-<!-- Encabezado igual al de Recorrido -->
-<div class="recorrido-header" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+
+<div class="movimientosproveedor-header" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
 
     <!-- Título a la izquierda -->
     <span class="titulo-lateral" style="font-size:20px; font-weight:700;">Movimientos Proveedor</span>
 
-    <!-- Fila de filtros (alineada como Recorrido) -->
-    <form class="recorrido-form"
+
+    <form class="movimientosproveedor-form"
           onsubmit="fetchMovimientosProveedor(); return false;"
           style="display:flex; align-items:flex-end; gap:16px;">
 
@@ -240,22 +240,24 @@
     <table id="tabla-movimientosproveedor" class="display" style="width:100%">
         <thead>
         <tr>
+            <th>Tipo Movimiento</th>
+            <th>Número Movimiento</th>
+            <th>Fecha Movimiento</th>
+            <th>Cuenta Contable</th>
+            <th>Detalle</th>
+            <th>Débito</th>
+            <th>Crédito</th>
+            <th>NIT Proveedor</th>
+            <th>Nombre Proveedor</th>
+            <th>Centro de Costo</th>
             <th>Vehículo</th>
-            <th>Estado</th>
-            <th>Fecha GPS</th>
-            <th>Hora GPS</th>
-            <th>Ubicación</th>
-            <th>Tiempo Lugar</th>
-            <th>Velocidad</th>
-            <th>Direccion</th>
-            <th>Latitud</th>
-            <th>Longitud</th>
+            <th>Usuario Movimiento</th>
+            <th>Causado Por</th>
         </tr>
         </thead>
         <tbody></tbody>
     </table>
 </div>
-
 <!-- archivo: detallemovimientosproveedor.html -->
 <script>
     document.addEventListener('DOMContentLoaded', () => {
