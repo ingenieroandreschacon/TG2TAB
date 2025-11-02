@@ -1,26 +1,12 @@
 package com.example._TRACK.Backend.business.service;
 
 
-import com.example._TRACK.Backend.domain.entity.Conductor;
-import com.example._TRACK.Backend.domain.entity.Manifiesto;
-import com.example._TRACK.Backend.domain.entity.Reporte;
-import com.example._TRACK.Backend.domain.entity.Vehiculo;
-import com.example._TRACK.Backend.persistence.repository.ConductorRepository;
-import com.example._TRACK.Backend.persistence.repository.ManifiestoRepository;
-import com.example._TRACK.Backend.persistence.repository.ReporteRepository;
-import com.example._TRACK.Backend.persistence.repository.VehiculoRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
-import java.util.List;
 
 @Service
 public class ReporteService {
 
-
+/*
 
     private static final Logger logger = LoggerFactory.getLogger(ReporteService.class);
 
@@ -138,7 +124,7 @@ public class ReporteService {
 
 
 
-
+*/
 
 
 
