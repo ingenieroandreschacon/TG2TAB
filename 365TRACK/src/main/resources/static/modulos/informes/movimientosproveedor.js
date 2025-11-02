@@ -134,7 +134,7 @@ function renderizarTablaMovimientos(data) {
         }
         dataTable = $('#tabla-movimientosproveedor').DataTable({
             responsive: true,
-            pageLength: 50,
+            pageLength: 25,
             dom: 'Blfrtip',
             language: {
                 url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
@@ -169,6 +169,38 @@ async function fetchMovimientosProveedor() {
     console.log('  Búsqueda 1:', busqueda1);
     console.log('  Búsqueda 2:', busqueda2);
     console.log('  Búsqueda 3:', busqueda3);
+
+
+
+    // --- Restricciones de rango de fechas para "Todos" ---
+    if (vehiculo.toLowerCase() === 'todos' && fechaDesde && fechaHasta) {
+        const ini = new Date(fechaDesde);
+        const fin = new Date(fechaHasta);
+
+        // Diferencia en milisegundos → días → años (aprox.)
+        const diffMs = fin - ini;
+        const diffDias = diffMs / (1000 * 60 * 60 * 24);
+        const diffAnios = diffDias / 365;
+
+        if (diffAnios > 1) {
+            mostrarToast?.(
+                'No puedes generar informes de más de un año cuando se seleccionan todos los vehículos.',
+                'error'
+            );
+            return; // ❌ Bloquear ejecución
+        }
+
+        if (diffAnios > 0.25) { // Si es más de 3 meses aprox.
+            mostrarToast?.(
+                'Esto puede demorar unos minutos, ten paciencia ⏳ te notificaremos cuando este listo',
+                'warning'
+            );
+            // ✅ Permitir continuar
+        }
+    }
+
+
+
 
     if (!fechaDesde || !fechaHasta) {
         return mostrarToast?.('Debe seleccionar un rango de fechas.', 'error');

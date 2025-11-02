@@ -105,7 +105,7 @@
     width: auto;
 }
 
-/* Tabla de recorrido */
+
 #tabla-recorrido {
     font-family: 'Segoe UI', sans-serif;
     font-size: 14px;
@@ -114,7 +114,7 @@
 }
 
 /* Cabecera de la tabla */
-#tabla-recorrido thead {
+#tabla-movimientosproveedor thead {
     background-color: #007bff;
     color: white;
 }
@@ -162,7 +162,7 @@
 }
 
 /* Cabecera fija de DataTables */
-#tabla-recorrido thead th {
+#tabla-movimientosproveedor thead th {
     background-color: #007bff !important;
     color: white !important;
 }

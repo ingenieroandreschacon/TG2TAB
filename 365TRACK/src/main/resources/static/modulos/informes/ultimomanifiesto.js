@@ -205,7 +205,7 @@ function renderizarTabla(data) {
 
         dataTable = $('#tabla-manifiesto').DataTable({
             responsive: true,
-            pageLength: 50,
+            pageLength: 25,
             dom: 'Blfrtip',
             language: {
                 url: "https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json"
