@@ -124,7 +124,14 @@ function renderizarTablaReportes(data) {
         tr.setAttribute('title', man.vehiculo ?? '');
 
         tr.innerHTML = `
-            <td>${oneLine(man.manNumero)}</td>
+            <td>
+  <a href="#" class="link-manifiesto"
+     data-manifest="${man.manNumero}"
+     data-placa="${man.vehiculo}">
+     ${oneLine(man.manNumero)}
+  </a>
+</td>
+
             <td>${oneLine(formatearFecha(man.manFechExped))}</td>
             <td>${oneLine(man.vehiculo)}</td>
             <td>${oneLine(man.ciudadOrigen)}</td>
@@ -286,3 +293,56 @@ window.fetchReporteLogistica = fetchReporteLogistica; // ✅ sin paréntesis
 window.setFechaHoy = setFechaHoy;
 window.limpiarTabla = limpiarTabla;
 window.cargarPlacas = cargarPlacas;
+
+
+document.addEventListener('click', async (e) => {
+    const a = e.target.closest('.link-manifiesto');
+    if (!a) return;
+    e.preventDefault();
+
+    const manifest = a.dataset.manifest;
+    const plate = a.dataset.placa;
+    console.log(`Consultando seguimientos de ${manifest} (${plate})`);
+
+    const tbody = document.getElementById('seguimientosTbody');
+    const loading = document.getElementById('seguimientosLoading');
+    const title = document.getElementById('modalManifest');
+    tbody.innerHTML = '';
+    title.textContent = manifest;
+    loading.style.display = 'block';
+
+    try {
+        const res = await fetch(`${baseUrl}/api/seguimientos-manual?manifest=${manifest}&plate=${plate}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Error consultando el servicio');
+        const data = await res.json();
+        loading.style.display = 'none';
+
+        if (Array.isArray(data) && data.length) {
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td>${item.fechaseguimiento}</td>
+          <td>${item.tiposeguimiento}</td>
+          <td>${item.observacion}</td>
+          <td>${item.usuario}</td>
+        `;
+                tbody.appendChild(tr);
+            });
+        } else {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Sin datos.</td></tr>`;
+        }
+
+        new bootstrap.Modal(document.getElementById('modalSeguimientos')).show();
+    } catch (err) {
+        console.error(err);
+        mostrarToast?.('Error al consultar seguimientos', 'error');
+    }
+});
+
+
+
+
+
+
