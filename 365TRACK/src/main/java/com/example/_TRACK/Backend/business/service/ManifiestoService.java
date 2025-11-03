@@ -96,18 +96,24 @@ public class ManifiestoService {
         String t = term.toLowerCase();
 
         return Stream.of(
-                        m.getVehiculo(),
-                        m.getCiudadOrigen(),
-                        m.getCiudadDestino(),
-                        m.getDestinatario(),
-                        m.getConductor(),
-                        m.getGps(),
-                        m.getEstadoVehiculo()
+                        safeToString(m.getManifiesto()),   // Integer → String
+                        safeToString(m.getVehiculo()),
+                        safeToString(m.getCiudadOrigen()),
+                        safeToString(m.getCiudadDestino()),
+                        safeToString(m.getDestinatario()),
+                        safeToString(m.getConductor()),
+                        safeToString(m.getGps()),
+                        safeToString(m.getEstadoVehiculo())
                 )
                 .filter(Objects::nonNull)
-                .map(String::toLowerCase)
+                .map(s -> s.toLowerCase())   // aquí ya es seguro: todo es String
                 .anyMatch(v -> v.contains(t));
     }
+
+    private String safeToString(Object o) {
+        return o == null ? null : o.toString();
+    }
+
 
     private ManifiestoDTO mapToDto(Manifiesto m) {
         return new ManifiestoDTO(
