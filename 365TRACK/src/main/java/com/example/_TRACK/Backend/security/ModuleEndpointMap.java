@@ -35,9 +35,9 @@ public class ModuleEndpointMap {
                     new EndpointDefinition("/api/reporte/{id}", "DELETE", "ELIMINAR_REPORTE"),
                     new EndpointDefinition("/api/informes/enviar-archivo", "POST", "ENVIAR_INFORME_POR_CORREO"),
                     new EndpointDefinition("/api/reporte", "POST", "CREAR_REPORTE"),
-                    new EndpointDefinition("/api/manifiestos/vehiculo/{vehiculoId}", "GET", "VER_MANIFIESTOS_POR_VEHICULO"),
-                    new EndpointDefinition("/api/manifiestos", "GET", "VER MANIFIESTOS"),
-                    new EndpointDefinition("/api/manifiestos/conductorMan/{manifiestoId}", "GET", "VER_CONDUCTOR_POR_MANIFIESTO")
+                 //   new EndpointDefinition("/api/manifiestos/vehiculo/{vehiculoId}", "GET", "VER_MANIFIESTOS_POR_VEHICULO"),
+                    new EndpointDefinition("/api/manifiestos", "GET", "VER MANIFIESTOS")
+                   // new EndpointDefinition("/api/manifiestos/conductorMan/{manifiestoId}", "GET", "VER_CONDUCTOR_POR_MANIFIESTO")
 
             )
 

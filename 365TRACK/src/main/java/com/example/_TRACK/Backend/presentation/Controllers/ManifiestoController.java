@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/manifiestos")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*") // opcional si ya configuras CORS global
 public class ManifiestoController {
 
     private final ManifiestoService service;
@@ -18,7 +18,7 @@ public class ManifiestoController {
     }
 
     @GetMapping
-    public List<ManifiestoDTO> obtenerTodos() {
+    public List<ManifiestoDTO> listar() {
         return service.obtenerTodos();
     }
 }

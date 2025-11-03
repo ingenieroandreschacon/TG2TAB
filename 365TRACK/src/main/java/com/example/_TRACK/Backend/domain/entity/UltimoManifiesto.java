@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Entity
-@Table(schema = "dbo", name = "ultimo_manifiesto") // ← usa el nombre EXISTENTE
+@Table(schema = "dbo", name = "UltimoManifiesto") // ← usa el nombre EXISTENTE
 public class UltimoManifiesto {
 
     // 🔑 Clave primaria real (sin autogenerar)
