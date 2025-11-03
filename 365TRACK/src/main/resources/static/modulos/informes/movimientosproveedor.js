@@ -1,4 +1,4 @@
-// movimientosproveedor.js (estilo igual a ultimomanifiesto, sin colorear filas)
+// reportelogistica.js (estilo igual a ultimomanifiesto, sin colorear filas)
 import { mostrarToast } from '/includes/ToastUtils/toastUtils.js';
 
 const token = localStorage.getItem('token');

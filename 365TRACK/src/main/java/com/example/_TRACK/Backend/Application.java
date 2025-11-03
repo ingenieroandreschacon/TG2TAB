@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@EnableScheduling
+@EnableScheduling  //activa las tareas automáticas
 @SpringBootApplication
 public class Application {
 	public static void main(String[] args) {

@@ -1,0 +1,525 @@
+/* Contenedor principal de la sección de recorrido */
+.recorrido-container {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 120vh; /* Aumenta la altura mínima del contenedor */
+}
+
+/* Título principal del recorrido */
+.recorrido-titulo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* Formulario de filtros */
+.recorrido-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+/* Grupo de campos del formulario */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Etiquetas de campos del formulario */
+.form-group label {
+    margin-bottom: 4px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* Campos de entrada y select del formulario */
+.form-group input,
+.form-group select {
+    padding: 8px;
+    min-width: 160px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* Botones del formulario */
+.recorrido-form button {
+    padding: 9px 16px;
+    font-weight: bold;
+    background-color: #4285f4;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.recorrido-form button:hover {
+    background-color: #3367d6;
+}
+
+/* Ajustes responsivos para pantallas pequeñas */
+@media (max-width: 768px) {
+    .recorrido-form {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .form-group {
+        width: 100%;
+    }
+}
+
+/* Subtítulo opcional */
+.subtitulo {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 100px;
+    color: #333;
+}
+
+/* Encabezado superior del recorrido */
+.recorrido-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 20px;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Título alineado lateralmente */
+.titulo-lateral {
+    font-weight: bold;
+    font-size: 20px;
+    white-space: nowrap;
+    margin-left: 100px;
+}
+
+/* Logo */
+.logo {
+    height: 50px;
+    width: auto;
+}
+
+
+#tabla-recorrido {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+/* Cabecera de la tabla */
+#tabla-reportelogistica thead {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Celdas de la tabla */
+#tabla-recorrido th,
+#tabla-recorrido td {
+    padding: 10px;
+    text-align: left;
+}
+
+/* Fila alterna en color claro */
+#tabla-recorrido tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Hover en fila */
+#tabla-recorrido tr:hover {
+    background-color: #e9f3ff;
+    cursor: pointer;
+}
+
+/* Contenedor de tabla con scroll */
+.tabla-reportelogistica {
+    padding: 0 20px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    min-height: 83vh; /* Evita espacio en blanco */
+}
+
+/* Estilos de paginación DataTables */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    background-color: #007bff;
+    color: white !important;
+    border: none;
+    border-radius: 4px;
+    margin: 2px;
+    padding: 6px 10px;
+}
+
+/* Hover en paginación */
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background-color: #0056b3;
+}
+
+/* Cabecera fija de DataTables */
+#tabla-reportelogistica thead th {
+    background-color: #007bff !important;
+    color: white !important;
+}
+
+#tabla-recorrido thead th:hover {
+    background-color: #007bff !important;
+    color: white !important;
+    cursor: default;
+}
+
+/* Estilos responsivos para tablets */
+@media (max-width: 1024px) {
+    .recorrido-header {
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+    }
+
+    .titulo-lateral {
+        font-size: 18px;
+        margin-left: 0;
+        flex: 1 1 100%;
+        text-align: left;
+    }
+
+    .recorrido-form {
+        flex: 1 1 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: flex-start;
+    }
+
+    .form-group {
+        flex: 1 1 calc(50% - 12px);
+        min-width: 160px;
+    }
+
+    .recorrido-form button {
+        flex: 1 1 100%;
+    }
+}
+
+/* Estilos responsivos para celulares */
+@media (max-width: 768px) {
+    .recorrido-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+    }
+
+    .titulo-lateral {
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .recorrido-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .form-group {
+        width: 100%;
+    }
+
+    .recorrido-form button {
+        width: 100%;
+    }
+
+    .tabla-recorrido {
+        padding: 0 20px;
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+
+    #tabla-recorrido th,
+    #tabla-recorrido td {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+}
+
+/* Botón deshabilitado */
+button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+    height: 40px;
+}
+
+/* Botón de exportar personalizado */
+button.btn-exportar {
+    background-color: #4285f4;
+    color: white;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* Espaciado para botones de DataTables */
+div.dt-buttons {
+    margin-left: 20px;
+}
+
+/* Botón de ver mapa */
+button.btn-ver-mapa-dt {
+    background-color: #28a745;
+    color: white;
+    margin-left: 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* Para evitar scroll cuando aparece spinner */
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* Contenedor de spinner general */
+#spinner-overlay {
+    position: absolute; /* 👈 no fija en toda la pantalla */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: auto;
+    background: transparent;
+    display: none;
+    z-index: 9999; /* encima de la tabla */
+    align-items: center;
+    justify-content: center;
+    pointer-events: none; /* permite seguir haciendo clics en elementos debajo */
+}
+
+/* Contenido interno del spinner */
+.spinner-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #333;
+}
+
+.spinner-content .spinner {
+    margin-bottom: 15px;
+}
+
+/* Contenedor personalizado para datepicker */
+.date-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* Input del selector de fecha */
+.date-wrapper input[type="date"] {
+    border: none;
+    padding: 6px;
+    flex: 1;
+}
+
+/* Botón de reset fecha */
+.date-wrapper button {
+    background: #f2f2f2;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid #ccc;
+}
+
+/* Icono dentro del botón de fecha */
+.date-wrapper button i {
+    font-size: 14px;
+    color: #555;
+}
+
+
+/* Evita que el fondo se oscurezca al abrir el menú de exportación de DataTables */
+div.dt-button-background {
+    background: transparent !important;
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+
+
+
+/*modal */
+
+ .modal-overlay {
+     position: fixed;
+     top: 0; left: 0;
+     width: 100%; height: 100%;
+     background: rgba(0, 0, 0, 0.5);
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     z-index: 9999;
+ }
+
+.modal {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.modal input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.boton-primario {
+    background-color: #007bff;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.boton-secundario {
+    background-color: #ccc;
+    color: black;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+
+/*modal */
+
+
+
+.toastify .toast-close {
+    opacity: 1 !important;
+    display: block !important;
+    font-weight: bold;
+    font-size: 16px;
+    color: #dc3545 !important; /* Rojo profesional */
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    cursor: pointer;
+}
+
+
+
+
+
+
+
+
+
+
+/* === Tabla general === */
+#tabla-reportelogistica {
+    table-layout: auto !important; /* permite que las columnas crezcan según su contenido */
+    width: 100%;
+    font-size: 13px !important;
+    border-collapse: collapse;
+}
+
+/* === Filas compactas === */
+#tabla-reportelogistica td,
+#tabla-reportelogistica th {
+    padding: 4px 8px !important;
+    line-height: 1.2em !important;
+    vertical-align: middle;
+}
+
+/* === Encabezado === */
+#tabla-reportelogistica thead th {
+    text-align: center;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* === Filas alternas === */
+#tabla-reportelogistica tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+
+
+
+
+/* 1) TODAS las celdas en una sola línea + elipsis si no caben */
+#tabla-reportelogistica th,
+#tabla-reportelogistica td {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+
+
+
+
+
+/* Compactar un poco la tabla */
+#tabla-reportelogistica th, #tabla-reportelogistica td {
+    padding: 4px 8px !important;
+    line-height: 1.2em !important;
+    vertical-align: middle;
+}
+
+
+
+
+
+
+
+
+/* TODAS las celdas en UNA SOLA LÍNEA + elipsis */
+#tabla-reportelogistica th,
+#tabla-reportelogistica td {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    line-height: 1.2em;
+    padding: 4px 8px;
+    vertical-align: middle;
+}
+
+/* Anula cualquier line-clamp previo en 8,10,13 (por si quedó algo en cascada) */
+#tabla-reportelogistica td:nth-child(8),
+#tabla-reportelogistica td:nth-child(10),
+#tabla-reportelogistica td:nth-child(13) {
+    display: table-cell !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    white-space: nowrap !important;
+}
+
+/* El contenedor con barra horizontal ABAJO (como en manifiesto) */
+.tabla-reportelogistica {
+    padding: 0 20px;
+    overflow-x: auto;     /* ← scroll horizontal en el contenedor */
+    overflow-y: auto;     /* vertical si se necesita */
+    min-height: 83vh;     /* empuja la barra hacia el fondo visual */
+}
