@@ -320,6 +320,22 @@ document.addEventListener('click', async (e) => {
         loading.style.display = 'none';
 
         if (Array.isArray(data) && data.length) {
+
+// 🔹 Ordenar por fecha: más nuevos arriba, más viejos abajo
+            data.sort((a, b) => {
+                // Si viene como "2025-10-29 12:16:14"
+                const fa = new Date(a.fechaseguimiento.replace(' ', 'T'));
+                const fb = new Date(b.fechaseguimiento.replace(' ', 'T'));
+                return fb - fa; // descendente
+            });
+
+
+
+
+
+
+
+
             data.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
