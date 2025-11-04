@@ -73,6 +73,7 @@ public class ManifiestoService {
         // ✅ Aplicar filtros de texto y mapear a DTO
         return lista.stream()
                 .filter(m -> aplicaBusquedas(m, b1, b2, b3))
+                //.filter(Objects::nonNull) // ✅ ignora nulos
                 .map(this::mapToDto)
                 .toList();
     }

@@ -118,7 +118,24 @@ function renderizarTablaReportes(data) {
         return `${dd}/${mm}/${yyyy}`; // mostrar dd/MM/yyyy
     };
 
-    data.forEach(man => {
+
+// 🔹 Ordenar por número de manifiesto DESC (mayor primero)
+    const ordenados = [...data].sort((a, b) => {
+        const na = Number(a.manNumero) || 0;
+        const nb = Number(b.manNumero) || 0;
+        return nb - na; // nb primero → descendente
+    });
+
+
+
+
+
+
+
+
+
+    ordenados.forEach(man => {
+
         const oneLine = s => String(s ?? '').replace(/[\r\n]+/g, ' ').trim();
         const tr = document.createElement('tr');
         tr.setAttribute('title', man.vehiculo ?? '');
@@ -159,6 +176,8 @@ function renderizarTablaReportes(data) {
             pageLength: 20,
             lengthMenu: [ [10, 20, 50, 100], [10, 20, 50, 100] ],
             dom: 'Blfrtip',
+            // 🔹 Orden inicial: columna 0 (Manifiesto), descendente
+            order: [[0, 'desc']],
             language: { url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
         });
 
