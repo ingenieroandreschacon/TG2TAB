@@ -120,7 +120,7 @@ window.initMap = function () {
 
 // Carga dinámica de Google Maps API
 const script = document.createElement('script');
-script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyAyE9xlqxJ7r_TNr93_C9yjrhGQ0DbMK0k&callback=initMap';
+script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyBjNb-86ayv4r8GF_zON8Vep6CJ1_4xLng&callback=initMap';
 script.async = true;
 document.head.appendChild(script);
 
