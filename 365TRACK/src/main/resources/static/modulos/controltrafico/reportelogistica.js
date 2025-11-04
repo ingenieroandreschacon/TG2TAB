@@ -141,7 +141,8 @@ function renderizarTablaReportes(data) {
             <td>${linkWhatsApp(man.celular, 'Hola, le escribo del area de Mantenimiento')}</td>
           <td><a href="${baseUrl}/index.html" target="_blank">${oneLine(man.gps)}</a></td>
             <td>${oneLine(man.estadoVehiculo)}</td>
-            <td>${oneLine(man.tiempoLugar)}</td>
+            <td>${convertirMinutosAHorasDias(man.tiempoLugar)}</td>
+
         `;
         frag.appendChild(tr);
     });
@@ -286,13 +287,7 @@ function linkWhatsApp(celular, mensaje = '') {
 
 
 
-/* =========================
-   Exponer funciones al HTML
-========================= */
-window.fetchReporteLogistica = fetchReporteLogistica; // ✅ sin paréntesis
-window.setFechaHoy = setFechaHoy;
-window.limpiarTabla = limpiarTabla;
-window.cargarPlacas = cargarPlacas;
+
 
 
 document.addEventListener('click', async (e) => {
@@ -358,7 +353,29 @@ document.addEventListener('click', async (e) => {
 });
 
 
+// 🔧 Utilidad: convertir minutos a formato Días / Horas / Minutos
+window.convertirMinutosAHorasDias = function (minutos) {
+    if (!minutos || isNaN(minutos)) return "0 min";
+
+    const dias = Math.floor(minutos / 1440);
+    const horas = Math.floor((minutos % 1440) / 60);
+    const mins = minutos % 60;
+
+    let resultado = [];
+    if (dias > 0) resultado.push(`${dias} día${dias > 1 ? 's' : ''}`);
+    if (horas > 0) resultado.push(`${horas} hora${horas > 1 ? 's' : ''}`);
+    if (mins > 0 || resultado.length === 0) resultado.push(`${mins} min${mins > 1 ? 's' : ''}`);
+
+    return resultado.join(" ");
+};
 
 
 
+/* =========================
+   Exponer funciones al HTML
+========================= */
+window.fetchReporteLogistica = fetchReporteLogistica; // ✅ sin paréntesis
+window.setFechaHoy = setFechaHoy;
+window.limpiarTabla = limpiarTabla;
+window.cargarPlacas = cargarPlacas;
 

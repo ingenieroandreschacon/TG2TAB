@@ -349,5 +349,19 @@
 
 
 
+/* 🔧 Asegura que tu barra de menú no sea afectada por Bootstrap */
+.navbar {
+    all: unset; /* Limpia todos los estilos heredados de Bootstrap */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background-color: #699fcf !important;
+    padding: 0 20px !important;
+    height: 60px !important;
+    color: white !important;
+    position: relative !important;
+    z-index: 1000 !important;
+    font-family: Arial, sans-serif !important;
+}
 
 

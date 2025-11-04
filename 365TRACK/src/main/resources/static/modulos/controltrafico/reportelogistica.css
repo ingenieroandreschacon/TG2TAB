@@ -497,6 +497,16 @@ div.dt-button-background {
 
 
 
+
+
+
+
+
+
+
+
+
+
 /* 🔹 Ajustes visuales del modal de seguimientos */
 #modalSeguimientos .modal-body {
     font-size: 13px;            /* texto más pequeño */
@@ -542,4 +552,19 @@ div.dt-button-background {
 #modalSeguimientos th:nth-child(4),
 #modalSeguimientos td:nth-child(4) {
     width: 13%; /* Usuario */
+}
+
+
+
+
+
+/* Que el contenedor del menú siempre ocupe todo el ancho,
+   aunque Bootstrap cambie .container */
+#menu-container,
+#menu-container .container {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }

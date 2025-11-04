@@ -14,6 +14,7 @@ public class UltimoManifiestoScheduler {
 
     public UltimoManifiestoScheduler(UltimoManifiestoService service) {
         this.service = service;
+        System.out.println(">>> Bean UltimoManifiestoScheduler creado");
     }
 
     /**
