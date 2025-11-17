@@ -45,7 +45,7 @@ public class ManifiestoDTO {
     public String getVehiculo() { return vehiculo; }
     public String getCiudadOrigen() { return ciudadOrigen; }
     public String getCiudadDestino() { return ciudadDestino; }
-    public String getdestinatario() { return destinatario; }
+    public String getDestinatario() { return destinatario; }
     public String getConductor() { return conductor; }
     public String getCelular() { return celular; }
     public String getGps() { return gps; }
